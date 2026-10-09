@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+    # Git Bash on Windows runners, bash on Linux: the same scripts run on both.
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # the hygiene test checks the identity on every commit
+      - uses: actions/setup-python@v7
+        id: setup-python
+        with:
+          python-version: ${{ matrix.python-version }}
+      # The project requires Python >= 3.12 isolated within a virtual environment (.venv).
+      # All commands must run explicitly via the venv interpreter.
+      - name: Create .venv
+        run: |
+          "${{ steps.setup-python.outputs.python-path }}" -m venv .venv
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            echo "VENV_PYTHON=.venv/Scripts/python.exe" >> "$GITHUB_ENV"
+          else
+            echo "VENV_PYTHON=.venv/bin/python" >> "$GITHUB_ENV"
+          fi
+      - name: Install
+        run: |
+          "$VENV_PYTHON" -m pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          "$VENV_PYTHON" -m ruff check .
+      - name: Test
+        run: |
+          "$VENV_PYTHON" -m pytest -m "not network"

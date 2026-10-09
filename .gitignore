@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments: .venv (development), .venv-netaddr (the eval's target environment)
+.venv*/
+
+# Local working data: netaddr mirror, task checkouts, raw (unsanitized) logs
+.work/
+
+# RepoPilot's own index, when the kit is run on a repository
+.repopilot/
+
+# Results written by `claude plugin eval`; sanitized copies are committed elsewhere
+**/evals/results/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

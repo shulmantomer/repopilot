@@ -1,0 +1,109 @@
+# Architecture decision records
+
+Short records of decisions that shape RepoPilot. Each has a context, the decision and its
+consequences. A superseded record stays in place and is marked as such.
+
+## ADR-001: Eval isolation recipe for the bug-fix eval
+- **Date:** 2026-10-09
+- **Status:** Proposed. It becomes Accepted once the Phase 1 isolation smoke test (ADR-005)
+  shows every leak reproduced without the recipe and gone with it.
+- **Context:** By default, a `claude -p` run on the dev laptop loads several things the two
+  eval arms must not share by accident, and diffing the runs' `init` events reveals almost none
+  of them:
+  - `CLAUDE.md` from the working directory and every parent directory, so any workspace inside
+    this repo inherits its `CLAUDE.md`; the user-level `~/.claude/CLAUDE.md` loads too.
+  - User settings: the default model, `effortLevel: xhigh`, and broad permission allow rules
+    such as `PowerShell(pip *)`, which would let an agent download a netaddr release that
+    already contains the fix.
+  - Auto memory, and claude.ai MCP connectors.
+
+  Two more leaks come from tools and git:
+  - Claude Code's built-in read-only shell commands (`cat`, `grep`, `find`, read-only `git`)
+    run without a prompt in every permission mode, even outside the working directory, unless
+    `permissions.blockReadsOutsideWorkingDirectories` is set.
+  - A `git worktree` shares refs and objects with the full clone, so `git log --all` shows the
+    fix commit.
+- **Decision:**
+  1. Each task runs in its own clone containing only the base commit and its ancestors: pin the
+     base to a ref in the local mirror, `git clone --no-local --single-branch --no-tags`,
+     remove `origin`, set `core.autocrlf=false`.
+  2. Both arms launch with the same environment allowlist and the same settings:
+     `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, a pinned
+     `CLAUDE_CODE_EFFORT_LEVEL`, `--settings` with
+     `permissions.blockReadsOutsideWorkingDirectories: true`, an explicit `--tools` list (no
+     WebFetch or WebSearch), `--model <full model id>`, `--strict-mcp-config`,
+     `--no-session-persistence` and `--permission-mode dontAsk --permission-prompts none`.
+     User settings are excluded with `--restricted` or `--setting-sources project,local`;
+     the smoke test decides which.
+  3. The arms differ only by `--plugin-dir` and the kit's `--mcp-config` (ADR-007).
+  4. After each run, a deterministic audit of every tool call (paths and commands) marks the
+     run invalid if it touched anything outside its task checkout.
+- **Consequences:** Native Windows has no OS sandbox for Claude Code, so code the agent writes
+  and runs (for example a test file) could still read any file. The audit and the invalid-run
+  rule cover this, and the write-up states it as a limitation.
+
+## ADR-002: No `--bare` for eval runs
+- **Date:** 2026-10-09
+- **Status:** Accepted
+- **Context:** The Claude Code docs recommend `--bare` for scripted runs, because it skips hooks,
+  plugins, MCP servers, `CLAUDE.md` and auto memory. But bare mode never reads OAuth or
+  subscription credentials; it needs `ANTHROPIC_API_KEY` or an `apiKeyHelper`. This project runs
+  on a Claude Pro subscription.
+- **Decision:** Don't use `--bare`. Build isolation from the explicit flags in ADR-001.
+- **Consequences:** More flags to get right, which is why ADR-001 needs an empirical check.
+  Revisit only if the eval moves to API billing.
+
+## ADR-003: No code from outside this repository
+- **Date:** 2026-10-09
+- **Status:** Accepted
+- **Context:** The draft plan proposed porting RRF and MMR code from a different local project.
+  Tomer confirmed that project is unrelated, and this project uses only paths inside its own
+  repository.
+- **Decision:** Implement BM25, RRF and (if the retrieval eval shows it helps) MMR here, from
+  their papers, with unit tests.
+
+## ADR-004: Which netaddr commits can become bug-fix tasks
+- **Date:** 2026-10-09
+- **Status:** Accepted
+- **Context:** netaddr has about 10 bug-fix commits with tests after its 2024-01-03 move to
+  `pyproject.toml`. Four of them encode a behaviour or API choice (an exception type, a new
+  `expand=` argument), and none are left over for a dev split. What actually matters is that
+  the base commit's tests run in the eval environment.
+- **Decision:**
+  - A commit is eligible if its base validates on Python 3.12 on Windows: the hidden
+    FAIL_TO_PASS tests fail on the base, and the real fix passes both FAIL_TO_PASS and
+    PASS_TO_PASS, 3 runs out of 3.
+  - The ten post-2024 fixes form the test pool; 2–3 dev tasks come from the 2023 history.
+  - A task with a behaviour or API choice must state the expected behaviour in its issue text,
+    or it is excluded. Each task records `specified: yes/no`.
+  - `10ac74778c` is excluded because it only deletes tests.
+
+## ADR-005: Exact isolation command line
+- **Date:** 2026-10-09
+- **Status:** Pending. Filled in by the Phase 1 isolation smoke test.
+
+## ADR-006: The onboarding Q&A eval runs on `claude plugin eval`
+- **Date:** 2026-10-09
+- **Status:** Accepted by Tomer. Still needs a smoke check on native Windows (Phase 2).
+- **Context:** `claude plugin eval` (Claude Code v2.1.269+) runs every case with and without the
+  plugin. Each run gets a temporary home directory and config, with no user settings, `CLAUDE.md`
+  or memory, and the case files are hidden from the agent. It supports `llm`, `regex` and
+  `tool_used` graders and writes JSON results. It has no custom-code graders, so it can't run
+  hidden tests, and it refuses shell access on native Windows, which has no sandbox backend.
+- **Decision:**
+  - Run the onboarding Q&A and LLM-judge eval with `claude plugin eval`, using the real MCP
+    server (`--mocks off` or `--allow-real-servers`, plus
+    `--allow-tools "mcp__plugin_repopilot_repo-knowledge__*"`), a pinned `--model` and
+    `--judge-model`, `--output-dir` inside the repo, and `--no-publish`.
+  - The bug-fix eval keeps a custom `claude -p` runner.
+  - The judge is validated by comparing Tomer's blind grades with the `llm` grader verdicts.
+- **Consequences:** This depends on an early-access command that Anthropic can switch off
+  server-side. If the Phase 2 smoke check fails, the fallback is the custom runner.
+
+## ADR-007: Identical prompts in both arms of the bug-fix eval
+- **Date:** 2026-10-09
+- **Status:** Accepted by Tomer.
+- **Decision:** Both arms get the same issue text and the same flags. The kit has to activate
+  itself, through SessionStart context, skill descriptions and its MCP tools.
+- **Consequences:** Each run records kit-usage metrics (MCP calls, skill invocations), so
+  "the kit was never used" can be told apart from "the kit didn't help".

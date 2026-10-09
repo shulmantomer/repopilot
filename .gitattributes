@@ -1,0 +1,10 @@
+# Line endings: LF in the repository and in every working tree, on every OS.
+# The dev laptop has core.autocrlf=true globally and system-wide, and GitHub's Windows
+# runners default to it too. eol=lf overrides both, so fixtures, golden files and logs are
+# byte-identical on Windows and Linux. (netaddr's own .gitattributes notes that CRLF
+# conversion breaks its tests.)
+* text=auto eol=lf
+
+# The eval grader applies these with `git apply`; they must stay byte-exact.
+*.patch -text
+*.diff -text
