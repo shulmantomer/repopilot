@@ -1,0 +1,218 @@
+# Verified facts
+
+These are the facts the plans depend on, each with its source. All were checked on
+2026-10-09.
+
+Source labels:
+- **docs:** the Claude Code documentation pages named in each section.
+- **API:** the GitHub REST API, queried through `gh api`.
+- **mirror:** the local bare clone of netaddr in `.work/mirror/netaddr.git` (gitignored).
+- **local:** a command run on the development laptop.
+
+Claude Code facts were checked against the docs while **Claude Code 2.1.283** was installed.
+Re-check them if Claude Code updates before the eval runs.
+
+## Corrections: what turned out different from what was assumed
+| Assumption | What the source shows | Source |
+|---|---|---|
+| The draft invented `--permission-prompts none` | The flag exists, since v2.1.259 | docs: CLI reference |
+| `--bare` is the way to isolate scripted runs | Bare mode never reads the OAuth/subscription login; it needs an API key | docs: headless |
+| CI can use `actions/checkout@v4` and `actions/setup-python@v5` | Both run on the deprecated Node 20. The current majors are v7 (Node 24), both released 2026-07-20 | API |
+| netaddr has "34 test files" | `netaddr/tests/` holds 34 files, 32 of them Python (at `2c89b344a8`) | mirror |
+| Commit dates from the API match `git log` | The API reports UTC, `git log` the author's timezone, so 3 of the 11 candidates differ by one day | API vs mirror |
+
+## Claude Code
+### CLI and headless mode
+Docs: [CLI reference](https://code.claude.com/docs/en/cli-reference),
+[headless mode](https://code.claude.com/docs/en/headless).
+- **Flags that exist:** `--permission-prompts none`, `--permission-mode`, `--strict-mcp-config`,
+  `--mcp-config`, `--plugin-dir`, `--output-format stream-json` (used with `--verbose`),
+  `--json-schema`, `--max-turns`, `--max-budget-usd`, `--effort`, `--model`, `--tools`,
+  `--allowedTools`, `--disallowedTools`, `--setting-sources` (`user`, `project`, `local`),
+  `--settings`, `--no-session-persistence`, `--include-hook-events`, `--restricted` (v2.1.248+),
+  `--safe-mode`, `--bare`.
+- **`--permission-mode`** accepts `default` (alias `manual`), `acceptEdits`, `plan`, `auto`,
+  `dontAsk` and `bypassPermissions`. If nothing sets a mode, a `-p` run can start in `auto`, so
+  pass one explicitly.
+- **`dontAsk`** denies every call that would otherwise prompt. File reads in the working
+  directories, the built-in read-only commands, and calls covered by allow rules still run.
+- **`--permission-prompts none`** denies anything that would prompt and tells Claude not to
+  retry. It also removes `AskUserQuestion`. Denials appear as `permission_denied` stream events
+  and in the result's `permission_denials`.
+- **`--bare`** skips the auto-discovery of hooks, skills, plugins, MCP servers, auto memory and
+  `CLAUDE.md`. It never reads OAuth credentials or the keychain, so it needs `ANTHROPIC_API_KEY`
+  or an `apiKeyHelper`. The docs say it will become the default for `-p` in a future release.
+- **`--restricted`** is described for evaluation harnesses on shared machines:
+  - it removes the command-running tools and WebFetch unless they are named in `--tools`;
+  - it confines file tools to the working directories;
+  - it loads only managed settings and `--settings`.
+
+  Its interaction with plugins, MCP and `CLAUDE.md` is **not documented**; the Phase 1 smoke test
+  checks it.
+- **The `system/init` stream event** reports the model, tools, `mcp_servers` (name and status),
+  `mcp_server_errors`, `plugins` (name and path) and `plugin_errors`.
+- **Skills in `-p` mode:** a skill the user would invoke runs when `/skill-name` is in the
+  prompt string.
+
+### Memory and `CLAUDE.md`
+Docs: [memory](https://code.claude.com/docs/en/memory).
+- **Where `CLAUDE.md` loads from:** `CLAUDE.md` and `CLAUDE.local.md` load from the working
+  directory and every directory above it. Files in subdirectories load on demand.
+  `~/.claude/CLAUDE.md` is the user-level file.
+- **Excluding files:** `claudeMdExcludes` takes glob patterns matched against absolute paths,
+  and works at any settings layer.
+- **Auto memory** is on by default. Disable it with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` or the
+  setting `autoMemoryEnabled: false`.
+- **`InstructionsLoaded` hooks** can log which instruction files load and why.
+
+### Permissions
+Docs: [permissions](https://code.claude.com/docs/en/permissions).
+- **File tools:** read-only file tools need no approval inside the working directory and any
+  additional directories.
+- **The built-in read-only command set** runs without a prompt in every mode: `ls`, `cat`,
+  `echo`, `pwd`, `head`, `tail`, `grep`, `find`, `wc`, `which`, `diff`, `stat`, `du`, `cd`,
+  and read-only `git`. This holds even outside the working directories, unless
+  `permissions.blockReadsOutsideWorkingDirectories` is set.
+- **Compound commands:** they are split on `&&`, `||`, `;`, `|`, `|&`, `&` and newlines. Each
+  part must match an allow rule on its own.
+- **PowerShell rules** use the same shape as Bash rules, and aliases are canonicalized.
+- **WebFetch** to a built-in set of preapproved documentation domains needs no approval.
+
+### Environment variables
+Docs: [environment variables](https://code.claude.com/docs/en/env-vars).
+- **`CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`** stops every `CLAUDE.md` loading: user, project, and
+  auto memory files.
+- **`CLAUDE_CODE_EFFORT_LEVEL`** takes precedence over `--effort` and the effort settings.
+- **`CLAUDE_CODE_RESTRICTED=1`** is the same as `--restricted`.
+- **`CLAUDE_CODE_GIT_BASH_PATH`** (Windows only) is the path to Git Bash's `bash.exe`.
+- **`CLAUDE_CODE_OAUTH_TOKEN`** is a subscription token for automated environments, created
+  with `claude setup-token`.
+- **`BASH_DEFAULT_TIMEOUT_MS`** sets the Bash and PowerShell command timeout (default 120000).
+- **Not confirmed:** `DISABLE_AUTOUPDATER` and `ENABLE_CLAUDEAI_MCP_SERVERS` were not in the
+  part of the page that was read. Check them before relying on them.
+
+### Hooks
+Docs: [hooks](https://code.claude.com/docs/en/hooks).
+- **Which shell runs a hook:** shell-form commands run in Git Bash on Windows (PowerShell when
+  Git Bash is missing), and in `sh` elsewhere. A per-hook `"shell"` field selects `"bash"` or
+  `"powershell"`.
+- **Exec form:** with `"args"` there is no shell, and each argument is passed as-is. On Windows
+  it needs a real executable; `.cmd` and `.bat` shims don't run.
+- **Placeholders:** `${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_PLUGIN_DATA}` and `${CLAUDE_PROJECT_DIR}`
+  are substituted, and also exported to the hook process.
+- **PreToolUse exit codes:** exit 2 blocks the call, and Claude sees the JSON reason or stderr.
+  Other non-zero exits don't block. Exit 0 with JSON can return a `permissionDecision` of
+  `allow`, `deny`, `ask` or `defer`.
+- **The `if` filter:** a handler can use one permission rule such as `Bash(git commit *)`. It is
+  best-effort.
+- **Timeouts:** command hooks default to 600 s. **A PreToolUse command hook that times out does
+  not block the call.**
+- **Events include** `SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`, `InstructionsLoaded`
+  and `SessionEnd`, among others.
+
+### Plugins
+Docs: [plugin reference](https://code.claude.com/docs/en/plugins-reference).
+- **The manifest** at `.claude-plugin/plugin.json` is optional. Only `name` is required, in
+  kebab-case.
+- **Default component locations:** `skills/<name>/SKILL.md`, `agents/*.md`, `hooks/hooks.json`
+  (with a top-level `"hooks"` wrapper), `.mcp.json`, and `bin/` (put on the Bash tool's `PATH`).
+- **Not loaded:** a `CLAUDE.md` at the plugin root is not loaded; put instructions in a skill.
+- **Naming:** components are namespaced as `plugin:component`. Plugin MCP tools are named
+  `mcp__plugin_<plugin>_<server>__<tool>` (per the plugin-evals docs).
+- **`${CLAUDE_PLUGIN_ROOT}`** is substituted in MCP `command`, `args` and `env`, using forward
+  slashes on Windows.
+- **Validation:** `claude plugin validate [--strict]` checks manifests, hooks and MCP configs.
+
+### `claude plugin eval`
+Docs: [plugin evals](https://code.claude.com/docs/en/plugin-evals).
+- **Requirements:** Claude Code v2.1.269 or later. It uses the normal login, so a subscription
+  works.
+- **Arms and runs:** every case runs with the plugin and without it. The report shows the
+  difference as Δ. By default each case runs 3 times per arm.
+- **Isolation:** each run gets a temporary home directory, working directory and Claude Code
+  config. No user settings, `CLAUDE.md`, memory or other plugins load, and the agent can't
+  read the case files.
+- **Graders:** `regex`, `tool_used`, `tool_order`, `file_exists`, `llm` and `baseline`. **There
+  are no custom-code graders.**
+- **Shell access:** a Bash or PowerShell grant needs an OS sandbox. **Native Windows has none**,
+  so such runs are refused; use WSL2.
+- **MCP servers:** real ones start only with `--mocks off` or `--allow-real-servers`, and their
+  tools need an `--allow-tools` grant.
+- **Output:** results go to `aggregate-result.json` (schemaVersion 1). Exit codes are 0, 1, 2
+  and 130.
+- **Publishing:** when signed in to claude.ai, the report is published as a private artifact
+  unless `--no-publish` is passed.
+- **Availability:** Anthropic can switch the command off server-side.
+
+## netaddr
+| Fact | Value | Source |
+|---|---|---|
+| Default branch | `master`, 811 commits, head `d340feab54` (2024-05-29) | API, mirror |
+| Last push to the repository | 2024-07-05 (dependabot branches; `master` unchanged since May 2024) | API |
+| Size | about 18 MB per the API; the bare mirror is 16.4 MB on disk | API, mirror |
+| Move to `pyproject.toml` | `095b0af936`, 2024-01-03 | mirror |
+| `pytest.ini` | `addopts = --doctest-modules --doctest-glob="*.rst"` | mirror |
+| `.gitattributes` | `* -text`, since `e58e49c35b` (2020-06-14) | mirror |
+| Dev pins | `pytest==7.4.4`, `pytest-cov==4.1.0`, `coverage==6.5.0` | mirror |
+| License | BSD-style (`LICENSE.rst`); GitHub reports NOASSERTION | API |
+| The draft's 11 SHAs | all exist on `master`, each with one parent, subjects as in the draft | mirror |
+| Linked issues | #384 fixes #383, #375 fixes #374, #364 fixes #250, #361 fixes #155; #371, #356, #370 and #377 link no issue | API |
+| `10ac74778c` | deletes tests only (`+0/-8` in `test_ip_v4.py`) | API |
+
+### Candidate pool after the move to `pyproject.toml`
+`master` has 112 non-merge commits after `095b0af936`. 20 of them change both netaddr source
+(`.py` outside `netaddr/tests/`) and `netaddr/tests/`. The scan ran on the mirror with
+`git diff-tree --numstat`, and line counts are added and removed lines. Only the 10 bug fixes
+form the test pool (ADR-004). The 2–3 dev tasks will come from 2023 history.
+
+| Commit | Date | Source | Tests | Subject | Role |
+|---|---|---|---|---|---|
+| `71c34bf33f` | 2024-01-03 | +5/-50 | +0/-57 | Cleanup Python 2-only dunder methods | not a fix (cleanup) |
+| `5defa63719` | 2024-01-03 | +572/-439 | +780/-425 | Format the code with Ruff | not a fix (formatting) |
+| `3644adaa75` | 2024-02-08 | +4/-1 | +6/-8 | Reject IPv4 leading zeros in INET_PTON parsing mode | **candidate**, high spec risk |
+| `4b23f4f75e` | 2024-02-09 | +3/-12 | +0/-5 | Remove flag shorthands as planned before | not a fix (removal) |
+| `95bd1f4610` | 2024-02-09 | +14/-14 | +27/-28 | Make IPv4 parsing more restrictive by default | not a fix (policy change) |
+| `cc42742247` | 2024-02-09 | +10/-37 | +0/-11 | Drop implicit_prefix support in IPNetwork | not a fix (removal) |
+| `445c3141eb` | 2024-02-09 | +6/-6 | +13/-5 | Return False when passing empty strings to valid_{ipv4,ipv6} | **candidate**, medium spec risk |
+| `711aef87ec` | 2024-02-09 | +4/-13 | +1/-0 | Make ipv4.valid_str (AKA valid_ipv6) match IPAddress strictness | not a fix (behaviour change) |
+| `9062109055` | 2024-02-10 | +0/-63 | +17/-24 | Remove the IPAddress.is_private method | not a fix (removal) |
+| `c6996d82c5` | 2024-02-10 | +1/-1 | +6/-0 | Fix dialect handling in EUI during copy-construction | **candidate** |
+| `47a63be558` | 2024-02-10 | +2/-3 | +4/-0 | Fix IPNetwork(...) in IPrange(...) false negatives | **candidate** |
+| `5c64b69bd2` | 2024-02-14 | +4/-1 | +4/-0 | Fix a few IPNetwork slicing edge cases | **candidate** |
+| `10ac74778c` | 2024-02-14 | +5/-9 | +0/-8 | Fix unintentionally accepting partial IPv4 addresses in IPNetwork | excluded: only deletes tests |
+| `cd351598e5` | 2024-02-17 | +4/-4 | +13/-2 | Improve the exceptions raised by fbsocket's inet_pton | **candidate**, high spec risk |
+| `d39b7d1242` | 2024-02-17 | +8/-7 | +0/-6 | Handle IP parsing errors more precisely | not a fix (refactor; deletes tests) |
+| `bf36065b72` | 2024-02-18 | +4/-0 | +32/-0 | valid_ipN: Raise TypeError for non string value | **candidate**, high spec risk |
+| `2c89b344a8` | 2024-02-19 | +3/-0 | +4/-0 | Fix NOHOST flag on IPNetwork copy constructor | **candidate** |
+| `75dfc480c0` | 2024-05-21 | +2/-0 | +11/-2 | Fix IPv6 parsing with ZEROFILL enabled | **candidate** |
+| `d2f5d054c4` | 2024-05-27 | +17/-5 | +8/-0 | IPNetwork: Allow partial addresses (again) | **candidate**, high spec risk (new API) |
+| `88b9455e81` | 2024-05-28 | +9/-7 | +4/-4 | Tune the partial network expansion flag | not a fix (API tweak to `d2f5d054c4`) |
+
+Two observations for Block 2:
+- **`75dfc480c0` is a regression fix.** Its PR names `d39b7d1242` as the commit that broke it.
+  That is the kind of "why" the git-history index should surface.
+- **`88b9455e81` changed the API one day after `d2f5d054c4` added it.** The task built from
+  `d2f5d054c4` must therefore use the API as it was at that commit.
+
+## Development laptop
+- **Python:** `py -3.12` is Python 3.12.10. The project requires Python >= 3.12 isolated within
+  a virtual environment (.venv). All commands must run explicitly via the venv interpreter.
+- **Shell:** bare `bash` resolves to the WSL launcher in `System32`, not Git Bash.
+- **git:** 2.53.0.windows.3, with `core.autocrlf=true` set globally and system-wide. The global
+  identity is Tomer Shulman.
+- **Other tools:** Claude Code 2.1.283 (native install). gh 2.98.0, logged in as `shulmantomer`
+  with scopes `gist`, `read:org`, `repo` and `workflow`. `uv` is not installed.
+- **User-level Claude Code config that eval runs must not inherit:**
+  - personal `~/.claude/CLAUDE.md` instructions;
+  - `effortLevel: xhigh`, `model: claude-opus-4-7` and `autoUpdatesChannel: latest`;
+  - broad permission allow rules such as `PowerShell(pip *)` and `Bash(python -c ' *)`.
+
+  No plugins are installed.
+- **Git Bash:** it can run a program given as a backslash Windows path, which the CI workflow
+  relies on. Checked with `"C:\Program Files\Git\cmd\git.exe" --version`.
+
+## GitHub Actions
+| Action | Latest release | Runtime of the major tag used |
+|---|---|---|
+| `actions/checkout` | v7.0.1 (2026-07-20) | `v7`: node24 (`v4`: node20) |
+| `actions/setup-python` | v7.0.0 (2026-07-20) | `v7`: node24 (`v5`: node20); has a `python-path` output |

@@ -262,3 +262,54 @@ Answers to Claude's two follow-up questions (verbatim):
 ### Next
 Create the GitHub repo after Tomer's final OK, push, and confirm CI is green. Then Block 1:
 the verified-facts file and the netaddr mirror.
+
+---
+
+## 2026-10-09 · Phase 1, Block 1: verified facts and the netaddr mirror
+
+### Prompt (Tomer, verbatim)
+Answers to Claude's two questions before publishing:
+- Create the public repo and push now?: `Not yet`. The option read: "Keep everything local for
+  now; I continue with Block 1 and we publish later."
+- Keep the `Co-Authored-By: Claude` trailer on commits?: `Keep the trailer`
+
+### What Claude did
+1. **Mirror.** Cloned netaddr as a bare repository into `.work/mirror/netaddr.git`
+   (16.4 MB, 53 refs, gitignored). This used `--bare` instead of the plan's `--mirror`, because
+   `--mirror` also fetches GitHub's pull-request refs, which no task needs.
+2. **Re-checked the planning-time facts against the real history:**
+   - `master` head is `d340feab54`, with 811 commits.
+   - The move to `pyproject.toml` is `095b0af936` (2024-01-03).
+   - `.gitattributes` has been `* -text` since 2020-06-14.
+   - The `pytest.ini` options and the dev pins match.
+   - All 11 SHAs in the draft are on `master`, each with one parent.
+3. **Scanned the candidate pool.** Of the 112 non-merge commits after the pyproject move, 20
+   change both source and tests. Exactly 10 are bug fixes: the draft's candidates.
+   `10ac74778c` only deletes tests, and the other 9 are refactors, removals, a reformat or
+   deliberate behaviour changes.
+4. **Wrote [research/verified-facts.md](research/verified-facts.md).** It lists every fact the
+   plans rely on, with its source and the date checked, plus a corrections table and the
+   candidate pool.
+
+### What went wrong, and how it was caught
+- **Parse error.** The first mirror command never ran, because a `;` inside `( )` is invalid in
+  PowerShell 5.1 and the whole script failed to parse. Checked that nothing had been created,
+  fixed the syntax and ran it again.
+- **Slow scan.** The history scan was slow on Windows (several git processes per commit) and
+  moved to the background. The results were unaffected.
+- **Two facts refined:**
+  - Three commit dates differ by one day between the GitHub API, which reports UTC, and
+    `git log`, which shows the author's timezone.
+  - netaddr's "34 test files" are 34 files, of which 32 are Python.
+
+### Decisions
+- **Publishing is deferred (Tomer).** Everything stays local until a later OK.
+- **The co-author trailer stays (Tomer).** Commits keep the `Co-Authored-By: Claude` trailer;
+  author and committer are Tomer.
+- **The mirror is a bare clone,** without pull-request refs.
+- **Two variables stay unconfirmed:** `DISABLE_AUTOUPDATER` and `ENABLE_CLAUDEAI_MCP_SERVERS`
+  were not confirmed in the docs. Check them before relying on them.
+
+### Next
+Block 2, the task builder and grader. It starts with its own plan in plan mode, per the working
+agreement.
