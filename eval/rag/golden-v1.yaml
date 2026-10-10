@@ -1,0 +1,155 @@
+# Retrieval golden set v1 (plan: docs/plans/05-phase2-kit.md; rules: ADR-012).
+#
+# Questions about netaddr at master, each with the targets that answer it: line ranges (with
+# the symbol or heading they must contain) or commits. A retriever is scored on whether a target
+# comes back in its top results (recall@5, MRR@10).
+#
+# Rules: no question is derived from a bug-fix test task; no target is a test task's fix commit;
+# lines a test task's fix changed are flagged by `golden-check`; every question passes the issue
+# leak lint against every test task. Frozen after Tomer's review, before any retriever runs.
+version: 1
+repo: netaddr
+commit: d340feab548d948c5dc92cedcb05c69f57f9386e
+questions:
+  # --- code -----------------------------------------------------------------------------------
+  - id: g01
+    category: code
+    question: Which function merges a list of IP addresses and networks into the smallest equivalent list of CIDR blocks?
+    targets:
+      - {path: netaddr/ip/__init__.py, lines: [1652, 1700], symbol: cidr_merge}
+  - id: g02
+    category: code
+    question: How do I remove one CIDR network from another and get the blocks that remain?
+    targets:
+      - {path: netaddr/ip/__init__.py, lines: [1703, 1715], symbol: cidr_exclude}
+  - id: g03
+    category: code
+    question: Which function finds the smallest single network that contains every address in a list?
+    targets:
+      - {path: netaddr/ip/__init__.py, lines: [1778, 1821], symbol: spanning_cidr}
+  - id: g04
+    category: code
+    question: How is the intersection of two IP sets computed?
+    targets:
+      - {path: netaddr/ip/sets.py, lines: [510, 550], symbol: IPSet.intersection}
+  - id: g05
+    category: code
+    question: Where is a start-to-end address range converted into the CIDR networks that exactly cover it?
+    targets:
+      - {path: netaddr/ip/__init__.py, lines: [1870, 1903], symbol: iprange_to_cidrs}
+  - id: g06
+    category: code
+    question: How does netaddr turn a wildcard pattern such as 192.0.2.* into a first and last address?
+    targets:
+      - {path: netaddr/ip/glob.py, lines: [99, 126], symbol: glob_to_iprange}
+      - {path: netaddr/ip/glob.py, lines: [69, 96], symbol: glob_to_iptuple}
+  - id: g07
+    category: code
+    question: Where are nmap-style target specifications such as 192.0.2.1-10 expanded into individual addresses?
+    targets:
+      - {path: netaddr/ip/nmap.py, lines: [105, 118], symbol: iter_nmap_range}
+      - {path: netaddr/ip/nmap.py, lines: [69, 88], symbol: _parse_nmap_target_spec}
+  - id: g08
+    category: code
+    question: How is an IPv6 link-local address derived from a MAC address?
+    targets:
+      - {path: netaddr/eui/__init__.py, lines: [700, 708], symbol: EUI.ipv6_link_local}
+      - {path: netaddr/eui/__init__.py, lines: [671, 685], symbol: EUI.modified_eui64}
+  - id: g09
+    category: code
+    question: Where does netaddr look up the organisation registered for a MAC address prefix?
+    targets:
+      - {path: netaddr/eui/__init__.py, lines: [38, 165], symbol: OUI}
+  - id: g10
+    category: code
+    question: How does netaddr decide whether an IP address is globally reachable?
+    targets:
+      - {path: netaddr/ip/__init__.py, lines: [704, 741], symbol: IPAddress.is_global}
+
+  # --- tests ----------------------------------------------------------------------------------
+  - id: g11
+    category: tests
+    question: Which tests cover merging lists of networks into CIDR blocks?
+    targets:
+      - {path: netaddr/tests/ip/test_cidr_v4.py, lines: [97, 141], symbol: test_cidr_merge_v4}
+      - {path: netaddr/tests/ip/test_cidr_v4.py, lines: [144, 161], symbol: test_extended_cidr_merge}
+  - id: g12
+    category: tests
+    question: Where are unions, intersections and differences of IP sets tested?
+    targets:
+      - {path: netaddr/tests/ip/test_ip_sets.py, lines: [186, 233], symbol: test_ipset_unions_intersections_differences}
+  - id: g13
+    category: tests
+    question: Which tests exercise splitting a network into smaller subnets with the subnet splitter?
+    targets:
+      - {path: netaddr/tests/ip/test_ip_splitter.py, lines: [7, 48], symbol: test_ip_splitter}
+  - id: g14
+    category: tests
+    question: Where are the parsers for the IEEE OUI and IAB registry files tested?
+    targets:
+      - {path: netaddr/tests/eui/test_ieee_parsers.py, lines: [8, 14], symbol: test_oui_parser}
+      - {path: netaddr/tests/eui/test_ieee_parsers.py, lines: [17, 23], symbol: test_iab_parser}
+
+  # --- docs -----------------------------------------------------------------------------------
+  - id: g15
+    category: docs
+    question: How do I install netaddr from the Python Package Index?
+    targets:
+      - {path: docs/source/installation.rst, lines: [8, 27], symbol: Installing from the Python Package Index}
+  - id: g16
+    category: docs
+    question: Where does the documentation explain unions and intersections of IP sets?
+    targets:
+      - {path: docs/source/tutorial_03.rst, lines: [168, 210], symbol: "Unions, intersections and differences"}
+  - id: g17
+    category: docs
+    question: How do I start the interactive shell that comes with the netaddr command-line tool?
+    targets:
+      - {path: docs/source/reference/cli.rst, lines: [33, 66], symbol: Interactive shell}
+  - id: g18
+    category: docs
+    question: Which Python versions does netaddr support?
+    targets:
+      - {path: docs/source/reference/compatibility.rst, lines: [4, 25], symbol: Supported Python versions}
+  - id: g19
+    category: docs
+    question: What changed in the 0.10.0 release?
+    targets:
+      - {path: CHANGELOG.rst, lines: [161, 209], symbol: "Release: 0.10.0"}
+
+  # --- history --------------------------------------------------------------------------------
+  - id: g20
+    category: history
+    question: When did the project move its packaging from setup.py to pyproject.toml?
+    targets:
+      - {commit: 095b0af9363f944397187b928612cdc8353ae18a}
+  - id: g21
+    category: history
+    question: Which change reformatted the whole code base with Ruff?
+    targets:
+      - {commit: 5defa63719b30f5eb83d207d8b367e044ea064ad}
+  - id: g22
+    category: history
+    question: Why does IPAddress no longer have an is_private method?
+    targets:
+      - {commit: 6790fa75d4952287a57d5f1ec700fc9f2f5f6e0a}
+      - {commit: 906210905591d1ed67a4b87b46c53fe871040974}
+  - id: g23
+    category: history
+    question: When was the subnet splitter added, and for which issue?
+    targets:
+      - {commit: aa3d8fc168e69bd7366d58b4a6eddabd51721256}
+
+  # --- conventions ----------------------------------------------------------------------------
+  - id: g24
+    category: conventions
+    question: How do I run the test suite, and which pytest options does the project use?
+    targets:
+      - {path: pytest.ini, lines: [1, 2], symbol: addopts}
+      - {path: Makefile, lines: [70, 72], symbol: "test:"}
+  - id: g25
+    category: conventions
+    question: Which formatter and code style does the project use?
+    targets:
+      - {path: pyproject.toml, lines: [115, 119], symbol: "[tool.ruff]"}
+      - {path: Makefile, lines: [62, 68], symbol: ruff format}

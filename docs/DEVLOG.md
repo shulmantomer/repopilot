@@ -795,3 +795,24 @@ During planning, Tomer answered four questions:
 The plan was approved and copied to [plans/05-phase2-kit.md](plans/05-phase2-kit.md). Approving it
 was also the OK for at most 2 Haiku sessions, for the kit smoke test.
 
+### Step 1: the golden set (draft, waiting for Tomer's review)
+- **The checker** (`src/repopilot_eval/rag.py`, CLI `golden-check`), tests first. It validates
+  each target against the mirror:
+  - the path exists, the lines are in range, and the symbol or heading lies within them;
+  - a commit target is an ancestor of the golden commit and is not a test-task fix;
+  - `git blame` flags lines that a test-task fix last changed;
+  - every question goes through the Block 3 leak lint against all 10 test tasks.
+
+  It writes the review sheet `eval/rag/REVIEW.md`.
+- **The draft:** `eval/rag/golden-v1.yaml`, 25 questions about netaddr at `d340feab54`: 10 code,
+  4 tests, 5 docs, 4 history, 2 conventions. It now checks clean.
+- **What the checker caught:**
+  - **Changelog lines written by test-task fixes.** g19 first asked about the 1.0.0 changelog,
+    whose lines were written by the fixes of t01, t02 and t03. It now asks about 0.10.0.
+  - **An unquoted comma in a YAML flow mapping** cut g16's symbol to "Unions". The rest became
+    a stray key that nothing read, and the check still passed because "Unions" is in the
+    heading. The loader now rejects unknown target keys, test first, and the value is quoted.
+- **For Tomer's decision:** one of g22's targets, `9062109` (removing `is_private`), is t03's
+  base commit. It isn't a fix and has nothing to do with t03's bug, so the checker doesn't flag
+  it.
+

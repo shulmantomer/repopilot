@@ -34,7 +34,8 @@ from repopilot_eval.agentenv import (
 from repopilot_eval.build import build_task
 from repopilot_eval.fixsplit import RepoSpec
 from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
-from repopilot_eval.leaklint import blocking
+from repopilot_eval.leaklint import blocking, load_material
+from repopilot_eval.rag import check_golden, golden_review_sheet, load_golden
 from repopilot_eval.repro import check_repro
 from repopilot_eval.review import (
     ReviewError,
@@ -261,6 +262,31 @@ def cmd_freeze(args, root: Path, cands: Candidates) -> int:
     return 0
 
 
+def cmd_golden_check(args, root: Path, cands: Candidates) -> int:
+    golden_path = _under(root, args.golden)
+    golden = load_golden(golden_path)
+    tests = [entry for entry in cands.tasks if entry["split"] == "test"]
+    tasks_dir = _under(root, args.tasks_dir)
+    materials = {}
+    for entry in tests:
+        task_dir = tasks_dir / entry["id"]
+        materials[entry["id"]] = load_material(
+            load_task(task_dir), task_dir, cands.mirror, cands.spec
+        )
+    fixes = {entry["id"]: str(entry["fix"]) for entry in tests}
+    findings = check_golden(golden, cands.mirror, fixes, materials)
+    sheet = golden_path.with_name("REVIEW.md")
+    sheet.write_bytes(golden_review_sheet(golden, findings, cands.mirror).encode("utf-8"))
+    for finding in findings:
+        print(f"{finding.question}: {finding.severity}: {finding.message}")
+    errors = sum(f.severity == "error" for f in findings)
+    warnings = len(findings) - errors
+    print(
+        f"{len(golden.questions)} questions, {errors} errors, {warnings} warnings; sheet: {sheet}"
+    )
+    return 1 if errors else 0
+
+
 def _agent_env_report(root: Path) -> tuple[dict, list[str]]:
     info = inspect_python(venv_python(root / AGENT_VENV))
     pytest_pin = pinned_version(root / REQUIREMENTS, "pytest")
@@ -372,6 +398,7 @@ COMMANDS = {
     "freeze": cmd_freeze,
     "agent-env": cmd_agent_env,
     "smoke": cmd_smoke,
+    "golden-check": cmd_golden_check,
 }
 
 
@@ -433,6 +460,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("review", help="write eval/tasks/REVIEW.md")
     commands.add_parser("freeze", help="check every precondition and write the manifest")
+
+    golden = commands.add_parser(
+        "golden-check", help="check the retrieval golden set and write its review sheet"
+    )
+    golden.add_argument("--golden", type=Path, default=Path("eval/rag/golden-v1.yaml"))
 
     agent_env = commands.add_parser(
         "agent-env", help="check (or --create) the agent's Python environment, .venv-agent"
