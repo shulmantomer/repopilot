@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "repo-knowledge": {
+      "command": "${REPOPILOT_PYTHON:-python3}",
+      "args": ["-m", "repopilot", "serve"],
+      "alwaysLoad": true
+    }
+  }
+}

@@ -172,6 +172,31 @@ def test_the_server_answers_every_tool_with_citations_that_resolve(server, clone
     ]
 
 
+def test_without_a_root_the_server_serves_the_repository_it_was_started_in(clone):
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+    process = subprocess.Popen(
+        [sys.executable, "-m", "repopilot", "serve"],
+        cwd=clone / "calc" / "tests",  # a subfolder: the root is the repository's top level
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        env=env,
+    )
+    client = StdioClient(process)
+    try:
+        client.request("initialize", {"protocolVersion": "2025-11-25"})
+        text = client.call("find_symbol", {"name": "clamp"})
+    finally:
+        process.stdin.close()
+        process.wait(timeout=30)
+        process.stdout.close()
+        process.stderr.close()
+
+    assert "calc/__init__.py:13-14" in text
+
+
 def test_the_related_tests_command_runs(server, clone):
     text = server.call("related_tests", {"target": "calc/__init__.py"})
     command = next(line for line in text.splitlines() if line.startswith("python -m pytest "))

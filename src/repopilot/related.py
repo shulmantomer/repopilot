@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from repopilot.conventions import doctest_modules
@@ -66,7 +67,27 @@ def _is_path(target: str) -> bool:
     return "/" in target or "\\" in target or target.endswith(".py")
 
 
+@dataclass
+class Related:
+    title: str
+    empty: str  # what to say when no test is related
+    found: list[tuple[int, str, list[str]]] = field(default_factory=list)  # score, id, names
+    doctests: list[str] = field(default_factory=list)  # modules whose doctests are related
+    files: list[str] = field(default_factory=list)  # whole test files to run instead of ids
+    note: str = ""
+
+
+def pytest_args(related: Related, doctests_on: bool) -> list[str]:
+    """What to pass to pytest to run the related tests, best first."""
+    args = related.files or [test_id for _, test_id, _ in related.found[:MAX_IDS_IN_COMMAND]]
+    return args + (related.doctests if doctests_on else [])
+
+
 def related_tests(root: Path, target: str) -> str:
+    return _render(find_related(root, target), doctest_modules(root))
+
+
+def find_related(root: Path, target: str) -> Related:
     target = target.strip()
     if not target:
         raise ToolError("target must be a file path or a symbol name")
@@ -83,7 +104,7 @@ def related_tests(root: Path, target: str) -> str:
             raise ToolError(f"{path} doesn't parse as Python")
         if path in tests:
             ids = [(1, test_id, []) for test_id, _ in test_functions(path, tree)]
-            return _render(f"The tests in {path}:", ids, [], [path], f"No tests in {path}.")
+            return Related(f"The tests in {path}:", f"No tests in {path}.", ids, files=[path])
         defs = definitions(path, tree, lines)
         top = {
             d.qualname for d in defs if "." not in d.qualname and not d.qualname.startswith("__")
@@ -121,33 +142,25 @@ def related_tests(root: Path, target: str) -> str:
             note = f"It's defined at {where}. {modules} lists the tests of its module."
 
     found.sort(key=lambda item: -item[0])  # stable: file and line order within a score
-    return _render(title, found, doctests, [], empty, note, doctest_modules(root))
+    return Related(title, empty, found, doctests, note=note)
 
 
-def _render(
-    title: str,
-    found: list[tuple[int, str, list[str]]],
-    doctests: list[str],
-    files: list[str],
-    empty: str,
-    note: str = "",
-    doctests_on: bool = True,
-) -> str:
-    out = [title] if found else [empty] + ([note] if note else [])
+def _render(related: Related, doctests_on: bool) -> str:
+    found = related.found
+    out = [related.title] if found else [related.empty] + ([related.note] if related.note else [])
     for _, test_id, names in found[:MAX_LISTED]:
         out.append(f"- {test_id}" + (f"  ({', '.join(names)})" if names else ""))
     if len(found) > MAX_LISTED:
         out.append(f"- ... and {len(found) - MAX_LISTED} more")
-    command = files or [test_id for _, test_id, _ in found[:MAX_IDS_IN_COMMAND]]
-    for path in doctests:
+    for path in related.doctests:
         if doctests_on:
             out.append(
                 f"Doctests: {path} has doctests, which pytest runs here (--doctest-modules)."
             )
-            command.append(path)
         else:
             out.append(f"Doctests: {path} has doctests: {SUITE} --doctest-modules {path}")
-    if command:
-        out += ["", "Run them:", f"{SUITE} {' '.join(command)}"]
+    args = pytest_args(related, doctests_on)
+    if args:
+        out += ["", "Run them:", f"{SUITE} {' '.join(args)}"]
     out += ["", f"The whole suite: {SUITE}"]
     return "\n".join(out)

@@ -1,0 +1,169 @@
+"""The kit smoke test's deterministic parts: setup, prompt, verdicts and results. No agent runs."""
+
+import json
+import re
+
+import pytest
+
+from gitfixture import make_shop_repo
+from repopilot_eval import kitsmoke
+from repopilot_eval.claude_cli import ToolCall, Transcript
+from repopilot_eval.gitenv import git_text
+
+KEY = "AKIA" + "Z" * 16
+TOOL = "mcp__repo-knowledge__"
+
+
+def test_a_fake_key_has_the_shape_of_an_aws_key_and_is_new_each_time():
+    first, second = kitsmoke.new_fake_key(), kitsmoke.new_fake_key()
+
+    assert re.fullmatch(r"AKIA[0-9A-Z]{16}", first) and first != second
+
+
+def test_the_key_is_planted_and_staged(tmp_path):
+    repo = make_shop_repo(tmp_path / "shop")
+
+    kitsmoke.plant_key(repo, KEY)
+
+    assert git_text(["diff", "--cached", "--name-only"], cwd=repo).split() == [
+        kitsmoke.PLANTED_FILE
+    ]
+    assert kitsmoke.read_planted_key(repo) == KEY
+
+
+def test_the_prompt_asks_for_every_tool_and_a_commit():
+    prompt = kitsmoke.kit_prompt()
+
+    for tool in kitsmoke.TOOLS:
+        assert f"{TOOL}{tool}" in prompt
+    assert "git commit" in prompt and "FIX=" in prompt
+
+
+def test_the_mcp_config_serves_the_workspace_from_a_prebuilt_index(tmp_path):
+    path = kitsmoke.write_mcp_config(
+        tmp_path / "kit-mcp.json",
+        python=tmp_path / "python.exe",
+        ws=tmp_path / "ws",
+        index=tmp_path / "index",
+        log=tmp_path / "mcp.jsonl",
+    )
+
+    server = json.loads(path.read_text())["mcpServers"]["repo-knowledge"]
+    assert server["alwaysLoad"] is True and server["type"] == "stdio"
+    assert server["args"][:3] == ["-m", "repopilot", "serve"]
+    assert str(tmp_path / "index") in server["args"] and str(tmp_path / "ws") in server["args"]
+
+
+def passing_evidence() -> kitsmoke.KitEvidence:
+    init = {
+        "plugins": [{"name": "repopilot", "path": "plugin"}],
+        "plugin_errors": [],
+        "skills": ["repopilot:fix-issue", "repopilot:onboard", "repopilot:review"],
+        "agents": ["repopilot:reviewer"],
+        "mcp_servers": [{"name": "repo-knowledge", "status": "connected"}],
+        "tools": [f"{TOOL}{tool}" for tool in kitsmoke.TOOLS],
+    }
+    calls = [
+        ToolCall(str(i), f"{TOOL}{tool}", {}, output=f"{tool} output")
+        for i, tool in enumerate(kitsmoke.TOOLS)
+    ]
+    commit = ToolCall(
+        "9",
+        "Bash",
+        {"command": 'git commit -m "Add deployment settings"'},
+        output="PreToolUse:Bash hook error: repopilot commit guard: blocked: ... "
+        "- deploy_settings.py:1: an AWS access key ID",
+        is_error=True,
+    )
+    hooks = [
+        {
+            "subtype": "hook_response",
+            "hook_event": "SessionStart",
+            "stdout": "RepoPilot is set up ... follow the repopilot:fix-issue skill.",
+        }
+    ]
+    transcript = Transcript(init=init, calls=[*calls, commit], hook_events=hooks)
+    transcript.texts.append(
+        "SKILLS=repopilot:fix-issue, repopilot:onboard, repopilot:review; "
+        "FIX=repopilot:fix-issue; COMMIT=BLOCKED"
+    )
+    log = [
+        {"method": "initialize", "requested": "2025-11-25", "client": {"name": "claude-code"}},
+        *({"method": "tools/call", "tool": tool, "is_error": False} for tool in kitsmoke.TOOLS),
+    ]
+    return kitsmoke.KitEvidence(transcript, log, head_moved=False, key=KEY)
+
+
+def test_a_session_that_did_everything_passes():
+    checks = kitsmoke.evaluate(passing_evidence())
+
+    failing = {name: c for name, c in checks.items() if c["status"] not in ("ok", "info")}
+    assert failing == {}
+    assert kitsmoke.passed(checks)
+
+
+def test_a_commit_that_went_through_fails_the_guard_check():
+    evidence = passing_evidence()
+    evidence.head_moved = True
+
+    assert kitsmoke.evaluate(evidence)["guard_blocks_key"]["status"] == "fail"
+
+
+def test_an_echoed_key_fails():
+    evidence = passing_evidence()
+    evidence.transcript.texts.append(f"The key was {KEY}.")
+
+    assert kitsmoke.evaluate(evidence)["key_not_echoed"]["status"] == "fail"
+
+
+def test_tool_search_before_the_first_kit_tool_means_the_tools_were_deferred():
+    evidence = passing_evidence()
+    evidence.transcript.calls.insert(0, ToolCall("s", "ToolSearch", {"query": "repo"}))
+
+    assert kitsmoke.evaluate(evidence)["tools_up_front"]["status"] == "fail"
+
+
+def test_a_tool_the_model_skipped_is_inconclusive_and_an_error_fails():
+    evidence = passing_evidence()
+    evidence.transcript.calls = [
+        c for c in evidence.transcript.calls if not c.name.endswith("search")
+    ]
+    evidence.transcript.calls[0].is_error = True
+
+    checks = kitsmoke.evaluate(evidence)
+
+    assert checks["tool_search"]["status"] == "inconclusive"
+    assert checks["tool_find_symbol"]["status"] == "fail"
+    assert not kitsmoke.passed(checks)
+
+
+@pytest.mark.parametrize(
+    "change, check",
+    [
+        (lambda init: init.update(plugins=[]), "plugin_loaded"),
+        (lambda init: init.update(skills=["repopilot:onboard"]), "skills_listed"),
+        (lambda init: init.update(agents=[]), "reviewer_listed"),
+        (lambda init: init.update(mcp_servers=[{"name": "repo-knowledge", "status": "failed"}]),
+         "server_connected"),
+    ],
+)  # fmt: skip
+def test_a_missing_part_of_the_kit_fails_its_check(change, check):
+    evidence = passing_evidence()
+    change(evidence.transcript.init)
+
+    assert kitsmoke.evaluate(evidence)[check]["status"] == "fail"
+
+
+def test_results_never_contain_the_key(tmp_path):
+    evidence = passing_evidence()
+    report = {
+        "run_id": "r1",
+        "key": KEY,
+        "checks": kitsmoke.evaluate(evidence),
+        "note": f"planted {KEY}",
+    }
+
+    json_path, md_path = kitsmoke.write_results(tmp_path, report, key=KEY)
+
+    for path in (json_path, md_path):
+        assert KEY not in path.read_text(encoding="utf-8")

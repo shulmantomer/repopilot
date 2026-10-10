@@ -997,3 +997,80 @@ All of it is in `verified-facts.md`, and it shaped ADR-014.
 **Decisions:** ADR-014: the protocol era, the handshake before the index, live tools,
 confinement.
 
+Committed as `931756d`.
+
+### Step 5: the plugin, the kit lint and the kit smoke test
+**Checked first, in the docs** (all in `verified-facts.md`):
+- skill frontmatter, and the 1,536-character skill listing;
+- subagent `tools` patterns such as `mcp__<server>`;
+- plugin agents ignore `hooks`, `mcpServers` and `permissionMode`;
+- the hook `timeout` field;
+- `SessionStart` stdout becomes context;
+- the `PreToolUse` input.
+
+**Built, tests first:**
+- **`plugin/`:**
+  - the manifest;
+  - the `fix-issue`, `onboard` and `review` skills;
+  - the read-only `reviewer` agent;
+  - the `SessionStart` context hook and the commit guard;
+  - the product route's `.mcp.json`.
+
+  It passes `claude plugin validate --strict`.
+- **`related.py`** now returns structured results, which the tool and the guard share.
+- **The kit lint** (`kit-lint`): 19 kit texts against the 10 test tasks, 0 problems.
+  - **A positive control.** I planted dev task d01's fix subject and SHA in two kit texts, and
+    both were flagged as errors.
+  - **No test-task material was used.**
+- **`serve` without `--root`** now finds the repository's top level, as the product route needs.
+- **`kit-smoke`:**
+  - `--dry-run` prepares a whole run without starting Claude.
+  - I used it to try the server, the guard and the session context against the exact setup
+    before spending a session.
+
+**The kit smoke test** ([results](../eval/kitsmoke/results/20261010-232255-e7e636.md)):
+- **The run:** one Haiku session of the two approved: 16 s, 6 turns.
+- **Every required check passed:**
+  - the plugin, its skills and the reviewer loaded;
+  - the server connected, and the session context arrived;
+  - all four tools were called with no ToolSearch first, so `alwaysLoad` works;
+  - each tool answered;
+  - the guard blocked the planted key without repeating it.
+- **The handshake:** Claude Code 2.1.283 opened the server with the 2025-11-25 handshake, and
+  sent no `server/discover`.
+
+**What went wrong, and how it was caught:**
+- **The guard's interpreter, caught while designing.** The first guard design would have run
+  the project's tests with the hook's own interpreter: the project's `.venv`, which has no
+  pytest-cov. netaddr's `pytest.ini` passes `--cov` options, so every commit would have been
+  blocked. Checking the agent environment's pins caught it. The guard now runs the tests with
+  the `python` on `PATH`.
+- **`git add -A && git commit` in one command.** The hook runs before `git add`, so scanning
+  only staged changes would miss the new files. When a command adds first, the guard scans
+  unstaged and untracked files too. Tested first.
+- **The smoke run's index, caught while writing the harness.** The kit's index includes staged
+  files, so indexing after the key was planted would have put the key in the search index. The
+  index is built first.
+- **A missing key in the report.** A results test caught `render_report` failing on a partial
+  report.
+
+**Decisions:** ADR-015: the plugin, and the commit guard's rules.
+
+**For Phase 3:**
+- **PROTOCOL amendment v2** must record the kit arm's setup:
+  - the index, built outside the workspace in about 1 s;
+  - `--plugin-dir plugin`;
+  - `--mcp-config`, with `alwaysLoad` on the server.
+- **The model ID.** `claude-haiku-5-5` still logs `unrecognized_model` in 2.1.283, so this
+  run's cost figure ($0.29) may be mispriced.
+- **The product route** (the plugin's own `.mcp.json`) hasn't been exercised in a session.
+
+### Phase 2 wrap-up
+- **Commits:** steps 2 and 3 in `ef198bd`, step 4 in `931756d`, and step 5 with this entry.
+  There is no remote.
+- **The kit:**
+  - the BM25 `repo-knowledge` server with four tools;
+  - the plugin, with three skills, the reviewer and two hooks.
+- **Checks:** all of it is tested, kit-linted, validated and smoke-tested.
+- **Decisions:** ADR-013 (BM25), ADR-014 (the server) and ADR-015 (the plugin).
+

@@ -1,0 +1,9 @@
+{
+  "name": "repopilot",
+  "version": "0.1.0",
+  "description": "Repository knowledge for Claude Code: search over code, tests, docs and history, symbols, related tests and conventions, with fix-issue, onboard and review workflows and a commit guard.",
+  "author": {
+    "name": "Tomer Shulman"
+  },
+  "license": "MIT"
+}

@@ -74,7 +74,7 @@ def _logger(path: str | None) -> Callable[[dict], None] | None:
 
 
 def cmd_index(args) -> int:
-    root = args.root.resolve()
+    root = repository(args.root)
     started = time.monotonic()
     index = build_index(root)
     if args.dense:
@@ -89,8 +89,14 @@ def cmd_index(args) -> int:
     return 0
 
 
+def repository(root: Path | None) -> Path:
+    """The repository's top level: from --root, else CLAUDE_PROJECT_DIR, else the current folder."""
+    start = root or Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".")
+    return Path(git(start.resolve(), "rev-parse", "--show-toplevel").strip()).resolve()
+
+
 def cmd_search(args) -> int:
-    root = args.root.resolve()
+    root = repository(args.root)
     engine = engine_loader(root, args.index, args.mode, args.model_cache)()
     hits = engine.search(args.query, k=args.k, kinds=args.kinds)
     print(render_hits(args.query, hits, root))
@@ -98,11 +104,11 @@ def cmd_search(args) -> int:
 
 
 def cmd_serve(args) -> int:
-    root = args.root.resolve()
     try:
+        root = repository(args.root)
         git(root, "rev-parse", "HEAD")
     except Exception as exc:
-        _warn(f"{root} isn't a git repository with a commit: {exc}")
+        _warn(f"no git repository with a commit to serve: {exc}")
         return 2
     toolbox = Toolbox(root, engine_loader(root, args.index, args.mode, args.model_cache))
     toolbox.preload()
@@ -121,7 +127,9 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
 
     def common(sub: argparse.ArgumentParser) -> None:
-        sub.add_argument("--root", type=Path, default=Path("."), help="the repository")
+        sub.add_argument(
+            "--root", type=Path, help="the repository (default: CLAUDE_PROJECT_DIR, else here)"
+        )
         sub.add_argument("--model-cache", type=Path, help="fastembed's model folder")
 
     index = commands.add_parser("index", help="build and save an index of a repository")

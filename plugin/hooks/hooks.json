@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${REPOPILOT_PYTHON:-python3}\" \"${CLAUDE_PLUGIN_ROOT}/hooks/session_context.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git commit *)",
+            "command": "\"${REPOPILOT_PYTHON:-python3}\" \"${CLAUDE_PLUGIN_ROOT}/hooks/commit_guard.py\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

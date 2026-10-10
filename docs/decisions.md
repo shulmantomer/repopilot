@@ -400,3 +400,45 @@ consequences. A superseded record stays in place and is marked as such.
   - **If Claude Code drops the handshake revisions,** the server needs the 2026-07-28
     behaviour. The kit smoke test logs what the client asked for.
   - **References and related tests are matched by name,** and the outputs say so.
+
+## ADR-015: The plugin and its commit guard
+- **Date:** 2026-10-10
+- **Status:** Accepted; implemented in Phase 2, step 5 (`plugin/`).
+- **Context:**
+  - **How the eval loads the kit:** the kit arm loads the plugin with `--plugin-dir`. Under
+    `--strict-mcp-config` the plugin's own `.mcp.json` doesn't load, so the server comes through
+    `--mcp-config` (ADR-005).
+  - **Two interpreters:** hooks run with `REPOPILOT_PYTHON`, the project's `.venv`. The task's
+    tests need the agent's environment, which is the `python` on `PATH`.
+  - **Hook limits:** a `PreToolUse` hook that times out doesn't block the call, and its `if`
+    filter is best-effort.
+- **Decision:**
+  - **Skills:** `fix-issue`, `onboard` and `review`.
+    - Their descriptions put the use case first.
+    - None sets `model` or `effort`.
+    - `fix-issue` is the workflow: reproduce, locate with the tools, find the related tests, a
+      minimal fix plus a test, verify, check the diff, don't commit.
+  - **The reviewer agent is read-only.** Its tools are Read, Grep, Glob and the `repo-knowledge`
+    tools under both of their names: `mcp__repo-knowledge` (eval) and
+    `mcp__plugin_repopilot_repo-knowledge` (plugin).
+  - **The session context** is at most 10 lines: the four tools, the `fix-issue` skill, and the
+    test command read from the project's config.
+  - **The commit guard is a `PreToolUse` hook on Bash** (D1).
+    - It finds `git commit` itself, including `git add … && git commit`, where nothing is staged
+      yet when the hook runs.
+    - It scans the lines being committed for keys, tokens, private keys and hard-coded
+      credentials, with placeholders allowed. It never repeats a secret.
+    - It runs the related tests with the `python` on `PATH`, within its own 120 s limit. The
+      hook's own timeout is 300 s, and a hook that times out lets the commit through.
+    - It exits 2 on a secret, a failing test, its own time limit or its own error. Without the
+      `repopilot` package, it skips the tests; the secret scan still runs.
+  - **The product route** is the plugin's `.mcp.json`. It runs
+    `"${REPOPILOT_PYTHON:-python3}" -m repopilot serve` with `alwaysLoad`, and the server
+    finds the repository from `CLAUDE_PROJECT_DIR` or its working directory.
+  - **The kit lint** (`kit-lint`) checks every text the kit shows Claude against every test
+    task. It also checks the frontmatter rules and the length limits.
+- **Consequences:**
+  - **A guard false positive blocks a commit.** The message says why, so Claude or the user can
+    act on it.
+  - **The product route needs the `repopilot` package** in `REPOPILOT_PYTHON`. The eval doesn't
+    use that route, and no session has exercised it yet.

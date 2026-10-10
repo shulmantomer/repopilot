@@ -21,7 +21,7 @@ from pathlib import Path
 
 import yaml
 
-from repopilot_eval import smoke
+from repopilot_eval import kitsmoke, smoke
 from repopilot_eval.agentenv import (
     AGENT_VENV,
     REQUIREMENTS,
@@ -35,6 +35,7 @@ from repopilot_eval.agentenv import (
 from repopilot_eval.build import build_task
 from repopilot_eval.fixsplit import RepoSpec
 from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
+from repopilot_eval.kitlint import kit_texts, leak_problems, static_problems
 from repopilot_eval.leaklint import blocking, load_material
 from repopilot_eval.rag import (
     check_golden,
@@ -319,6 +320,22 @@ def cmd_rag_eval(args, root: Path, cands: Candidates) -> int:
     return 0
 
 
+def cmd_kit_lint(args, root: Path, cands: Candidates) -> int:
+    texts = kit_texts(_under(root, args.plugin))
+    tasks_dir = _under(root, args.tasks_dir)
+    materials = {}
+    for entry in cands.tasks:
+        if entry["split"] == "test":
+            task_dir = tasks_dir / entry["id"]
+            task = load_task(task_dir)
+            materials[entry["id"]] = load_material(task, task_dir, cands.mirror, cands.spec)
+    problems = static_problems(texts, (cands.spec.name,)) + leak_problems(texts, materials)
+    for problem in problems:
+        print(f"{problem.text}: {problem.problem}")
+    print(f"{len(texts)} kit texts, {len(materials)} test tasks: {len(problems)} problems")
+    return 1 if problems else 0
+
+
 def _agent_env_report(root: Path) -> tuple[dict, list[str]]:
     info = inspect_python(venv_python(root / AGENT_VENV))
     pytest_pin = pinned_version(root / REQUIREMENTS, "pytest")
@@ -407,6 +424,66 @@ def cmd_smoke(args, root: Path, cands: Candidates) -> int:
     return _print_smoke_report(root, report)
 
 
+def cmd_kit_smoke(args, root: Path, cands: Candidates) -> int:
+    claude, git = shutil.which("claude"), shutil.which("git")
+    if not claude or not git:
+        raise FileNotFoundError("claude and git must both be on PATH")
+    _info, problems = _agent_env_report(root)
+    if problems:
+        raise ValueError(f"{AGENT_VENV} isn't ready: " + "; ".join(problems))
+    task = load_task(_under(root, args.tasks_dir) / args.task)
+    setup = smoke.SmokeSetup(
+        root=root,
+        claude=Path(claude),
+        git=git_layout(Path(git)),
+        agent_python=venv_python(root / AGENT_VENV),
+        repo_python=Path(sys.executable),
+        mirror=cands.mirror,
+        base_sha=task.base_sha,
+        model=args.model,
+        max_turns=args.max_turns,
+        timeout_s=args.timeout,
+        budget_usd=args.budget,
+        expected_pytest=None,
+    )
+    work = root / kitsmoke.WORK_DIR
+    checks = kitsmoke.preflight(setup, smoke.recipe_environment(setup, work / "preflight"))
+    print(json.dumps({key: checks[key] for key in ("version", "auth_exit_code", "auth")}))
+    print(f"plugin validate: exit {checks['plugin_validate']['exit_code']}")
+    if checks["auth_exit_code"] != 0 or checks["plugin_validate"]["exit_code"] != 0:
+        print(checks["plugin_validate"]["output"])
+        return 1
+    if args.reevaluate:
+        report = kitsmoke.evaluate_run(
+            setup, work / args.reevaluate, args.reevaluate, task_id=args.task
+        )
+        return _print_kit_smoke_report(root, report)
+    run_id = smoke.new_run_id()
+    if args.dry_run:
+        prepared = kitsmoke.prepare(setup, work / run_id)
+        print(f"prepared {run_id}: {prepared['index_build']}")
+        print(json.dumps(prepared["command"], indent=2))
+        return 0
+    if not args.allow_agent_runs:
+        print(
+            "refusing to start Claude Code: the session is an agent run. Pass --allow-agent-runs."
+        )
+        return 2
+    print(f"{run_id}: running", flush=True)
+    record = kitsmoke.run_session(setup, work / run_id)
+    print(f"{run_id}: exit {record['exit_code']}, {record['duration_s']} s", flush=True)
+    report = kitsmoke.evaluate_run(setup, work / run_id, run_id, task_id=args.task)
+    return _print_kit_smoke_report(root, report)
+
+
+def _print_kit_smoke_report(root: Path, report: dict) -> int:
+    json_path, md_path = kitsmoke.write_results(root, report, key=report["key"])
+    for name, check in report["checks"].items():
+        print(f"{name}: {check['status']} {check['detail']}")
+    print(f"passed: {report['passed']}; results: {json_path.name}, {md_path.name}")
+    return 0 if report["passed"] else 1
+
+
 def _print_smoke_report(root: Path, report: dict) -> int:
     json_path, md_path = smoke.write_results(root, report)
     results = {name: session["checks"] for name, session in report["sessions"].items()}
@@ -432,6 +509,8 @@ COMMANDS = {
     "smoke": cmd_smoke,
     "golden-check": cmd_golden_check,
     "rag-eval": cmd_rag_eval,
+    "kit-lint": cmd_kit_lint,
+    "kit-smoke": cmd_kit_smoke,
 }
 
 
@@ -505,6 +584,24 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="+",
         default=["bm25"],
         choices=["bm25", "dense", "hybrid", "hybrid-mmr"],
+    )
+
+    kit_lint = commands.add_parser(
+        "kit-lint", help="check every kit text for leaks of the test tasks and for its rules"
+    )
+    kit_lint.add_argument("--plugin", type=Path, default=Path("plugin"))
+
+    kit_smoke = commands.add_parser("kit-smoke", help="the kit smoke test (one agent run)")
+    kit_smoke.add_argument("--task", default="netaddr-d01", help="dev task whose base to use")
+    kit_smoke.add_argument("--model", default="claude-haiku-5-5")
+    kit_smoke.add_argument("--max-turns", type=int, default=20)
+    kit_smoke.add_argument("--timeout", type=float, default=300.0, help="wall clock, s")
+    kit_smoke.add_argument("--budget", type=float, default=0.5, help="--max-budget-usd")
+    kit_mode = kit_smoke.add_mutually_exclusive_group()
+    kit_mode.add_argument("--dry-run", action="store_true", help="prepare a run, start nothing")
+    kit_mode.add_argument("--reevaluate", metavar="RUN_ID", help="judge a saved run again")
+    kit_mode.add_argument(
+        "--allow-agent-runs", action="store_true", help="really start the Claude Code session"
     )
 
     agent_env = commands.add_parser(
