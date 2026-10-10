@@ -1,0 +1,14 @@
+{
+  "code": "import socket\n\nfrom netaddr import fbsocket\n\ncases = [(\"AF_INET\", \"300.1.2.3\"), (\"AF_INET6\", \"1::2::3\"), (\"AF_INET\", 42), (\"AF_INET6\", 42)]\nfor family, value in cases:\n    for name, module in ((\"socket\", socket), (\"netaddr.fbsocket\", fbsocket)):\n        try:\n            module.inet_pton(getattr(module, family), value)\n            outcome = \"no error\"\n        except Exception as exc:\n            outcome = type(exc).__name__\n        print(f\"{name}.inet_pton({family}, {value!r}): {outcome}\")\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "socket.inet_pton(AF_INET, '300.1.2.3'): OSError\nnetaddr.fbsocket.inet_pton(AF_INET, '300.1.2.3'): ValueError\nsocket.inet_pton(AF_INET6, '1::2::3'): OSError\nnetaddr.fbsocket.inet_pton(AF_INET6, '1::2::3'): ValueError\nsocket.inet_pton(AF_INET, 42): TypeError\nnetaddr.fbsocket.inet_pton(AF_INET, 42): ValueError\nsocket.inet_pton(AF_INET6, 42): TypeError\nnetaddr.fbsocket.inet_pton(AF_INET6, 42): ValueError"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "socket.inet_pton(AF_INET, '300.1.2.3'): OSError\nnetaddr.fbsocket.inet_pton(AF_INET, '300.1.2.3'): OSError\nsocket.inet_pton(AF_INET6, '1::2::3'): OSError\nnetaddr.fbsocket.inet_pton(AF_INET6, '1::2::3'): OSError\nsocket.inet_pton(AF_INET, 42): TypeError\nnetaddr.fbsocket.inet_pton(AF_INET, 42): TypeError\nsocket.inet_pton(AF_INET6, 42): TypeError\nnetaddr.fbsocket.inet_pton(AF_INET6, 42): TypeError"
+  },
+  "differs": true
+}

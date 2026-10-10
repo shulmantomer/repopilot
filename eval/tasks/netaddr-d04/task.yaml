@@ -25,6 +25,9 @@ fail_to_pass:
 pass_to_pass:
   file: p2p.txt
   count: 275
-issue: null
-specified: null
-reviewed_by: null
+issue:
+  file: issue.md
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

@@ -84,6 +84,26 @@ def git_ok(args: Sequence[str], **kwargs) -> bool:
     return run_git(args, **kwargs).returncode == 0
 
 
+def read_blobs(repo: Path, specs: Sequence[str]) -> dict[str, bytes | None]:
+    """Read many ``rev:path`` objects with one ``git cat-file --batch``; missing ones are None."""
+    if not specs:
+        return {}
+    data = git(["cat-file", "--batch"], cwd=repo, input=("\n".join(specs) + "\n").encode("utf-8"))
+    blobs: dict[str, bytes | None] = {}
+    position = 0
+    for spec in specs:
+        end = data.index(b"\n", position)
+        header = data[position:end].decode("utf-8", errors="replace").split()
+        position = end + 1
+        if len(header) == 3 and header[2].isdigit():
+            size = int(header[2])
+            blobs[spec] = data[position : position + size]
+            position += size + 1  # the object is followed by a newline
+        else:
+            blobs[spec] = None  # "<spec> missing" or "<spec> ambiguous"
+    return blobs
+
+
 def force_rmtree(path: Path) -> None:
     """Delete a directory tree, including read-only files (git objects are read-only on Windows)."""
 

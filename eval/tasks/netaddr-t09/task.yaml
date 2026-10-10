@@ -25,6 +25,12 @@ fail_to_pass:
 pass_to_pass:
   file: p2p.txt
   count: 348
-issue: null
-specified: null
-reviewed_by: null
+issue:
+  file: issue.md
+  specified: true
+  acknowledged:
+  - finding: file-reference:netaddr.strategy.ipv4
+    reason: The second hidden test calls netaddr.strategy.ipv4.str_to_int directly; the issue must state
+      that function's expected behaviour, so it has to name it.
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-10-10'

@@ -1,0 +1,14 @@
+{
+  "code": "from netaddr import IPAddress, IPNetwork\n\nfor value in (IPAddress(\"127.0.0.1\"), IPNetwork(\"127.10.0.0/16\"), IPAddress(\"::1\"), IPNetwork(\"::1/128\")):\n    print(f\"{value!r}.is_loopback() -> {value.is_loopback()}\")\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "IPAddress('127.0.0.1').is_loopback() -> True\nIPNetwork('127.10.0.0/16').is_loopback() -> True\nIPAddress('::1').is_loopback() -> True\nIPNetwork('::1/128').is_loopback() -> False"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "IPAddress('127.0.0.1').is_loopback() -> True\nIPNetwork('127.10.0.0/16').is_loopback() -> True\nIPAddress('::1').is_loopback() -> True\nIPNetwork('::1/128').is_loopback() -> True"
+  },
+  "differs": true
+}

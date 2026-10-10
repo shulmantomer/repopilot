@@ -1,0 +1,14 @@
+{
+  "code": "from netaddr import IPNetwork, IPRange\n\nnet = IPNetwork(\"192.0.2.0/28\")\ncovering = IPRange(net.first, net.last)\nprint(net in covering)\nprint(all(address in covering for address in net))\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "False\nTrue"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "True\nTrue"
+  },
+  "differs": true
+}

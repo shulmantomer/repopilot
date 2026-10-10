@@ -1,0 +1,14 @@
+{
+  "code": "from netaddr import IPNetwork\n\nfor text in (\"2001:db8::/127\", \"2001:db8::5/128\"):\n    net = IPNetwork(text)\n    hosts = [str(a) for a in net.iter_hosts()]\n    print(f\"{text}: hosts={hosts} network={net.network} broadcast={net.broadcast}\")\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "2001:db8::/127: hosts=['2001:db8::1'] network=2001:db8:: broadcast=2001:db8::1\n2001:db8::5/128: hosts=[] network=2001:db8::5 broadcast=2001:db8::5"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "2001:db8::/127: hosts=['2001:db8::', '2001:db8::1'] network=2001:db8:: broadcast=None\n2001:db8::5/128: hosts=['2001:db8::5'] network=2001:db8::5 broadcast=None"
+  },
+  "differs": true
+}

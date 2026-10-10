@@ -1,0 +1,14 @@
+{
+  "code": "import netaddr\n\nfor name in (\"valid_ipv4\", \"valid_ipv6\"):\n    check = getattr(netaddr, name)\n    try:\n        print(f\"{name}('') -> {check('')!r}\")\n    except Exception as exc:\n        print(f\"{name}('') raised {type(exc).__name__}: {exc}\")\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "valid_ipv4('') raised AddrFormatError: Empty strings are not supported!\nvalid_ipv6('') raised AddrFormatError: Empty strings are not supported!"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "valid_ipv4('') -> False\nvalid_ipv6('') -> False"
+  },
+  "differs": true
+}

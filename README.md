@@ -4,7 +4,8 @@ A Claude Code kit that a team drops into a repository so Claude Code works like 
 already knows the codebase, its history and the team's conventions. It comes with the evals
 that show whether it actually helps.
 
-> **Status:** under construction (phase 1). See the
+> **Status:** under construction (phase 1). The bug-fix eval's task set is frozen
+> as `tasks-v1`, with a pre-registered [protocol](eval/PROTOCOL.md). See the
 > [Phase 1 plan](docs/plans/01-phase1-plan.md) and the [development log](docs/DEVLOG.md).
 
 ## What's planned
@@ -34,6 +35,7 @@ On Linux or macOS, create the venv with Python 3.12 and use `.venv/bin/` instead
 | `src/repopilot/` | the kit (from Phase 2) |
 | `src/repopilot_eval/` | eval harness: task builder, grader, runners |
 | `tests/` | unit and integration tests |
+| `eval/` | bug-fix eval: frozen tasks, test environment pins, [protocol](eval/PROTOCOL.md) |
 | `docs/plans/` | approved plans, one per component |
 | `docs/DEVLOG.md` | prompts, what was built, what went wrong, decisions |
 | `docs/decisions.md` | architecture decision records |

@@ -481,3 +481,169 @@ same time. The FAIL_TO_PASS and PASS_TO_PASS counts are identical to the run bef
   - coverage 7.16.2 is used instead of netaddr's pin.
 - **For Phase 3:** netaddr's `.gitignore` doesn't cover a root `.coverage` file. The agent runner
   must keep it out of agent diffs.
+
+---
+
+## 2026-10-10 · Phase 1, Block 3: issue texts, leak check, PROTOCOL.md, tasks-v1 freeze
+
+### Prompt (Tomer, verbatim)
+```text
+Confirmed on all four decisions:
+1. Skipped hidden tests are neutral.
+2. Regression on external tests invalidates the task.
+3. Reverting edits to existing test files during grading is the right anti-cheat policy.
+4. Using coverage 7.16.2 on Python 3.12 is fully approved.
+
+
+Proceed to Block 3 in plan mode. In your plan, make sure to cover:
+1. Issue text formulation: ensure issues clearly specify expected behavior (especially for tasks with spec risk like t02) without leaking the exact code diff or solution hints.
+2. The leak-checking mechanism: automated linting against solution tokens.
+3. Writing eval/PROTOCOL.md and the formal freeze to tasks-v1.
+```
+The four Block 2 interpretations are therefore confirmed decisions, recorded in ADR-008. The
+plan was approved as written and copied to
+[plans/03-issues-protocol-freeze.md](plans/03-issues-protocol-freeze.md).
+
+### What Claude did (up to Tomer's review)
+1. **Schema.** `task.yaml` has a new `issue` group: `file`, `specified`, `acknowledged`,
+   `reviewed_by`, `reviewed_on`. The plan named these `issue_file` and `issue_review`; one
+   group turned out simpler. All 14 tasks were migrated.
+2. **Leak check** (`leaklint.py`, the `lint` command), tests first. It compares each issue with
+   the task's own solution, read from the mirror. A *solution token* is a token on a line the
+   fix changes (a line diff of each changed file); comments and docstrings don't count.
+   - **Errors, never waivable:** a commit SHA prefix, a GitHub reference, a copied line of the
+     fix, the fix commit's subject.
+   - **Warnings, fixed or acknowledged with a reason:** distinctive non-public solution
+     identifiers, new string literals, file and module names, hidden test names and lines, and
+     a copied assignment value (`fix-expression`, new, see below).
+   - **Info:** plain lowercase words from the fix.
+3. **Verified reproductions** (`repro.py`, `check-repro`), tests first. Each issue's first Python
+   block runs at the base and with the real fix, offline and with a 60 s limit, in isolated
+   checkouts. The sanitized outputs go to `repro.json` and must differ.
+4. **Review and freeze tooling** (`review.py`, `freeze.py`; the `acknowledge`, `record-review`,
+   `review` and `freeze` commands), tests first. `freeze` refuses until every precondition
+   holds, then writes `eval/tasks/MANIFEST.sha256`; `tests/test_frozen_tasks.py` checks the
+   manifest whenever it exists. Supporting changes:
+   - `testrun.run_with_timeout`: the timeout and process-tree kill, now shared with
+     `check-repro`;
+   - `gitenv.read_blobs`: reads many files from the mirror with one `git cat-file --batch`.
+5. **Issue texts.** Wrote `issue.md` for the 13 valid tasks. Every "Actual behaviour" section is
+   the real output at the base, and every reproduction's output changes with the real fix. The
+   lint reports no errors and no unacknowledged warnings.
+6. **Acknowledgements proposed for Tomer's approval:**
+   - t06 names `netaddr.fbsocket`, and t09 names `netaddr.strategy.ipv4`: the hidden tests
+     call these modules directly;
+   - d02 shows `IPNetwork('::1/128')`, the only IPv6 loopback network. It is also the value the
+     fix assigns, and part of a hidden-test line.
+7. Generated `eval/tasks/REVIEW.md` and stopped for Tomer's review.
+
+### What went wrong so far, and how it was caught
+- **The plan described t07's bug wrongly.** It said `valid_ipv4` doesn't raise for non-string
+  input. Running the reproduction at the base showed that it raises `AttributeError` (while
+  `valid_ipv6` raises `TypeError`); the issue is written around that. Caught by the rule that
+  "Actual behaviour" comes from a real run.
+- **The first leak-check design missed a solution identifier.** It compared how often each
+  token occurs before and after the fix. `IPV6_LOOPBACK` appears equally often in both, on a
+  line d02's fix rewrites, so it was invisible. Now every token on a changed line counts.
+- **A false error on real data.** The copied-fix-code check flagged d02's issue for
+  `IPNetwork('::1/128')`, the right-hand side of the fix's new constant, which is exactly the
+  input a user would report. A copied assignment value on its own is now a warning
+  (`fix-expression`); copying a whole statement stays an error. Tests first.
+- **A real catch.** t10's first draft repeated a line that the fix adds to a docstring. The
+  lint flagged it, and the text now says "abbreviated" addresses.
+- **Noise from old netaddr source.** Python 3.12 prints SyntaxWarnings (invalid escapes in
+  docstrings) when it compiles that code. The lint's parser now suppresses them, with a test.
+  d04's stored reproduction output still contains one, because Python prints it when a fresh
+  checkout first compiles `nmap.py`. It is not part of the issue text.
+- **ruff 0.17 formats Python blocks inside Markdown.** `ruff format --check .` wanted to
+  rewrite two issue texts and the review sheet, whose quotes of the hidden tests must stay
+  verbatim. `eval/tasks` is now excluded from ruff. CI runs only `ruff check`, so this would
+  have surfaced later, as a frozen file silently changed by a local `ruff format .`.
+- **The review sheet asked Tomer to review the dev tasks,** although the plan makes that
+  optional. Fixed, test first. The first version of the test failed for the wrong reason (a
+  task's id must match its split) and was reworked to fail at the intended assertion.
+
+### Tomer's review (verbatim)
+His approval arrived as pasted text:
+```text
+Approved on all counts:
+
+1. I approve all 9 issue texts as presented.
+2. Mark specified: true for all 9 test tasks.
+3. Approved on the 4 acknowledged warnings (t06, t09, d02). The threats section in eval/PROTOCOL.md noting that these are slightly easier tasks is the right way to document it.
+4. Concur on keeping t02 and t07 naming as-is at the package level to avoid pointing directly to strategy modules. Good decisions on excluding eval/tasks from ruff formatting and making dev task reviews optional.
+
+Please proceed with:
+1. Recording the reviews and writing eval/PROTOCOL.md v1.
+2. Freezing the task set (writing the manifest and verifying the manifest hash tamper test).
+3. Committing the changes and creating the local annotated tasks-v1 tag.
+```
+Pasted text may come from somewhere else, so Claude asked him to confirm it before recording a
+sign-off in his name. In the same round Claude asked for three values the plan fixes in
+PROTOCOL v1 without naming them. His answers:
+- **Approval:** "Yes, it's mine: proceed (Recommended)".
+- **Max turns:** "50 (Recommended)".
+- **Effort:** "medium (Recommended)".
+- **Prompt:** "Instruction + issue (Recommended)". This is the prompt that states the rules the
+  grader and the audit enforce (section 4 of PROTOCOL.md).
+
+### What Claude did after the review
+1. Recorded the sign-off for t02–t10 (`record-review`: Tomer Shulman, 2026-10-10,
+   `specified: true`) and regenerated `REVIEW.md`.
+2. **Checked the facts PROTOCOL v1 relies on** in the Claude Code docs: the effort levels and
+   defaults, the effort precedence, `--max-turns`, and pinning a model by its full ID. They are
+   in `verified-facts.md`.
+3. **Checked byte-exactness before freezing.** For all 99 files the manifest covers, git's
+   filtered hash (after `.gitattributes`) equals the raw hash. A fresh checkout therefore
+   reproduces every hashed byte. The only file with CR bytes is d02's `-text` test patch, as
+   intended.
+4. **Froze the task set:** `freeze` passed every precondition and wrote
+   `eval/tasks/MANIFEST.sha256`: 99 files, SHA-256
+   `c65a4281992505589eed23449824ca103c23004c91465d735dad69e49785d36c`, also checked with
+   `Get-FileHash`.
+5. **Tamper demo.** Flipping one byte of t02's `issue.md` (`v` to `V`) made
+   `tests/test_frozen_tasks.py` fail with `changed: eval/tasks/netaddr-t02/issue.md`. After a
+   byte-exact restore, the hash matched again and the test passed.
+6. Wrote `eval/PROTOCOL.md` v1 (plan section 4, with Tomer's three values), ADR-009 and ADR-010,
+   and updated both READMEs. While proofreading, Claude made one rule explicit that the plan
+   only implied: the kit's skills and subagents may not set their own `model` or `effort`.
+   Otherwise part of the kit arm's work could run on a different model, and the arms would
+   differ by more than the kit.
+
+### What went wrong after the review, and how it was caught
+- **An unbalanced run order.** The plan's "randomized with a fixed seed" first drew the arm order
+  independently for each task, and the kit came first in 7 of the 9 tasks. Order can matter,
+  because the second run of a pair may meet a usage limit or a warmer prompt cache. Before
+  anything was fixed, the draw was changed to a counterbalanced one: each arm goes first in 4 or
+  5 tasks, and the seeded generator decides which (PROTOCOL section 6). The first draw is
+  recorded here so the switch is visible.
+
+### Results
+- **Issue texts:** 13 written. The lint reports no errors and no unacknowledged warnings, and
+  every reproduction's output differs between the base and the real fix.
+- **Freeze:** 99 files. The SHA-256 of `eval/tasks/MANIFEST.sha256` is
+  `c65a4281992505589eed23449824ca103c23004c91465d735dad69e49785d36c`. A one-byte edit fails the
+  manifest test, and a byte-exact restore passes it again.
+- **Unit suite:** 124 tests pass, the manifest test included, with nothing skipped. ruff check
+  and the format check are clean.
+- **Tag:** `tasks-v1`, an annotated tag on the Block 3 commit, with the manifest hash in its
+  message. It is local only; nothing is pushed.
+
+### Decisions
+- **ADR-009:** issue texts, verified reproductions and the leak check.
+- **ADR-010:** pre-registration, the manifest, the `tasks-v1` tag and the amendment rule.
+- **Approved by Tomer:**
+  - all 9 test-task issue texts, each `specified: true`;
+  - the 4 acknowledged warnings;
+  - t02 and t07 keep naming only the package-level functions;
+  - `eval/tasks` is excluded from ruff;
+  - reviewing dev tasks is optional.
+- **Run parameters chosen by Tomer:** `--max-turns 50`, effort `medium`, and the
+  "instruction + issue" prompt.
+
+### Next
+- **Block 4, the isolation smoke test,** finishes Phase 1. It needs its own plan, and per
+  `CLAUDE.md` no agent run starts without Tomer's explicit OK.
+- **PROTOCOL amendment v2,** before the first test-task run: the Claude Code version, the model,
+  the command line and the kit's tag.
+- **Publishing** the repository to GitHub waits for Tomer's OK.

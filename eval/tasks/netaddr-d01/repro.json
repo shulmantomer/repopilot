@@ -1,0 +1,14 @@
+{
+  "code": "from netaddr import IPAddress, spanning_cidr\n\nfor mixed in (\n    [IPAddress(\"192.0.2.9\"), \"192.0.2.12\", IPAddress(\"192.0.2.14\"), \"192.0.2.10\"],\n    [\"192.0.2.12\", \"192.0.2.10\", IPAddress(\"192.0.2.9\"), IPAddress(\"192.0.2.14\")],\n):\n    try:\n        print(repr(spanning_cidr(mixed)))\n    except Exception as exc:\n        print(f\"spanning_cidr raised {type(exc).__name__}: {exc}\")\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "spanning_cidr raised TypeError: '<' not supported between instances of 'IPAddress' and 'str'\nspanning_cidr raised TypeError: '<' not supported between instances of 'IPNetwork' and 'str'"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "IPNetwork('192.0.2.8/29')\nIPNetwork('192.0.2.8/29')"
+  },
+  "differs": true
+}

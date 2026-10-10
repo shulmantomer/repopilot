@@ -1,0 +1,14 @@
+{
+  "code": "from netaddr import EUI, mac_unix_expanded\n\noriginal = EUI(\"0A-1B-2C-3D-4E-5F\")\nprint(str(EUI(\"0A-1B-2C-3D-4E-5F\", dialect=mac_unix_expanded)))\nprint(str(EUI(original, dialect=mac_unix_expanded)))\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "0a:1b:2c:3d:4e:5f\n0A-1B-2C-3D-4E-5F"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "0a:1b:2c:3d:4e:5f\n0a:1b:2c:3d:4e:5f"
+  },
+  "differs": true
+}

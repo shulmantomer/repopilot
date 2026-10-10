@@ -1,0 +1,14 @@
+{
+  "code": "from netaddr import NOHOST, IPNetwork\n\nprint(repr(IPNetwork(\"10.20.30.40/16\", flags=NOHOST)))\nprint(repr(IPNetwork(IPNetwork(\"10.20.30.40/16\"), flags=NOHOST)))\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "IPNetwork('10.20.0.0/16')\nIPNetwork('10.20.30.40/16')"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "IPNetwork('10.20.0.0/16')\nIPNetwork('10.20.0.0/16')"
+  },
+  "differs": true
+}

@@ -101,6 +101,36 @@ def _kill_tree(proc: subprocess.Popen) -> None:
         proc.wait(timeout=10)
 
 
+@dataclass(frozen=True)
+class ProcessResult:
+    timed_out: bool
+    exit_code: int | None
+    duration_s: float
+
+
+def run_with_timeout(
+    command: Sequence[str], *, cwd: Path, env: dict[str, str], log_path: Path, timeout_s: float
+) -> ProcessResult:
+    """Run ``command`` with output going to ``log_path``; kill the whole tree at the timeout."""
+    started = time.monotonic()
+    with log_path.open("wb") as log:
+        proc = subprocess.Popen(
+            list(command),
+            cwd=cwd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            **_process_group_options(),
+        )
+        try:
+            exit_code = proc.wait(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            _kill_tree(proc)
+            return ProcessResult(True, None, time.monotonic() - started)
+    return ProcessResult(False, exit_code, time.monotonic() - started)
+
+
 def run_suite(
     checkout: Path,
     python: Path,
@@ -137,29 +167,18 @@ def run_suite(
         command.append(f"--rp-probe-module={probe_module}")
     command.extend(extra_args)
 
-    started = time.monotonic()
-    with log_path.open("wb") as log:
-        proc = subprocess.Popen(
-            command,
-            cwd=checkout,
-            env=suite_env(python),
-            stdin=subprocess.DEVNULL,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-            **_process_group_options(),
+    process = run_with_timeout(
+        command, cwd=checkout, env=suite_env(python), log_path=log_path, timeout_s=timeout_s
+    )
+    exit_code, duration = process.exit_code, process.duration_s
+    if process.timed_out:
+        return SuiteRun(
+            status="timeout",
+            exit_code=None,
+            duration_s=duration,
+            log_path=log_path,
+            detail=f"no result after {timeout_s:g} s; the process tree was killed",
         )
-        try:
-            exit_code = proc.wait(timeout=timeout_s)
-        except subprocess.TimeoutExpired:
-            _kill_tree(proc)
-            return SuiteRun(
-                status="timeout",
-                exit_code=None,
-                duration_s=time.monotonic() - started,
-                log_path=log_path,
-                detail=f"no result after {timeout_s:g} s; the process tree was killed",
-            )
-    duration = time.monotonic() - started
 
     if not outcomes_path.exists():
         return SuiteRun(

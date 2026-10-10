@@ -23,6 +23,15 @@ fail_to_pass:
 pass_to_pass:
   file: p2p.txt
   count: 269
-issue: null
-specified: null
-reviewed_by: null
+issue:
+  file: issue.md
+  specified: null
+  acknowledged:
+  - finding: fix-expression:IPNetwork('::1/128')
+    reason: ::1/128 is the only IPv6 loopback network, so the issue has to show it. The fix assigns this
+      value to an internal constant, which the issue doesn't name.
+  - finding: hidden-test-line:IPNetwork('::1/128').is_loopback()
+    reason: This failing call is the bug itself; there is no other IPv6 loopback network the issue could
+      use instead.
+  reviewed_by: null
+  reviewed_on: null

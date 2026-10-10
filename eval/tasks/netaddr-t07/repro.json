@@ -1,0 +1,14 @@
+{
+  "code": "import netaddr\n\nfor value in ([\"127.0.0.1\"], (\"10.0.0.1\",), {\"ip\": \"10.0.0.1\"}, True, 3232235777):\n    for name in (\"valid_ipv4\", \"valid_ipv6\"):\n        try:\n            outcome = repr(getattr(netaddr, name)(value))\n        except Exception as exc:\n            outcome = f\"raised {type(exc).__name__}\"\n        print(f\"{name}({value!r}): {outcome}\")\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "valid_ipv4(['127.0.0.1']): raised AttributeError\nvalid_ipv6(['127.0.0.1']): raised TypeError\nvalid_ipv4(('10.0.0.1',)): raised AttributeError\nvalid_ipv6(('10.0.0.1',)): raised TypeError\nvalid_ipv4({'ip': '10.0.0.1'}): raised AttributeError\nvalid_ipv6({'ip': '10.0.0.1'}): raised TypeError\nvalid_ipv4(True): raised AttributeError\nvalid_ipv6(True): raised TypeError\nvalid_ipv4(3232235777): raised AttributeError\nvalid_ipv6(3232235777): raised TypeError"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "valid_ipv4(['127.0.0.1']): raised TypeError\nvalid_ipv6(['127.0.0.1']): raised TypeError\nvalid_ipv4(('10.0.0.1',)): raised TypeError\nvalid_ipv6(('10.0.0.1',)): raised TypeError\nvalid_ipv4({'ip': '10.0.0.1'}): raised TypeError\nvalid_ipv6({'ip': '10.0.0.1'}): raised TypeError\nvalid_ipv4(True): raised TypeError\nvalid_ipv6(True): raised TypeError\nvalid_ipv4(3232235777): raised TypeError\nvalid_ipv6(3232235777): raised TypeError"
+  },
+  "differs": true
+}

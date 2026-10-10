@@ -3,7 +3,15 @@ import subprocess
 
 import pytest
 
-from repopilot_eval.gitenv import GitError, force_rmtree, git, git_ok, git_text, hermetic_env
+from repopilot_eval.gitenv import (
+    GitError,
+    force_rmtree,
+    git,
+    git_ok,
+    git_text,
+    hermetic_env,
+    read_blobs,
+)
 
 
 def _write_hostile_config(path):
@@ -40,6 +48,17 @@ def test_hermetic_env_drops_inherited_git_variables(tmp_path, monkeypatch):
 def test_git_raises_with_the_command_on_failure(tmp_path):
     with pytest.raises(GitError, match="rev-parse"):
         git(["rev-parse", "--verify", "no-such-ref"], cwd=tmp_path)
+
+
+def test_read_blobs_returns_contents_and_marks_missing_objects(calc, mirror):
+    present = f"{calc.base}:calc/__init__.py"
+    missing = f"{calc.base}:no/such/file.txt"
+
+    blobs = read_blobs(mirror, [present, missing])
+
+    assert blobs[present] == git(["show", present], cwd=mirror)
+    assert blobs[missing] is None
+    assert read_blobs(mirror, []) == {}
 
 
 def test_force_rmtree_removes_read_only_files(tmp_path):

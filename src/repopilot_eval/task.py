@@ -16,8 +16,12 @@ GOLD_PATCH = "gold.patch"
 P2P_FILE = "p2p.txt"
 VALIDATION_FILE = "validation.json"
 
+ISSUE_FILE = "issue.md"
+
 TASK_ID = re.compile(r"^[a-z0-9]+-(?P<kind>[td])\d{2}$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PLAIN_FILE_NAME = re.compile(r"^[\w.-]+$")
 SPLIT_FOR_KIND = {"t": "test", "d": "dev"}
 STATUSES = ("unvalidated", "valid", "invalid")
 
@@ -43,10 +47,12 @@ class Task:
     status_reason: str | None = None
     fail_to_pass: list[str] = field(default_factory=list)
     pass_to_pass_count: int = 0
-    # Filled in during Block 3 (issue texts and review).
-    issue: str | None = None
+    # The issue text agents read, and its review (Block 3).
+    issue_file: str | None = None
     specified: bool | None = None
+    acknowledged: list[dict[str, str]] = field(default_factory=list)  # {finding, reason}
     reviewed_by: str | None = None
+    reviewed_on: str | None = None  # YYYY-MM-DD
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -68,9 +74,13 @@ class Task:
             "validation": {"status": self.status, "reason": self.status_reason},
             "fail_to_pass": list(self.fail_to_pass),
             "pass_to_pass": {"file": P2P_FILE, "count": self.pass_to_pass_count},
-            "issue": self.issue,
-            "specified": self.specified,
-            "reviewed_by": self.reviewed_by,
+            "issue": {
+                "file": self.issue_file,
+                "specified": self.specified,
+                "acknowledged": [dict(item) for item in self.acknowledged],
+                "reviewed_by": self.reviewed_by,
+                "reviewed_on": self.reviewed_on,
+            },
         }
 
     @classmethod
@@ -92,9 +102,11 @@ class Task:
                 status_reason=data["validation"]["reason"],
                 fail_to_pass=data["fail_to_pass"],
                 pass_to_pass_count=data["pass_to_pass"]["count"],
-                issue=data["issue"],
-                specified=data["specified"],
-                reviewed_by=data["reviewed_by"],
+                issue_file=data["issue"]["file"],
+                specified=data["issue"]["specified"],
+                acknowledged=data["issue"]["acknowledged"],
+                reviewed_by=data["issue"]["reviewed_by"],
+                reviewed_on=data["issue"]["reviewed_on"],
             )
         except (KeyError, TypeError) as exc:
             raise TaskError(f"task file is missing a field: {exc}") from exc
@@ -136,6 +148,25 @@ def check_task(task: Task) -> None:
         errors.append("pass_to_pass count must be a non-negative integer")
     if task.specified is not None and not isinstance(task.specified, bool):
         errors.append("specified must be true, false or null")
+    if task.issue_file is not None and not (
+        isinstance(task.issue_file, str) and PLAIN_FILE_NAME.match(task.issue_file)
+    ):
+        errors.append(
+            f"issue file {task.issue_file!r} must be a plain file name in the task folder"
+        )
+    if not isinstance(task.acknowledged, list) or not all(
+        isinstance(item, dict)
+        and set(item) == {"finding", "reason"}
+        and all(isinstance(item[key], str) and item[key].strip() for key in item)
+        for item in task.acknowledged
+    ):
+        errors.append("each acknowledged finding needs exactly a non-empty 'finding' and 'reason'")
+    if (task.reviewed_by is None) != (task.reviewed_on is None):
+        errors.append("reviewed_by and reviewed_on must be set together")
+    if task.reviewed_on is not None and not (
+        isinstance(task.reviewed_on, str) and DATE.match(task.reviewed_on)
+    ):
+        errors.append(f"reviewed_on {task.reviewed_on!r} must be a YYYY-MM-DD date")
     if errors:
         raise TaskError("; ".join(errors))
 

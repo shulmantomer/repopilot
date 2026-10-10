@@ -36,6 +36,9 @@ markers = [
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
+# Task data is frozen: ruff must never reformat the Python blocks in issue texts or the review
+# sheet, which quotes the hidden tests verbatim.
+extend-exclude = ["eval/tasks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

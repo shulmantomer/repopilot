@@ -1,0 +1,14 @@
+{
+  "code": "from netaddr import AddrFormatError, IPNetwork\n\nfor text in (\"172.16/12\", \"192.168.4/22\"):\n    try:\n        print(repr(IPNetwork(text)))\n    except AddrFormatError as exc:\n        print(f\"IPNetwork({text!r}) raised AddrFormatError: {exc}\")\n    try:\n        print(repr(IPNetwork(text, expand=True)))\n    except Exception as exc:\n        print(f\"IPNetwork({text!r}, expand=True) raised {type(exc).__name__}: {exc}\")\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "IPNetwork('172.16/12') raised AddrFormatError: invalid IPNetwork 172.16/12\nIPNetwork('172.16/12', expand=True) raised TypeError: IPNetwork.__init__() got an unexpected keyword argument 'expand'\nIPNetwork('192.168.4/22') raised AddrFormatError: invalid IPNetwork 192.168.4/22\nIPNetwork('192.168.4/22', expand=True) raised TypeError: IPNetwork.__init__() got an unexpected keyword argument 'expand'"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "IPNetwork('172.16/12') raised AddrFormatError: invalid IPNetwork 172.16/12\nIPNetwork('172.16.0.0/12')\nIPNetwork('192.168.4/22') raised AddrFormatError: invalid IPNetwork 192.168.4/22\nIPNetwork('192.168.4.0/22')"
+  },
+  "differs": true
+}

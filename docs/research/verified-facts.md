@@ -1,7 +1,8 @@
 # Verified facts
 
 These are the facts the plans depend on, each with its source. They were checked on
-2026-10-09, and the section [Added in Block 2](#added-in-block-2-2026-10-10) on 2026-10-10.
+2026-10-09, and the sections [Added in Block 2](#added-in-block-2-2026-10-10) and
+[Added in Block 3](#added-in-block-3-2026-10-10) on 2026-10-10.
 
 Source labels:
 - **docs:** the Claude Code documentation pages named in each section.
@@ -229,3 +230,17 @@ Two observations for Block 2:
 | coverage 6.5.0 (netaddr's pin) on Python 3.12 | No wheel for Python 3.12 (the oldest with one is 7.2.7), so 7.16.2 is used | local: `pip install --dry-run --only-binary=:all:` |
 | `GIT_CONFIG_GLOBAL` pointing at a missing file or at `nul` | git reads no global config and reports no error. A real file is honoured, which proves the variable works. Test it outside any repository, because a repo-local setting overrides both | local: git 2.53.0.windows.3 |
 | A full netaddr suite run on this laptop | about 3–4 s per run with pytest 7.4.4 (`--no-cov`), well under the 60 s limit | local: `validation.json` timings |
+
+## Added in Block 3 (2026-10-10)
+Docs: [CLI reference](https://code.claude.com/docs/en/cli-reference),
+[model configuration](https://code.claude.com/docs/en/model-config).
+
+| Fact | Value | Source |
+|---|---|---|
+| `--effort` values | `low`, `medium`, `high`, `xhigh`, `max`, and `ultracode` (`xhigh` with ultracode). Which levels are available depends on the model; a level the model doesn't support falls back to the highest supported level below it | docs: CLI reference, model configuration |
+| Default effort | `high` on every model that supports effort, except `medium` for Opus 5.5, Sonnet 5.5 and Haiku 5.5, and `xhigh` for Opus 4.7 | docs: model configuration |
+| Effort precedence | An explicit choice (`CLAUDE_CODE_EFFORT_LEVEL`, `--effort` or `/effort`) beats the settings, which beat the model default. A skill's or subagent's `effort` frontmatter overrides the session level, but not the environment variable | docs: model configuration |
+| `--max-turns` | Limits agentic turns in print mode. There is no limit by default, and Claude Code exits with an error when the limit is reached | docs: CLI reference |
+| Pinning a model | Aliases move to newer versions over time. Pin a version with the full model name, such as `claude-opus-5-5` | docs: model configuration |
+| Claude Code version | Still 2.1.283 when these facts were checked | local: `claude --version` |
+| ruff 0.17 and Markdown | `ruff format` also formats the Python code blocks inside Markdown files | local: `ruff format --check .` |

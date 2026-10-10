@@ -1,4 +1,7 @@
-"""Command line: ``python -m repopilot_eval {build,validate,grade}``.
+"""Command line: ``python -m repopilot_eval <command>``.
+
+Tasks: ``build``, ``validate``, ``grade``. Issue texts and the freeze: ``check-repro``,
+``lint``, ``acknowledge``, ``record-review``, ``review``, ``freeze``.
 
 All paths are relative to ``--root`` (default: the current directory). The candidates file
 names the target repository, its local mirror, and the fix commits to turn into tasks.
@@ -17,6 +20,17 @@ import yaml
 
 from repopilot_eval.build import build_task
 from repopilot_eval.fixsplit import RepoSpec
+from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
+from repopilot_eval.leaklint import blocking
+from repopilot_eval.repro import check_repro
+from repopilot_eval.review import (
+    ReviewError,
+    acknowledge,
+    issue_path,
+    lint_task,
+    record_review,
+    write_review_sheet,
+)
 from repopilot_eval.task import GOLD_PATCH, TASK_FILE, load_task
 from repopilot_eval.testrun import DEFAULT_TIMEOUT_S
 from repopilot_eval.validate import (
@@ -136,7 +150,115 @@ def cmd_grade(args, root: Path, cands: Candidates) -> int:
     return 0
 
 
-COMMANDS = {"build": cmd_build, "validate": cmd_validate, "grade": cmd_grade}
+def _valid_task_dirs(args, root: Path, cands: Candidates) -> list[Path]:
+    tasks_dir = _under(root, args.tasks_dir)
+    dirs = [
+        tasks_dir / entry["id"] for entry in _selected(cands.tasks, getattr(args, "only", None))
+    ]
+    return [d for d in dirs if load_task(d).status == "valid"]
+
+
+def _short(run: dict) -> str:
+    output = run["output"].splitlines()
+    return f"{run['status']}/{run['exit_code']}: {output[-1] if output else ''}"
+
+
+def cmd_check_repro(args, root: Path, cands: Candidates) -> int:
+    settings = _settings(args, root, cands)
+    no_difference = 0
+    for task_dir in _valid_task_dirs(args, root, cands):
+        if not issue_path(task_dir, load_task(task_dir)).exists():
+            print(f"{task_dir.name}: no issue text yet")
+            continue
+        result = check_repro(task_dir, settings, cands.spec)
+        no_difference += not result["differs"]
+        print(
+            f"{task_dir.name}: base {_short(result['base'])} | fix {_short(result['fix'])} | "
+            f"differs: {'yes' if result['differs'] else 'NO'}",
+            flush=True,
+        )
+    return 1 if no_difference else 0
+
+
+def cmd_lint(args, root: Path, cands: Candidates) -> int:
+    failing = 0
+    for task_dir in _valid_task_dirs(args, root, cands):
+        task = load_task(task_dir)
+        try:
+            findings = lint_task(task_dir, cands.mirror, cands.spec)
+        except ReviewError as exc:
+            print(exc)  # the message already names the task
+            failing += 1
+            continue
+        acknowledged = {item["finding"] for item in task.acknowledged}
+        blockers = blocking(findings, acknowledged)
+        failing += bool(blockers)
+        print(f"{task.id}: {len(blockers)} blocking, {len(findings)} findings")
+        for finding in findings:
+            note = " (acknowledged)" if finding.key in acknowledged else ""
+            print(f"  {finding.severity:<7} {finding.key}{note}")
+    return 1 if failing else 0
+
+
+def cmd_acknowledge(args, root: Path, cands: Candidates) -> int:
+    task_dir = _under(root, args.tasks_dir) / args.task
+    acknowledge(task_dir, cands.mirror, cands.spec, args.finding, args.reason)
+    print(f"{args.task}: acknowledged {args.finding}")
+    return 0
+
+
+def cmd_record_review(args, root: Path, cands: Candidates) -> int:
+    for task_id in args.task:
+        task_dir = _under(root, args.tasks_dir) / task_id
+        record_review(
+            task_dir,
+            cands.mirror,
+            cands.spec,
+            reviewer=args.reviewer,
+            on=args.on,
+            specified=not args.not_specified,
+        )
+        print(f"{task_id}: review recorded ({args.reviewer}, {args.on})")
+    return 0
+
+
+def cmd_review(args, root: Path, cands: Candidates) -> int:
+    tasks_dir = _under(root, args.tasks_dir)
+    print(f"review sheet: {write_review_sheet(tasks_dir, cands.tasks, cands.mirror, cands.spec)}")
+    return 0
+
+
+def cmd_freeze(args, root: Path, cands: Candidates) -> int:
+    tasks_dir = _under(root, args.tasks_dir)
+    problems = freeze_problems(tasks_dir, cands.tasks, cands.mirror, cands.spec)
+    if problems:
+        print("cannot freeze:")
+        for problem in problems:
+            print(f"  {problem}")
+        return 1
+    candidates_path = _under(root, args.candidates)
+    envs = candidates_path.parent / "envs"
+    extra = (
+        [candidates_path, *sorted(p for p in envs.rglob("*") if p.is_file())]
+        if envs.exists()
+        else [candidates_path]
+    )
+    digest = write_manifest(root, tasks_dir, extra)
+    print(f"frozen: {tasks_dir / MANIFEST_FILE} (sha256 {digest})")
+    return 0
+
+
+COMMANDS = {
+    "build": cmd_build,
+    "validate": cmd_validate,
+    "grade": cmd_grade,
+    "check-repro": cmd_check_repro,
+    "lint": cmd_lint,
+    "acknowledge": cmd_acknowledge,
+    "record-review": cmd_record_review,
+    "review": cmd_review,
+    "freeze": cmd_freeze,
+}
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -159,6 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
     for name, text in (
         ("validate", "validate tasks and self-test the grader"),
         ("grade", "grade a patch"),
+        ("check-repro", "run each issue's reproduction at the base and with the real fix"),
     ):
         sub = commands.add_parser(name, help=text)
         sub.add_argument(
@@ -174,6 +297,28 @@ def build_parser() -> argparse.ArgumentParser:
     grade = commands.choices["grade"]
     grade.add_argument("--task", required=True)
     grade.add_argument("--patch", type=Path, required=True)
+    commands.choices["check-repro"].add_argument("--only", nargs="+", metavar="TASK_ID")
+
+    lint = commands.add_parser("lint", help="check issue texts for leaks of the real fix")
+    lint.add_argument("--only", nargs="+", metavar="TASK_ID")
+
+    ack = commands.add_parser("acknowledge", help="accept a lint warning with a reason")
+    ack.add_argument("--task", required=True)
+    ack.add_argument("--finding", required=True, help="the warning's key, e.g. file-reference:x.py")
+    ack.add_argument("--reason", required=True)
+
+    review = commands.add_parser("record-review", help="record the reviewer's sign-off")
+    review.add_argument("--task", nargs="+", required=True)
+    review.add_argument("--reviewer", required=True)
+    review.add_argument("--on", required=True, help="review date, YYYY-MM-DD")
+    review.add_argument(
+        "--not-specified",
+        action="store_true",
+        help="the issue can't specify the behaviour without giving the fix away",
+    )
+
+    commands.add_parser("review", help="write eval/tasks/REVIEW.md")
+    commands.add_parser("freeze", help="check every precondition and write the manifest")
     return parser
 
 

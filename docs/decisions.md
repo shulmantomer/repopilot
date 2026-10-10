@@ -154,3 +154,65 @@ consequences. A superseded record stays in place and is marked as such.
   forced through. Code a test spawns in a subprocess, or code in new modules outside the test
   directories, isn't covered by the network block or the cleanup. Phase 3's run audit has to
   watch for it.
+
+## ADR-009: Issue texts and the leak check
+- **Date:** 2026-10-10
+- **Status:** Accepted. Tomer approved the plan (`docs/plans/03-issues-protocol-freeze.md`),
+  every test task's issue text, and every acknowledged warning.
+- **Context:** The agent sees only an issue text. For spec-risk tasks it must state the
+  behaviour the hidden tests assert (ADR-004), without handing over the fix. And Claude, who
+  writes the texts, knows the fix.
+- **Decision:**
+  1. **Format.** One `issue.md` per task, in a reporter's voice: a title, a description, a
+     Python reproduction that uses the public API, the actual output at the base, and the
+     expected behaviour. Spec-risk tasks state the exact contract the hidden tests check.
+  2. **Verified reproductions.** `check-repro` runs every reproduction at the base and with the
+     real fix, offline and with a 60 s limit. Both outputs are saved, sanitized, in
+     `repro.json`, and they must differ. "Actual behaviour" is taken from that run.
+  3. **Leak check.** `lint` compares each text with the task's own solution:
+     - **errors, never waivable:** a commit SHA prefix of 7 or more hex characters, a GitHub
+       reference, a copied line of the fix (20 or more characters), the fix commit's subject;
+     - **warnings, fixed or acknowledged in `task.yaml` with a reason Tomer approves:**
+       distinctive non-public identifiers from the lines the fix changes, new string literals,
+       file and module names, hidden test names and lines, and a copied assignment value
+       (`fix-expression`);
+     - **info:** plain words from the fix, listed for the reviewer.
+  4. **Review.** Tomer reviews every test task's text in `eval/tasks/REVIEW.md` and decides
+     `specified`. Dev tasks need only the lint and the reproduction.
+- **Consequences:**
+  - The lint is a heuristic. It can miss a paraphrased hint and flag a harmless word, so human
+    review is the final gate.
+  - Four warnings were acknowledged:
+    - t06 and t09 name the modules the hidden tests call;
+    - d02 shows the only IPv6 loopback network (two warnings).
+  - Spec-risk tasks carry more hints. `eval/PROTOCOL.md` lists this among the threats to
+    validity.
+
+## ADR-010: Pre-registration and the `tasks-v1` freeze
+- **Date:** 2026-10-10
+- **Status:** Accepted. Tomer approved the plan and chose the three run parameters below.
+- **Context:** With 9 tasks and one run per arm, any freedom left after seeing results could
+  decide the outcome: dropping a task, rewording an issue, changing a limit.
+- **Decision:**
+  1. **Protocol.** `eval/PROTOCOL.md` fixes the hypotheses, task set, arms, prompt, limits, run
+     order, metrics and analysis, before the kit exists and before any agent run. Tomer's
+     choices:
+     - `--max-turns 50`;
+     - effort `medium`;
+     - a prompt that states the three rules the grader and the audit enforce: test changes are
+       discarded, work stays inside the checkout, and changes stay uncommitted.
+  2. **Manifest.** `freeze` refuses until every precondition holds. It then writes
+     `eval/tasks/MANIFEST.sha256`, with the SHA-256 of every file under `eval/tasks/`, of
+     `eval/candidates.yaml` and of `eval/envs/*`. `tests/test_frozen_tasks.py` re-checks it on
+     every test run, locally and in CI.
+  3. **Tag.** The freeze commit gets the annotated tag `tasks-v1`, whose message carries the
+     manifest's hash. The tag never moves; a changed task set gets a new tag.
+  4. **Amendments.** Changes to the protocol are dated amendments with an ADR, made before any
+     results are seen. Amendment v2 is planned before the first test-task run: the Claude Code
+     version, the model, the command line and the kit's tag.
+  5. **No reformatting.** `eval/tasks` is excluded from ruff, because ruff formats Python
+     blocks inside Markdown.
+- **Consequences:**
+  - Fixing a mistake later found in a frozen task costs a new tag and a reported change.
+  - The manifest hashes bytes, so every file must already be in the form git checks out: LF for
+    text, and raw bytes for the `-text` patches. This was checked before the freeze.

@@ -42,7 +42,25 @@ def test_task_yaml_is_grouped_and_starts_with_the_schema_version(tmp_path):
     assert list(data)[:3] == ["schema_version", "id", "split"]
     assert data["commits"] == {"base": BASE, "fix": FIX, "fix_subject": make_task().fix_subject}
     assert data["validation"] == {"status": "unvalidated", "reason": None}
-    assert data["issue"] is None and data["specified"] is None and data["reviewed_by"] is None
+    assert data["issue"] == {
+        "file": None,
+        "specified": None,
+        "acknowledged": [],
+        "reviewed_by": None,
+        "reviewed_on": None,
+    }
+
+
+def test_issue_review_fields_round_trip(tmp_path):
+    task = make_task(
+        issue_file="issue.md",
+        specified=True,
+        acknowledged=[{"finding": "solution-identifier:str_to_int", "reason": "the test calls it"}],
+        reviewed_by="Tomer Shulman",
+        reviewed_on="2026-10-10",
+    )
+    save_task(task, tmp_path)
+    assert load_task(tmp_path) == task
 
 
 @pytest.mark.parametrize(
@@ -56,6 +74,10 @@ def test_task_yaml_is_grouped_and_starts_with_the_schema_version(tmp_path):
         ({"status": "invalid"}, "reason"),
         ({"status": "done"}, "status"),
         ({"source_issue": "374"}, "source_issue"),
+        ({"issue_file": "../issue.md"}, "issue file"),
+        ({"acknowledged": [{"finding": "x:y"}]}, "acknowledged"),
+        ({"reviewed_by": "Tomer Shulman"}, "reviewed_on"),
+        ({"reviewed_by": "Tomer Shulman", "reviewed_on": "10/10/2026"}, "reviewed_on"),
     ],
 )
 def test_save_rejects_invalid_tasks(tmp_path, overrides, message):

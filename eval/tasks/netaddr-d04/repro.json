@@ -1,0 +1,14 @@
+{
+  "code": "from netaddr import NOHOST, ZEROFILL, IPAddress, IPNetwork\n\nfor label, make in (\n    (\"IPAddress('192.0.2.7', flags=NOHOST)\", lambda: IPAddress(\"192.0.2.7\", flags=NOHOST)),\n    (\"IPNetwork('192.0.2.0/24', flags=ZEROFILL)\", lambda: IPNetwork(\"192.0.2.0/24\", flags=ZEROFILL)),\n):\n    try:\n        print(f\"{label} -> {make()!r}\")\n    except Exception as exc:\n        print(f\"{label} raised {type(exc).__name__}: {exc}\")\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "<checkout>\\netaddr\\ip\\nmap.py:111: SyntaxWarning: invalid escape sequence '\\*'\n  :param \\*nmap_target_spec: one or more nmap IP range target specification.\nIPAddress('192.0.2.7', flags=NOHOST) -> IPAddress('192.0.2.7')\nIPNetwork('192.0.2.0/24', flags=ZEROFILL) -> IPNetwork('192.0.2.0/24')"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "<checkout>\\netaddr\\ip\\nmap.py:111: SyntaxWarning: invalid escape sequence '\\*'\n  :param \\*nmap_target_spec: one or more nmap IP range target specification.\nIPAddress('192.0.2.7', flags=NOHOST) raised ValueError: Unrecognized IPAddress flags value: 4\nIPNetwork('192.0.2.0/24', flags=ZEROFILL) raised ValueError: Unrecognized IPAddress flags value: 2"
+  },
+  "differs": true
+}

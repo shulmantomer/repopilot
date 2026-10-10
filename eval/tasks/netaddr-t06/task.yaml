@@ -24,6 +24,12 @@ fail_to_pass:
 pass_to_pass:
   file: p2p.txt
   count: 338
-issue: null
-specified: null
-reviewed_by: null
+issue:
+  file: issue.md
+  specified: true
+  acknowledged:
+  - finding: file-reference:netaddr.fbsocket
+    reason: The bug is the behaviour of netaddr.fbsocket.inet_pton itself, and the hidden tests call it
+      directly; the issue can't describe the bug without naming the function's module.
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-10-10'
