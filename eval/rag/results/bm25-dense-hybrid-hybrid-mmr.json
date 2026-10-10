@@ -1,0 +1,1358 @@
+{
+  "commit": "d340feab548d948c5dc92cedcb05c69f57f9386e",
+  "index": {
+    "config": 60,
+    "doc": 223,
+    "code": 427,
+    "test": 238,
+    "commit": 811
+  },
+  "model": "BAAI/bge-small-en-v1.5",
+  "query_instruction": "Represent this sentence for searching relevant passages: ",
+  "modes": {
+    "bm25": {
+      "overall": {
+        "questions": 25,
+        "recall@5": 0.8,
+        "mrr@10": 0.5546666666666666
+      },
+      "by_category": {
+        "code": {
+          "questions": 10,
+          "recall@5": 0.8,
+          "mrr@10": 0.5583333333333333
+        },
+        "tests": {
+          "questions": 4,
+          "recall@5": 0.75,
+          "mrr@10": 0.3125
+        },
+        "docs": {
+          "questions": 5,
+          "recall@5": 0.8,
+          "mrr@10": 0.6666666666666667
+        },
+        "history": {
+          "questions": 4,
+          "recall@5": 0.75,
+          "mrr@10": 0.55
+        },
+        "conventions": {
+          "questions": 2,
+          "recall@5": 1.0,
+          "mrr@10": 0.75
+        }
+      },
+      "questions": [
+        {
+          "id": "g01",
+          "category": "code",
+          "rank": 3,
+          "top": [
+            "docs/source/tutorial_01.rst:359-379",
+            "docs/source/tutorial_01.rst:419-438",
+            "netaddr/ip/__init__.py:1652-1700",
+            "docs/source/tutorial_01.rst:322-357",
+            "netaddr/ip/__init__.py:1906-1931"
+          ]
+        },
+        {
+          "id": "g02",
+          "category": "code",
+          "rank": 3,
+          "top": [
+            "netaddr/ip/sets.py:291-343",
+            "commit 746bbcd9e0",
+            "netaddr/ip/__init__.py:1703-1715",
+            "netaddr/ip/sets.py:134-206",
+            "netaddr/contrib/subnet_splitter.py:41-43"
+          ]
+        },
+        {
+          "id": "g03",
+          "category": "code",
+          "rank": 4,
+          "top": [
+            "commit e01b820144",
+            "docs/source/tutorial_01.rst:359-379",
+            "netaddr/ip/__init__.py:1906-1931",
+            "netaddr/ip/__init__.py:1778-1821",
+            "commit 4024d7a944"
+          ]
+        },
+        {
+          "id": "g04",
+          "category": "code",
+          "rank": 6,
+          "top": [
+            "netaddr/ip/sets.py:356-365",
+            "docs/source/api.rst:187-196",
+            "commit dc313f4327",
+            "docs/source/tutorial_03.rst:323-328",
+            "commit ec1b75e6a8"
+          ]
+        },
+        {
+          "id": "g05",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:1870-1903",
+            "netaddr/ip/__init__.py:1539-1544",
+            "docs/source/tutorial_01.rst:419-438",
+            "netaddr/ip/__init__.py:1460-1479",
+            "netaddr/ip/__init__.py:1485-1493"
+          ]
+        },
+        {
+          "id": "g06",
+          "category": "code",
+          "rank": null,
+          "top": [
+            "netaddr/tests/ip/test_ip_ranges.py:168-178",
+            "netaddr/tests/ip/test_ip_ranges.py:297-312",
+            "netaddr/tests/ip/test_ip_ranges.py:281-294",
+            "netaddr/ip/__init__.py:1421-1436",
+            "netaddr/tests/ip/test_ip_ranges.py:206-213"
+          ]
+        },
+        {
+          "id": "g07",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/nmap.py:105-118",
+            "netaddr/ip/nmap.py:1-15",
+            "netaddr/strategy/eui48.py:75-78",
+            "netaddr/strategy/eui64.py:72-75",
+            "netaddr/ip/nmap.py:91-102"
+          ]
+        },
+        {
+          "id": "g08",
+          "category": "code",
+          "rank": 2,
+          "top": [
+            "netaddr/tests/eui/test_eui.py:222-227",
+            "netaddr/eui/__init__.py:700-708",
+            "netaddr/tests/eui/test_eui.py:319-330",
+            "docs/source/index.rst:1-69",
+            "netaddr/ip/__init__.py:760-769"
+          ]
+        },
+        {
+          "id": "g09",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/eui/__init__.py:141-144",
+            "netaddr/core.py:47-53",
+            "netaddr/core.py:142-149",
+            "netaddr/eui/__init__.py:48-85",
+            "netaddr/eui/__init__.py:1-16"
+          ]
+        },
+        {
+          "id": "g10",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:704-741",
+            "netaddr/ip/__init__.py:1991-2098",
+            "CHANGELOG.rst:160-207",
+            "commit b79e9b319f",
+            "netaddr/ip/__init__.py:975-1049"
+          ]
+        },
+        {
+          "id": "g11",
+          "category": "tests",
+          "rank": 6,
+          "top": [
+            "docs/source/tutorial_01.rst:419-438",
+            "netaddr/tests/ip/test_ip_sets.py:740-746",
+            "netaddr/tests/ip/test_ip_sets.py:731-737",
+            "netaddr/tests/ip/test_network_ops.py:6-22",
+            "docs/source/tutorial_01.rst:359-379"
+          ]
+        },
+        {
+          "id": "g12",
+          "category": "tests",
+          "rank": 2,
+          "top": [
+            "docs/source/api.rst:187-196",
+            "netaddr/tests/ip/test_ip_sets.py:186-233",
+            "docs/source/tutorial_03.rst:167-208",
+            "commit ec1b75e6a8",
+            "netaddr/tests/ip/test_ip_sets.py:169-183"
+          ]
+        },
+        {
+          "id": "g13",
+          "category": "tests",
+          "rank": 4,
+          "top": [
+            "netaddr/tests/ip/test_ip_splitter.py:51-59",
+            "netaddr/tests/ip/test_ip_splitter.py:70-74",
+            "netaddr/tests/ip/test_ip_splitter.py:62-67",
+            "netaddr/tests/ip/test_ip_splitter.py:7-48",
+            "netaddr/contrib/subnet_splitter.py:41-43"
+          ]
+        },
+        {
+          "id": "g14",
+          "category": "tests",
+          "rank": 3,
+          "top": [
+            "netaddr/eui/ieee.py:253-257",
+            "netaddr/tests/eui/test_ieee_parsers.py:1-5",
+            "netaddr/tests/eui/test_ieee_parsers.py:8-14",
+            "netaddr/eui/ieee.py:260-271",
+            "netaddr/tests/eui/test_ieee_parsers.py:17-23"
+          ]
+        },
+        {
+          "id": "g15",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/installation.rst:7-25",
+            "docs/source/installation.rst:27-50",
+            "docs/source/installation.rst:52-65",
+            "docs/source/installation.rst:1-5",
+            "netaddr/eui/ieee.py:285-288"
+          ]
+        },
+        {
+          "id": "g16",
+          "category": "docs",
+          "rank": 3,
+          "top": [
+            "docs/source/api.rst:187-196",
+            "netaddr/tests/ip/test_ip_sets.py:186-233",
+            "docs/source/tutorial_03.rst:167-208",
+            "netaddr/ip/sets.py:497-506",
+            "netaddr/tests/ip/test_ip_sets.py:169-183"
+          ]
+        },
+        {
+          "id": "g17",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/reference/cli.rst:33-65",
+            "netaddr/cli.py:31-52",
+            "docs/source/installation.rst:7-25",
+            "docs/source/reference/cli.rst:1-31",
+            "netaddr/cli.py:55-73"
+          ]
+        },
+        {
+          "id": "g18",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/reference/compatibility.rst:4-24",
+            "CHANGELOG.rst:314-325",
+            "commit bccfa10ed8",
+            "commit a87e24e5d7",
+            "commit bcea2cff2d"
+          ]
+        },
+        {
+          "id": "g19",
+          "category": "docs",
+          "rank": null,
+          "top": [
+            "commit 2321bb9332",
+            "commit 947cb155c9",
+            "CHANGELOG.rst:36-53",
+            "commit 79bebb1bf6",
+            "CHANGELOG.rst:647-650"
+          ]
+        },
+        {
+          "id": "g20",
+          "category": "history",
+          "rank": 1,
+          "top": [
+            "commit 095b0af936",
+            "pyproject.toml:103-104",
+            "pyproject.toml:93-94",
+            "pyproject.toml:106-109",
+            "commit b65f1e1cfa"
+          ]
+        },
+        {
+          "id": "g21",
+          "category": "history",
+          "rank": null,
+          "top": [
+            "commit 5b2807ff91",
+            "netaddr/tests/ip/test_cidr_v6.py:94-101",
+            "netaddr/tests/ip/test_cidr_v4.py:164-167",
+            "commit 680bfc3727",
+            "CHANGELOG.rst:818-842"
+          ]
+        },
+        {
+          "id": "g22",
+          "category": "history",
+          "rank": 5,
+          "top": [
+            "commit 9062109055",
+            "commit d3a34d8e1e",
+            "commit 654fa3ac98",
+            "CHANGELOG.rst:80-136",
+            "commit 6790fa75d4"
+          ]
+        },
+        {
+          "id": "g23",
+          "category": "history",
+          "rank": 1,
+          "top": [
+            "commit aa3d8fc168",
+            "CHANGELOG.rst:55-78",
+            "CHANGELOG.rst:298-312",
+            "commit 61fa3dadbf",
+            "CHANGELOG.rst:916-925"
+          ]
+        },
+        {
+          "id": "g24",
+          "category": "conventions",
+          "rank": 1,
+          "top": [
+            "Makefile:70-72",
+            "commit e0dbb21252",
+            "commit d6eba6837a",
+            "commit c9ee663442",
+            "commit dba76177ab"
+          ]
+        },
+        {
+          "id": "g25",
+          "category": "conventions",
+          "rank": 2,
+          "top": [
+            "netaddr/core.py:152-160",
+            "pyproject.toml:118-119",
+            "CHANGELOG.rst:1063-1081",
+            "netaddr/ip/glob.py:201-210",
+            "commit bb543157f9"
+          ]
+        }
+      ]
+    },
+    "dense": {
+      "overall": {
+        "questions": 25,
+        "recall@5": 0.8,
+        "mrr@10": 0.6390476190476191
+      },
+      "by_category": {
+        "code": {
+          "questions": 10,
+          "recall@5": 0.7,
+          "mrr@10": 0.5976190476190476
+        },
+        "tests": {
+          "questions": 4,
+          "recall@5": 1.0,
+          "mrr@10": 0.75
+        },
+        "docs": {
+          "questions": 5,
+          "recall@5": 0.8,
+          "mrr@10": 0.6666666666666667
+        },
+        "history": {
+          "questions": 4,
+          "recall@5": 1.0,
+          "mrr@10": 0.6666666666666666
+        },
+        "conventions": {
+          "questions": 2,
+          "recall@5": 0.5,
+          "mrr@10": 0.5
+        }
+      },
+      "questions": [
+        {
+          "id": "g01",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:1652-1700",
+            "netaddr/ip/__init__.py:1906-1931",
+            "docs/source/tutorial_01.rst:359-379",
+            "netaddr/ip/__init__.py:1870-1903",
+            "netaddr/ip/__init__.py:1778-1821"
+          ]
+        },
+        {
+          "id": "g02",
+          "category": "code",
+          "rank": 3,
+          "top": [
+            "netaddr/contrib/subnet_splitter.py:26-35",
+            "netaddr/ip/sets.py:291-343",
+            "netaddr/ip/__init__.py:1703-1715",
+            "docs/source/tutorial_03.rst:391-432",
+            "netaddr/ip/__init__.py:1870-1903"
+          ]
+        },
+        {
+          "id": "g03",
+          "category": "code",
+          "rank": 7,
+          "top": [
+            "docs/source/tutorial_01.rst:359-379",
+            "netaddr/ip/sets.py:134-206",
+            "docs/source/tutorial_01.rst:322-357",
+            "netaddr/ip/__init__.py:1906-1931",
+            "docs/source/tutorial_01.rst:230-249"
+          ]
+        },
+        {
+          "id": "g04",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/sets.py:510-550",
+            "docs/source/tutorial_03.rst:167-208",
+            "docs/source/tutorial_03.rst:323-328",
+            "netaddr/ip/sets.py:554-616",
+            "netaddr/tests/ip/test_ip_sets.py:186-233"
+          ]
+        },
+        {
+          "id": "g05",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:1870-1903",
+            "docs/source/tutorial_01.rst:419-438",
+            "netaddr/ip/__init__.py:1539-1544",
+            "netaddr/ip/__init__.py:1163-1171",
+            "netaddr/ip/glob.py:213-228"
+          ]
+        },
+        {
+          "id": "g06",
+          "category": "code",
+          "rank": null,
+          "top": [
+            "commit cff90cd0d9",
+            "commit ff2e9e24a8",
+            "netaddr/ip/__init__.py:1119-1126",
+            "commit de4c76b7d0",
+            "commit dc928211e2"
+          ]
+        },
+        {
+          "id": "g07",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/nmap.py:105-118",
+            "netaddr/ip/nmap.py:69-88",
+            "commit 5e8a30e597",
+            "netaddr/tests/ip/test_nmap.py:5-14",
+            "docs/source/api.rst:176-185"
+          ]
+        },
+        {
+          "id": "g08",
+          "category": "code",
+          "rank": 2,
+          "top": [
+            "netaddr/tests/eui/test_eui.py:222-227",
+            "netaddr/eui/__init__.py:700-708",
+            "netaddr/ip/__init__.py:167-177",
+            "netaddr/tests/eui/test_eui.py:319-330",
+            "netaddr/ip/__init__.py:760-769"
+          ]
+        },
+        {
+          "id": "g09",
+          "category": "code",
+          "rank": null,
+          "top": [
+            "docs/source/index.rst:1-69",
+            "docs/source/tutorial_02.rst:1-13",
+            "README.rst:1-42",
+            "netaddr/ip/__init__.py:210-219",
+            "netaddr/strategy/eui48.py:65-72"
+          ]
+        },
+        {
+          "id": "g10",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:704-741",
+            "docs/source/api.rst:136-142",
+            "netaddr/ip/__init__.py:871-876",
+            "netaddr/ip/__init__.py:669-672",
+            "netaddr/ip/__init__.py:1448-1458"
+          ]
+        },
+        {
+          "id": "g11",
+          "category": "tests",
+          "rank": 2,
+          "top": [
+            "netaddr/tests/ip/test_network_ops.py:6-22",
+            "netaddr/tests/ip/test_cidr_v4.py:144-161",
+            "netaddr/tests/ip/test_cidr_v4.py:164-167",
+            "netaddr/tests/ip/test_cidr_v4.py:97-141",
+            "netaddr/tests/ip/test_cidr_v6.py:94-101"
+          ]
+        },
+        {
+          "id": "g12",
+          "category": "tests",
+          "rank": 1,
+          "top": [
+            "netaddr/tests/ip/test_ip_sets.py:186-233",
+            "docs/source/tutorial_03.rst:167-208",
+            "netaddr/tests/ip/test_ip_sets.py:169-183",
+            "docs/source/api.rst:187-196",
+            "netaddr/tests/ip/test_ip_sets.py:368-379"
+          ]
+        },
+        {
+          "id": "g13",
+          "category": "tests",
+          "rank": 1,
+          "top": [
+            "netaddr/tests/ip/test_ip_splitter.py:7-48",
+            "netaddr/tests/ip/test_ip_splitter.py:70-74",
+            "netaddr/tests/ip/test_ip_splitter.py:62-67",
+            "netaddr/contrib/subnet_splitter.py:9-15",
+            "netaddr/tests/ip/test_network_ops.py:25-65"
+          ]
+        },
+        {
+          "id": "g14",
+          "category": "tests",
+          "rank": 2,
+          "top": [
+            "netaddr/eui/ieee.py:78-98",
+            "netaddr/tests/eui/test_ieee_parsers.py:8-14",
+            "netaddr/eui/ieee.py:162-182",
+            "netaddr/tests/eui/test_ieee_parsers.py:17-23",
+            "commit ce1614b05d"
+          ]
+        },
+        {
+          "id": "g15",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/installation.rst:7-25",
+            "netaddr/cli.py:1-28",
+            "netaddr/cli.py:31-52",
+            "netaddr/__init__.py:1-146",
+            "netaddr/core.py:38-44"
+          ]
+        },
+        {
+          "id": "g16",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/tutorial_03.rst:167-208",
+            "docs/source/api.rst:187-196",
+            "docs/source/tutorial_03.rst:314-321",
+            "netaddr/tests/ip/test_ip_sets.py:186-233",
+            "netaddr/ip/sets.py:497-506"
+          ]
+        },
+        {
+          "id": "g17",
+          "category": "docs",
+          "rank": 3,
+          "top": [
+            "netaddr/cli.py:31-52",
+            "netaddr/cli.py:55-73",
+            "docs/source/reference/cli.rst:33-65",
+            "netaddr/cli.py:1-28",
+            "docs/source/installation.rst:7-25"
+          ]
+        },
+        {
+          "id": "g18",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/reference/compatibility.rst:4-24",
+            "commit 907ec77ebd",
+            "netaddr/cli.py:1-28",
+            "commit 2869865743",
+            "commit 81ac99fa72"
+          ]
+        },
+        {
+          "id": "g19",
+          "category": "docs",
+          "rank": null,
+          "top": [
+            "CHANGELOG.rst:332-346",
+            "CHANGELOG.rst:812-816",
+            "CHANGELOG.rst:999-1061",
+            "CHANGELOG.rst:1261-1264",
+            "commit 2321bb9332"
+          ]
+        },
+        {
+          "id": "g20",
+          "category": "history",
+          "rank": 1,
+          "top": [
+            "commit 095b0af936",
+            "commit eae99e0ee8",
+            "pyproject.toml:1-3",
+            "pyproject.toml:93-94",
+            "commit fd7b9d0ee9"
+          ]
+        },
+        {
+          "id": "g21",
+          "category": "history",
+          "rank": 1,
+          "top": [
+            "commit 5defa63719",
+            "Makefile:67-68",
+            "CHANGELOG.rst:283-296",
+            "CHANGELOG.rst:332-346",
+            "CHANGELOG.rst:1660-1681"
+          ]
+        },
+        {
+          "id": "g22",
+          "category": "history",
+          "rank": 3,
+          "top": [
+            "commit 9062109055",
+            "commit 654fa3ac98",
+            "commit 6790fa75d4",
+            "commit 92657a9708",
+            "commit d3a34d8e1e"
+          ]
+        },
+        {
+          "id": "g23",
+          "category": "history",
+          "rank": 3,
+          "top": [
+            "netaddr/contrib/subnet_splitter.py:1-6",
+            "netaddr/contrib/subnet_splitter.py:9-15",
+            "commit aa3d8fc168",
+            "netaddr/contrib/subnet_splitter.py:37-39",
+            "netaddr/contrib/subnet_splitter.py:26-35"
+          ]
+        },
+        {
+          "id": "g24",
+          "category": "conventions",
+          "rank": 1,
+          "top": [
+            "Makefile:70-72",
+            "commit 3290b50baa",
+            "commit 736eaf8e30",
+            "pytest.ini:1-2",
+            "requirements-dev.in:1-8"
+          ]
+        },
+        {
+          "id": "g25",
+          "category": "conventions",
+          "rank": null,
+          "top": [
+            "commit 5defa63719",
+            "commit d1cb706377",
+            "docs/source/api.rst:235-254",
+            "commit bb543157f9",
+            "docs/source/tutorial_02.rst:57-128"
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "overall": {
+        "questions": 25,
+        "recall@5": 0.84,
+        "mrr@10": 0.6233333333333334
+      },
+      "by_category": {
+        "code": {
+          "questions": 10,
+          "recall@5": 0.8,
+          "mrr@10": 0.5833333333333333
+        },
+        "tests": {
+          "questions": 4,
+          "recall@5": 1.0,
+          "mrr@10": 0.75
+        },
+        "docs": {
+          "questions": 5,
+          "recall@5": 0.8,
+          "mrr@10": 0.6
+        },
+        "history": {
+          "questions": 4,
+          "recall@5": 0.75,
+          "mrr@10": 0.5625
+        },
+        "conventions": {
+          "questions": 2,
+          "recall@5": 1.0,
+          "mrr@10": 0.75
+        }
+      },
+      "questions": [
+        {
+          "id": "g01",
+          "category": "code",
+          "rank": 2,
+          "top": [
+            "docs/source/tutorial_01.rst:359-379",
+            "netaddr/ip/__init__.py:1652-1700",
+            "netaddr/ip/__init__.py:1906-1931",
+            "netaddr/ip/__init__.py:1870-1903",
+            "docs/source/tutorial_01.rst:419-438"
+          ]
+        },
+        {
+          "id": "g02",
+          "category": "code",
+          "rank": 2,
+          "top": [
+            "netaddr/ip/sets.py:291-343",
+            "netaddr/ip/__init__.py:1703-1715",
+            "docs/source/tutorial_03.rst:391-432",
+            "netaddr/contrib/subnet_splitter.py:41-43",
+            "docs/source/tutorial_01.rst:381-417"
+          ]
+        },
+        {
+          "id": "g03",
+          "category": "code",
+          "rank": 3,
+          "top": [
+            "docs/source/tutorial_01.rst:359-379",
+            "netaddr/ip/__init__.py:1906-1931",
+            "netaddr/ip/__init__.py:1778-1821",
+            "commit e01b820144",
+            "docs/source/tutorial_01.rst:322-357"
+          ]
+        },
+        {
+          "id": "g04",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/sets.py:510-550",
+            "docs/source/tutorial_03.rst:323-328",
+            "netaddr/ip/sets.py:356-365",
+            "docs/source/api.rst:187-196",
+            "docs/source/tutorial_03.rst:167-208"
+          ]
+        },
+        {
+          "id": "g05",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:1870-1903",
+            "netaddr/ip/__init__.py:1539-1544",
+            "docs/source/tutorial_01.rst:419-438",
+            "netaddr/ip/__init__.py:1652-1700",
+            "netaddr/ip/glob.py:213-228"
+          ]
+        },
+        {
+          "id": "g06",
+          "category": "code",
+          "rank": null,
+          "top": [
+            "commit e27afea253",
+            "netaddr/ip/__init__.py:1421-1436",
+            "CHANGELOG.rst:1495-1622",
+            "netaddr/tests/ip/test_ip_ranges.py:168-178",
+            "commit cff90cd0d9"
+          ]
+        },
+        {
+          "id": "g07",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/nmap.py:105-118",
+            "netaddr/ip/nmap.py:1-15",
+            "netaddr/tests/ip/test_nmap.py:5-14",
+            "netaddr/ip/nmap.py:91-102",
+            "netaddr/ip/nmap.py:69-88"
+          ]
+        },
+        {
+          "id": "g08",
+          "category": "code",
+          "rank": 2,
+          "top": [
+            "netaddr/tests/eui/test_eui.py:222-227",
+            "netaddr/eui/__init__.py:700-708",
+            "netaddr/tests/eui/test_eui.py:319-330",
+            "netaddr/ip/__init__.py:167-177",
+            "netaddr/ip/__init__.py:760-769"
+          ]
+        },
+        {
+          "id": "g09",
+          "category": "code",
+          "rank": null,
+          "top": [
+            "docs/source/index.rst:1-69",
+            "README.rst:1-42",
+            "netaddr/tests/eui/test_eui.py:21-27",
+            "netaddr/eui/ieee.py:162-182",
+            "netaddr/eui/__init__.py:1-16"
+          ]
+        },
+        {
+          "id": "g10",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:704-741",
+            "netaddr/ip/__init__.py:975-1049",
+            "netaddr/ip/__init__.py:512-516",
+            "netaddr/ip/__init__.py:1991-2098",
+            "docs/source/api.rst:136-142"
+          ]
+        },
+        {
+          "id": "g11",
+          "category": "tests",
+          "rank": 2,
+          "top": [
+            "netaddr/tests/ip/test_network_ops.py:6-22",
+            "netaddr/tests/ip/test_cidr_v4.py:144-161",
+            "netaddr/tests/ip/test_ip_sets.py:731-737",
+            "netaddr/tests/ip/test_cidr_v4.py:164-167",
+            "netaddr/tests/ip/test_cidr_v6.py:94-101"
+          ]
+        },
+        {
+          "id": "g12",
+          "category": "tests",
+          "rank": 1,
+          "top": [
+            "netaddr/tests/ip/test_ip_sets.py:186-233",
+            "docs/source/api.rst:187-196",
+            "docs/source/tutorial_03.rst:167-208",
+            "netaddr/tests/ip/test_ip_sets.py:169-183",
+            "netaddr/ip/sets.py:497-506"
+          ]
+        },
+        {
+          "id": "g13",
+          "category": "tests",
+          "rank": 2,
+          "top": [
+            "netaddr/tests/ip/test_ip_splitter.py:70-74",
+            "netaddr/tests/ip/test_ip_splitter.py:7-48",
+            "netaddr/tests/ip/test_ip_splitter.py:62-67",
+            "netaddr/tests/ip/test_ip_splitter.py:51-59",
+            "netaddr/contrib/subnet_splitter.py:9-15"
+          ]
+        },
+        {
+          "id": "g14",
+          "category": "tests",
+          "rank": 1,
+          "top": [
+            "netaddr/tests/eui/test_ieee_parsers.py:8-14",
+            "netaddr/eui/ieee.py:253-257",
+            "netaddr/tests/eui/test_ieee_parsers.py:1-5",
+            "netaddr/tests/eui/test_ieee_parsers.py:17-23",
+            "commit ce1614b05d"
+          ]
+        },
+        {
+          "id": "g15",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/installation.rst:7-25",
+            "docs/source/installation.rst:27-50",
+            "docs/source/installation.rst:1-5",
+            "commit 90449bbf31",
+            "pyproject.toml:106-109"
+          ]
+        },
+        {
+          "id": "g16",
+          "category": "docs",
+          "rank": 2,
+          "top": [
+            "docs/source/api.rst:187-196",
+            "docs/source/tutorial_03.rst:167-208",
+            "netaddr/tests/ip/test_ip_sets.py:186-233",
+            "netaddr/ip/sets.py:497-506",
+            "netaddr/tests/ip/test_ip_sets.py:169-183"
+          ]
+        },
+        {
+          "id": "g17",
+          "category": "docs",
+          "rank": 2,
+          "top": [
+            "netaddr/cli.py:31-52",
+            "docs/source/reference/cli.rst:33-65",
+            "netaddr/cli.py:55-73",
+            "docs/source/installation.rst:7-25",
+            "docs/source/reference/cli.rst:1-31"
+          ]
+        },
+        {
+          "id": "g18",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/reference/compatibility.rst:4-24",
+            "commit 81ac99fa72",
+            "docs/source/installation.rst:7-25",
+            "CHANGELOG.rst:818-842",
+            "docs/source/installation.rst:27-50"
+          ]
+        },
+        {
+          "id": "g19",
+          "category": "docs",
+          "rank": null,
+          "top": [
+            "commit 2321bb9332",
+            "CHANGELOG.rst:647-650",
+            "CHANGELOG.rst:770-780",
+            "CHANGELOG.rst:1261-1264",
+            "CHANGELOG.rst:994-997"
+          ]
+        },
+        {
+          "id": "g20",
+          "category": "history",
+          "rank": 1,
+          "top": [
+            "commit 095b0af936",
+            "pyproject.toml:93-94",
+            "pyproject.toml:103-104",
+            "commit eae99e0ee8",
+            "commit fd7b9d0ee9"
+          ]
+        },
+        {
+          "id": "g21",
+          "category": "history",
+          "rank": null,
+          "top": [
+            "CHANGELOG.rst:818-842",
+            "CHANGELOG.rst:1660-1681",
+            "CHANGELOG.rst:1101-1112",
+            "Makefile:67-68",
+            "CHANGELOG.rst:332-346"
+          ]
+        },
+        {
+          "id": "g22",
+          "category": "history",
+          "rank": 4,
+          "top": [
+            "commit 9062109055",
+            "commit 654fa3ac98",
+            "commit d3a34d8e1e",
+            "commit 6790fa75d4",
+            "netaddr/ip/__init__.py:743-758"
+          ]
+        },
+        {
+          "id": "g23",
+          "category": "history",
+          "rank": 1,
+          "top": [
+            "commit aa3d8fc168",
+            "netaddr/contrib/subnet_splitter.py:9-15",
+            "netaddr/contrib/subnet_splitter.py:37-39",
+            "CHANGELOG.rst:298-312",
+            "CHANGELOG.rst:1237-1259"
+          ]
+        },
+        {
+          "id": "g24",
+          "category": "conventions",
+          "rank": 1,
+          "top": [
+            "Makefile:70-72",
+            "commit efc97c4756",
+            "commit e0dbb21252",
+            "commit d6eba6837a",
+            "commit 3290b50baa"
+          ]
+        },
+        {
+          "id": "g25",
+          "category": "conventions",
+          "rank": 2,
+          "top": [
+            "commit bb543157f9",
+            "pyproject.toml:118-119",
+            "commit b4d4fc9d9d",
+            "netaddr/strategy/eui64.py:72-75",
+            "THANKS.rst:1-49"
+          ]
+        }
+      ]
+    },
+    "hybrid-mmr": {
+      "overall": {
+        "questions": 25,
+        "recall@5": 0.84,
+        "mrr@10": 0.5866666666666667
+      },
+      "by_category": {
+        "code": {
+          "questions": 10,
+          "recall@5": 0.8,
+          "mrr@10": 0.5416666666666667
+        },
+        "tests": {
+          "questions": 4,
+          "recall@5": 1.0,
+          "mrr@10": 0.6666666666666666
+        },
+        "docs": {
+          "questions": 5,
+          "recall@5": 0.8,
+          "mrr@10": 0.5666666666666667
+        },
+        "history": {
+          "questions": 4,
+          "recall@5": 0.75,
+          "mrr@10": 0.5625
+        },
+        "conventions": {
+          "questions": 2,
+          "recall@5": 1.0,
+          "mrr@10": 0.75
+        }
+      },
+      "questions": [
+        {
+          "id": "g01",
+          "category": "code",
+          "rank": 3,
+          "top": [
+            "docs/source/tutorial_01.rst:359-379",
+            "netaddr/ip/__init__.py:1906-1931",
+            "netaddr/ip/__init__.py:1652-1700",
+            "netaddr/ip/__init__.py:1870-1903",
+            "docs/source/tutorial_01.rst:419-438"
+          ]
+        },
+        {
+          "id": "g02",
+          "category": "code",
+          "rank": 2,
+          "top": [
+            "netaddr/ip/sets.py:291-343",
+            "netaddr/ip/__init__.py:1703-1715",
+            "docs/source/tutorial_01.rst:381-417",
+            "docs/source/tutorial_03.rst:391-432",
+            "netaddr/contrib/subnet_splitter.py:41-43"
+          ]
+        },
+        {
+          "id": "g03",
+          "category": "code",
+          "rank": 4,
+          "top": [
+            "docs/source/tutorial_01.rst:359-379",
+            "netaddr/ip/__init__.py:1906-1931",
+            "commit e01b820144",
+            "netaddr/ip/__init__.py:1778-1821",
+            "docs/source/tutorial_01.rst:322-357"
+          ]
+        },
+        {
+          "id": "g04",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/sets.py:510-550",
+            "docs/source/tutorial_03.rst:323-328",
+            "docs/source/api.rst:187-196",
+            "netaddr/ip/sets.py:356-365",
+            "docs/source/tutorial_03.rst:167-208"
+          ]
+        },
+        {
+          "id": "g05",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:1870-1903",
+            "docs/source/tutorial_01.rst:419-438",
+            "netaddr/ip/__init__.py:1539-1544",
+            "netaddr/ip/glob.py:213-228",
+            "netaddr/ip/__init__.py:1652-1700"
+          ]
+        },
+        {
+          "id": "g06",
+          "category": "code",
+          "rank": null,
+          "top": [
+            "commit e27afea253",
+            "netaddr/ip/__init__.py:1421-1436",
+            "CHANGELOG.rst:1495-1622",
+            "netaddr/tests/ip/test_ip_ranges.py:297-312",
+            "docs/source/tutorial_01.rst:536-616"
+          ]
+        },
+        {
+          "id": "g07",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/nmap.py:105-118",
+            "netaddr/ip/nmap.py:1-15",
+            "netaddr/tests/ip/test_nmap.py:5-14",
+            "netaddr/ip/nmap.py:69-88",
+            "netaddr/ip/nmap.py:91-102"
+          ]
+        },
+        {
+          "id": "g08",
+          "category": "code",
+          "rank": 3,
+          "top": [
+            "netaddr/tests/eui/test_eui.py:222-227",
+            "docs/source/references.rst:42-68",
+            "netaddr/eui/__init__.py:700-708",
+            "netaddr/ip/__init__.py:760-769",
+            "netaddr/ip/__init__.py:167-177"
+          ]
+        },
+        {
+          "id": "g09",
+          "category": "code",
+          "rank": null,
+          "top": [
+            "docs/source/index.rst:1-69",
+            "README.rst:1-42",
+            "netaddr/tests/eui/test_eui.py:21-27",
+            "netaddr/eui/ieee.py:162-182",
+            "netaddr/eui/__init__.py:1-16"
+          ]
+        },
+        {
+          "id": "g10",
+          "category": "code",
+          "rank": 1,
+          "top": [
+            "netaddr/ip/__init__.py:704-741",
+            "netaddr/ip/__init__.py:975-1049",
+            "netaddr/ip/__init__.py:512-516",
+            "commit cdcdc75bb2",
+            "docs/source/api.rst:136-142"
+          ]
+        },
+        {
+          "id": "g11",
+          "category": "tests",
+          "rank": 3,
+          "top": [
+            "netaddr/tests/ip/test_network_ops.py:6-22",
+            "netaddr/tests/ip/test_ip_sets.py:731-737",
+            "netaddr/tests/ip/test_cidr_v4.py:144-161",
+            "netaddr/tests/ip/test_cidr_v4.py:203-221",
+            "netaddr/tests/ip/test_cidr_v6.py:94-101"
+          ]
+        },
+        {
+          "id": "g12",
+          "category": "tests",
+          "rank": 1,
+          "top": [
+            "netaddr/tests/ip/test_ip_sets.py:186-233",
+            "docs/source/api.rst:187-196",
+            "docs/source/tutorial_03.rst:167-208",
+            "netaddr/ip/sets.py:497-506",
+            "netaddr/tests/ip/test_ip_sets.py:169-183"
+          ]
+        },
+        {
+          "id": "g13",
+          "category": "tests",
+          "rank": 3,
+          "top": [
+            "netaddr/tests/ip/test_ip_splitter.py:70-74",
+            "netaddr/contrib/subnet_splitter.py:9-15",
+            "netaddr/tests/ip/test_ip_splitter.py:7-48",
+            "netaddr/tests/ip/test_ip_splitter.py:51-59",
+            "netaddr/tests/ip/test_ip_splitter.py:62-67"
+          ]
+        },
+        {
+          "id": "g14",
+          "category": "tests",
+          "rank": 1,
+          "top": [
+            "netaddr/tests/eui/test_ieee_parsers.py:8-14",
+            "netaddr/eui/ieee.py:253-257",
+            "commit ce1614b05d",
+            "netaddr/eui/ieee.py:162-182",
+            "netaddr/tests/eui/test_ieee_parsers.py:1-5"
+          ]
+        },
+        {
+          "id": "g15",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/installation.rst:7-25",
+            "docs/source/installation.rst:27-50",
+            "commit 90449bbf31",
+            "docs/source/installation.rst:1-5",
+            "pyproject.toml:106-109"
+          ]
+        },
+        {
+          "id": "g16",
+          "category": "docs",
+          "rank": 3,
+          "top": [
+            "docs/source/api.rst:187-196",
+            "netaddr/tests/ip/test_ip_sets.py:186-233",
+            "docs/source/tutorial_03.rst:167-208",
+            "netaddr/ip/sets.py:497-506",
+            "docs/source/index.rst:1-69"
+          ]
+        },
+        {
+          "id": "g17",
+          "category": "docs",
+          "rank": 2,
+          "top": [
+            "netaddr/cli.py:31-52",
+            "docs/source/reference/cli.rst:33-65",
+            "docs/source/installation.rst:7-25",
+            "docs/source/reference/cli.rst:1-31",
+            "netaddr/cli.py:55-73"
+          ]
+        },
+        {
+          "id": "g18",
+          "category": "docs",
+          "rank": 1,
+          "top": [
+            "docs/source/reference/compatibility.rst:4-24",
+            "commit 81ac99fa72",
+            "docs/source/installation.rst:7-25",
+            "CHANGELOG.rst:818-842",
+            "docs/source/installation.rst:27-50"
+          ]
+        },
+        {
+          "id": "g19",
+          "category": "docs",
+          "rank": null,
+          "top": [
+            "commit 2321bb9332",
+            "CHANGELOG.rst:647-650",
+            "CHANGELOG.rst:770-780",
+            "CHANGELOG.rst:80-136",
+            "CHANGELOG.rst:1261-1264"
+          ]
+        },
+        {
+          "id": "g20",
+          "category": "history",
+          "rank": 1,
+          "top": [
+            "commit 095b0af936",
+            "pyproject.toml:93-94",
+            "pyproject.toml:103-104",
+            "commit 779b254d42",
+            "pyproject.toml:96-101"
+          ]
+        },
+        {
+          "id": "g21",
+          "category": "history",
+          "rank": null,
+          "top": [
+            "CHANGELOG.rst:818-842",
+            "Makefile:67-68",
+            "CHANGELOG.rst:1660-1681",
+            "CHANGELOG.rst:1101-1112",
+            "CHANGELOG.rst:332-346"
+          ]
+        },
+        {
+          "id": "g22",
+          "category": "history",
+          "rank": 4,
+          "top": [
+            "commit 9062109055",
+            "commit 654fa3ac98",
+            "commit d3a34d8e1e",
+            "commit 6790fa75d4",
+            "netaddr/ip/__init__.py:743-758"
+          ]
+        },
+        {
+          "id": "g23",
+          "category": "history",
+          "rank": 1,
+          "top": [
+            "commit aa3d8fc168",
+            "netaddr/contrib/subnet_splitter.py:9-15",
+            "netaddr/contrib/subnet_splitter.py:37-39",
+            "CHANGELOG.rst:298-312",
+            "netaddr/tests/ip/test_ip_splitter.py:70-74"
+          ]
+        },
+        {
+          "id": "g24",
+          "category": "conventions",
+          "rank": 1,
+          "top": [
+            "Makefile:70-72",
+            "commit efc97c4756",
+            "commit e0dbb21252",
+            "commit 736eaf8e30",
+            "commit d6eba6837a"
+          ]
+        },
+        {
+          "id": "g25",
+          "category": "conventions",
+          "rank": 2,
+          "top": [
+            "commit bb543157f9",
+            "pyproject.toml:118-119",
+            "netaddr/strategy/eui64.py:72-75",
+            "commit b4d4fc9d9d",
+            "THANKS.rst:1-49"
+          ]
+        }
+      ]
+    }
+  }
+}

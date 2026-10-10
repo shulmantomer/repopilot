@@ -1,0 +1,12 @@
+# Constraints for the kit's optional dense retrieval:
+#   .venv\Scripts\python.exe -m pip install -c requirements\dense-constraints.txt -e ".[dense]"
+#
+# fastembed 0.8.1 (2026-09-22) is the newest release at least two weeks old on 2026-10-10. Its
+# dependencies are open ranges, so these pins hold back every resolved package that was newer
+# than two weeks at install time, to its newest stable release before 2026-09-26.
+mmh3==5.3.0
+onnxruntime==1.30.0
+tokenizers==0.23.2
+charset-normalizer==3.5.1
+filelock==4.0.3
+hf-xet==1.6.0

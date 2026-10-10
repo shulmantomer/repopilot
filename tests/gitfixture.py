@@ -193,3 +193,99 @@ def make_calc_repo(path: Path, fix_kind: str = "real") -> CalcRepo:
 def make_mirror(source: Path, dest: Path) -> Path:
     git(["clone", "--bare", "--quiet", str(source), str(dest)])
     return dest
+
+
+SHOP_FILES = {
+    "shop/__init__.py": "from shop.cart import Cart, total\n",
+    "shop/cart.py": '''"""A shopping cart."""
+
+TAX = 0.17
+
+
+class Cart:
+    """A cart of items."""
+
+    def __init__(self):
+        self.items = []
+
+    @property
+    def size(self):
+        return len(self.items)
+
+    def add(self, name, price):
+        """Add an item."""
+        self.items.append((name, price))
+
+
+def total(cart, tax=TAX):
+    """The total price, with tax.
+
+    >>> total(Cart())
+    0.0
+    """
+    return sum(price for _, price in cart.items) * (1 + tax)
+''',
+    "shop/util.py": 'def fmt(value):\n    return f"{value:.2f}"\n',
+    "tests/test_cart.py": """from shop.cart import Cart
+
+
+def test_add():
+    cart = Cart()
+    cart.add("x", 1.0)
+    assert cart.size == 1
+
+
+class TestTotal:
+    def test_total_of_an_empty_cart(self):
+        from shop import total
+
+        assert total(Cart()) == 0
+
+
+def test_unrelated():
+    assert 1 + 1 == 2
+""",
+    "tests/test_util.py": """from shop.util import fmt
+
+
+def test_fmt():
+    assert fmt(1) == "1.00"
+""",
+    "pyproject.toml": """[project]
+name = "shop"
+requires-python = ">=3.9"
+classifiers = [
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.12",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--doctest-modules"
+
+[tool.ruff]
+line-length = 88
+""",
+    "CHANGELOG.md": """# Changelog
+
+## 1.1.0
+- Add tax to totals (#12)
+
+## 1.0.0
+- First release
+""",
+    "docs/index.rst": "Shop\n====\n\nCarts and totals.\n",
+    "Makefile": "test:\n\tpython -m pytest\n\nlint:\n\truff check .\n",
+}
+
+
+def make_shop_repo(path: Path) -> Path:
+    """A small project with classes, a doctest and project config, for the kit's tools."""
+    repo = FixtureRepo(path)
+    for rel, content in SHOP_FILES.items():
+        repo.write(rel, content)
+    repo.commit("Add the shop")
+    newer = SHOP_FILES["CHANGELOG.md"].replace("## 1.1.0", "## 1.1.1\n- x\n\n## 1.1.0")
+    repo.write("CHANGELOG.md", newer)
+    repo.commit("Add tax to totals")
+    return path

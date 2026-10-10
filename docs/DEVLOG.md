@@ -832,3 +832,116 @@ Please freeze the golden set with its hash pinned in tests, commit, and proceed 
 - **Decisions:** ADR-011 (the kit's architecture) and ADR-012 (the golden set's rules and
   freeze).
 
+### Step 2: indexers, BM25 and the retrieval eval
+**The selection rule, fixed before the first run on the golden set:**
+- **The candidates, with parameters from the plan, not tuned on the set:**
+  - `bm25`: k1 = 1.2, b = 0.75, the code-aware tokenizer with its light stem;
+  - `dense`: bge-small, cosine similarity;
+  - `hybrid`: RRF, k = 60, 50 candidates per ranker;
+  - `hybrid-mmr`: hybrid followed by MMR, λ = 0.7.
+- **The winner:** the highest recall@5; on a tie, the higher MRR@10.
+- **The bar for embeddings:** a mode that needs them must beat `bm25` by at least 2 questions
+  (8 points of recall@5) to justify the dependency. Otherwise `bm25` stays the default.
+- **What may change after seeing results:** bug fixes, documented here. Tuning a parameter to the
+  set is not allowed.
+
+**Built, tests first,** in `src/repopilot/`, the package the MCP server will use:
+- **Indexers:**
+  - AST chunks per function, method and class, with decorators included;
+  - `<module>` chunks for runs of top-level statements;
+  - line windows for a file that won't parse;
+  - `.rst` and `.md` sections, Makefile targets and config tables;
+  - one chunk per commit reachable from HEAD: subject, body, date and up to 30 paths, with no
+    authors.
+
+  Files over 256 KB and binary files are skipped.
+- **Search:** the code-aware tokenizer, Okapi BM25, RRF, MMR, a per-file cap, and a
+  `SearchEngine` with the four modes.
+- **The harness:** `rag-eval` indexes an isolated checkout at the golden commit and scores each
+  mode. It reports recall@5 and MRR@10, overall and per category, plus each question's
+  first-hit rank.
+- **What went wrong:** one of my own test expectations. The calc fixture has a README and a
+  CHANGELOG, so the index round trip must include `doc` chunks. I caught it by re-reading the
+  fixture before the first test run.
+
+**BM25 on golden-v1** ([results](../eval/rag/results/bm25.md)):
+- **Scores:** recall@5 0.80, MRR@10 0.555.
+- **The index:** 427 code, 238 test, 223 doc, 60 config and 811 commit chunks.
+- **The misses:**
+  - g06: the question's words aren't the code's;
+  - g19: it hinges on a version number;
+  - g21: a commit with a long file list.
+
+  None is a bug, and nothing was tuned.
+
+### Step 3: dense retrieval and the chosen configuration
+- **Installed:** `fastembed` 0.8.1, uploaded 2026-09-22, the newest release at least two weeks
+  old.
+- **The two-week rule:** pip 25.0.1 can't filter by upload date, so I did a dry-run resolve,
+  then checked each resolved version's upload date on PyPI.
+- **Held back:** six dependencies were newer than 2026-09-26: mmh3, onnxruntime, tokenizers,
+  charset-normalizer, filelock and hf-xet.
+  - Each is pinned to its newest earlier stable release in
+    `requirements/dense-constraints.txt`.
+  - With that file, all 27 packages predate the cutoff.
+- **An optional extra:** `fastembed` is the `dense` extra. BM25 needs only the standard library.
+- **What went wrong:** I first wrote the constraints file into `eval/envs/`, which holds the
+  grader's pinned environment. I moved it to `requirements/` before anything used it.
+
+**Decided before the first dense run:**
+- **The query instruction.**
+  - fastembed 0.8.1 embeds a bge-small query exactly like a passage.
+  - My docstring said it added the model's query instruction. Checking fastembed's source before
+    the run caught that.
+  - The model card recommends the instruction for short queries against longer passages, which
+    is what the golden questions are. So queries get "Represent this sentence for searching
+    relevant passages: ", and passages get none.
+  - The choice comes from the card, not from results: dense runs once, with the instruction.
+- **The vectors** are computed once and cached with the index, keyed by model. Before this
+  change, each mode would have re-embedded every chunk.
+- **A bug in `hybrid-mmr`, fixed before its first run.**
+  - **The bug:** MMR weighs relevance against cosine similarity, but the engine passed it raw
+    RRF scores, which are at most 2/61 ≈ 0.033. Similarity lives on a 0-to-1 scale.
+  - **Its effect:** with λ = 0.7, the redundancy term would have swamped relevance. After the
+    first pick, MMR would have chosen whatever was least like it.
+  - **The fix:** RRF scores are divided by their maximum, rankers / (k + 1), so both terms lie
+    in [0, 1]. It's a fixed rescaling, not a tuned value.
+  - **The test:** I ran it against the unscaled version first. That version put a weak
+    candidate second.
+- **Batch size 32 for passages.**
+  - **Why:** the first run used fastembed's default of 256 sequences of up to 512 tokens. It held
+    4.6 GB on a 16 GB laptop that had 1.4 GB free.
+  - **No result was seen:** I stopped that run while it was still embedding, before it wrote
+    anything.
+  - **With 32,** the peak is about 1.2 GB.
+  - **The vectors shouldn't change** beyond float rounding: bge pools the CLS token and padding
+    is masked. I first thought the "quantized" model scaled activations per batch, but a check
+    of its graph found no quantization operators.
+  - **Still,** the evaluated run uses the batch size the kit ships with.
+- **Hugging Face's caches and token lookup** stay inside `.work/` (`HF_HOME`), with telemetry
+  off. The first run had written its xet cache there, not to the user profile.
+
+**The run** ([report](../eval/rag/results/bm25-dense-hybrid-hybrid-mmr.md)):
+- **The model:** `Qdrant/bge-small-en-v1.5-onnx-Q` at revision `aa8f8b06`.
+- **Embedding:** 1,759 chunks in 691 s, about 2.5 per second, at up to 1.25 GB. The plan had
+  guessed 10 to 60 s, an order of magnitude short.
+
+| Mode | recall@5 | MRR@10 |
+|---|---|---|
+| bm25 | 0.80 (20) | 0.555 |
+| dense | 0.80 (20) | 0.639 |
+| hybrid | 0.84 (21) | 0.623 |
+| hybrid-mmr | 0.84 (21) | 0.587 |
+
+**The rule, applied:**
+- **The winner:** `hybrid`. It ties `hybrid-mmr` on recall@5 and has the higher MRR.
+- **The bar:** `hybrid` beats `bm25` by one question, and the bar was two. So **`bm25` stays the
+  default** (ADR-013).
+- **Dense on its own:** it ranked first hits higher. In the top 5 it gained g04, g11 and g21
+  and lost g03, g09 and g25.
+- **g09:** `bm25` ranks it first, but `hybrid` loses it from the top 10. RRF rewards chunks that
+  both rankers place moderately, over a chunk that only one ranks first. That's the method, not a
+  bug, and nothing was tuned.
+- **Dense retrieval stays an opt-in.** The eval's kit arm uses BM25: no model, no `fastembed`, and
+  an index built in seconds.
+

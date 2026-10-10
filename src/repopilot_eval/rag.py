@@ -281,3 +281,138 @@ def golden_review_sheet(golden: Golden, findings: list[GoldenFinding], mirror: P
         out += [f"- **{f.severity}** {f.message}" for f in notes] or ["No findings."]
         out.append("")
     return "\n".join(out)
+
+
+# --- the retrieval eval -----------------------------------------------------------------------
+
+K_RECALL = 5
+K_MRR = 10
+
+
+def target_hit(chunk, target: GoldenTarget) -> bool:
+    """Whether a retrieved chunk hits a target: the same commit, or overlapping lines of a file."""
+    if target.commit:
+        return chunk.kind == "commit" and chunk.symbol == target.commit
+    if chunk.kind == "commit" or chunk.path != target.path:
+        return False
+    start, end = target.lines
+    return chunk.start <= end and chunk.end >= start
+
+
+def _summary(rows: list[dict]) -> dict:
+    count = len(rows)
+    if not count:
+        return {"questions": 0, "recall@5": 0.0, "mrr@10": 0.0}
+    found = sum(1 for row in rows if row["rank"] is not None and row["rank"] <= K_RECALL)
+    reciprocal = sum(1 / row["rank"] for row in rows if row["rank"] is not None)
+    return {"questions": count, "recall@5": found / count, "mrr@10": reciprocal / count}
+
+
+def score_golden(golden: Golden, search) -> dict:
+    """Score a retriever: ``search(question)`` returns chunks, best first."""
+    rows = []
+    for question in golden.questions:
+        results = list(search(question.question))[:K_MRR]
+        rank = next(
+            (
+                number
+                for number, chunk in enumerate(results, 1)
+                if any(target_hit(chunk, target) for target in question.targets)
+            ),
+            None,
+        )
+        rows.append(
+            {
+                "id": question.id,
+                "category": question.category,
+                "rank": rank,
+                "top": [chunk.citation for chunk in results[:K_RECALL]],
+            }
+        )
+    categories = dict.fromkeys(question.category for question in golden.questions)
+    return {
+        "overall": _summary(rows),
+        "by_category": {c: _summary([r for r in rows if r["category"] == c]) for c in categories},
+        "questions": rows,
+    }
+
+
+def golden_index(golden: Golden, mirror: Path, work: Path, embedder=None):
+    """The kit's index of an isolated checkout at the golden commit, built once and cached.
+
+    With an ``embedder``, the index carries one vector per chunk, cached per model.
+    """
+    from repopilot.index.store import build_index, load_index, save_index
+    from repopilot_eval.checkout import make_isolated_checkout
+
+    commit = _resolve(mirror, golden.commit)
+    if commit is None:
+        raise GoldenError(f"commit {golden.commit} doesn't exist in the mirror")
+    model = re.sub(r"[^A-Za-z0-9]+", "-", embedder.model_name).strip("-") if embedder else ""
+    index_dir = work / (f"index-{commit[:12]}-{model}" if model else f"index-{commit[:12]}")
+    if (index_dir / "manifest.json").exists():
+        return load_index(index_dir)
+    checkout = work / f"checkout-{commit[:12]}"
+    if not checkout.exists():
+        make_isolated_checkout(mirror, commit, checkout)
+    index = build_index(checkout)
+    if embedder is not None:
+        from repopilot.search.dense import add_vectors
+
+        index = add_vectors(index, embedder)
+    save_index(index, index_dir)
+    return index
+
+
+def run_rag_eval(golden: Golden, index, modes: list[str], embedder=None) -> dict:
+    """Score each retrieval mode on the golden set."""
+    from repopilot.search.engine import SearchConfig, SearchEngine
+
+    report = {
+        "commit": golden.commit,
+        "index": index.counts(),
+        "model": index.model,
+        "query_instruction": getattr(embedder, "query_instruction", None),
+        "modes": {},
+    }
+    for mode in modes:
+        engine = SearchEngine(index, SearchConfig(mode=mode), embedder=embedder)
+        report["modes"][mode] = score_golden(
+            golden, lambda question, e=engine: [hit.chunk for hit in e.search(question, k=K_MRR)]
+        )
+    return report
+
+
+def render_rag_report(report: dict) -> str:
+    modes = list(report["modes"])
+    categories = list(next(iter(report["modes"].values()))["by_category"]) if modes else []
+    out = [
+        f"# Retrieval eval at `{report['commit'][:10]}`",
+        "",
+        "Index: " + ", ".join(f"{count} {kind}" for kind, count in sorted(report["index"].items())),
+        "",
+    ]
+    if report.get("model"):
+        instruction = report.get("query_instruction") or ""
+        out += [f'Dense model: {report["model"]}, query instruction "{instruction}"', ""]
+    out += [
+        "| Mode | recall@5 | MRR@10 | " + " | ".join(f"{c} r@5" for c in categories) + " |",
+        "|---|---|---|" + "---|" * len(categories),
+    ]
+    for mode in modes:
+        scores = report["modes"][mode]
+        cells = [f"{scores['by_category'][c]['recall@5']:.2f}" for c in categories]
+        out.append(
+            f"| {mode} | {scores['overall']['recall@5']:.2f} | {scores['overall']['mrr@10']:.3f} | "
+            + " | ".join(cells)
+            + " |"
+        )
+    out += ["", "## Per question (rank of the first hit, or -)", ""]
+    out.append("| Question | Category | " + " | ".join(modes) + " |")
+    out.append("|---|---|" + "---|" * len(modes))
+    rows = report["modes"][modes[0]]["questions"] if modes else []
+    for number, row in enumerate(rows):
+        ranks = [report["modes"][m]["questions"][number]["rank"] for m in modes]
+        cells = [str(rank) if rank else "-" for rank in ranks]
+        out.append(f"| {row['id']} | {row['category']} | " + " | ".join(cells) + " |")
+    return "\n".join(out) + "\n"

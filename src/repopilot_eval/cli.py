@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import sys
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -35,7 +36,14 @@ from repopilot_eval.build import build_task
 from repopilot_eval.fixsplit import RepoSpec
 from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
 from repopilot_eval.leaklint import blocking, load_material
-from repopilot_eval.rag import check_golden, golden_review_sheet, load_golden
+from repopilot_eval.rag import (
+    check_golden,
+    golden_index,
+    golden_review_sheet,
+    load_golden,
+    render_rag_report,
+    run_rag_eval,
+)
 from repopilot_eval.repro import check_repro
 from repopilot_eval.review import (
     ReviewError,
@@ -287,6 +295,30 @@ def cmd_golden_check(args, root: Path, cands: Candidates) -> int:
     return 1 if errors else 0
 
 
+def cmd_rag_eval(args, root: Path, cands: Candidates) -> int:
+    golden = load_golden(_under(root, args.golden))
+    embedder = None
+    if any(mode != "bm25" for mode in args.modes):
+        from repopilot.search.dense import load_embedder
+
+        # Hugging Face's caches and token lookup stay inside the work folder; no telemetry.
+        os.environ.setdefault("HF_HOME", str(_under(root, args.work_dir) / "hf-home"))
+        os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+        embedder = load_embedder(cache_dir=_under(root, args.work_dir) / "models")
+    started = time.monotonic()
+    index = golden_index(golden, cands.mirror, _under(root, args.work_dir) / "rag", embedder)
+    print(f"index ready in {time.monotonic() - started:.1f} s: {index.counts()}")
+    report = run_rag_eval(golden, index, args.modes, embedder)
+    out = _under(root, Path("eval/rag/results"))
+    out.mkdir(parents=True, exist_ok=True)
+    name = "-".join(args.modes)
+    (out / f"{name}.json").write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
+    text = render_rag_report(report)
+    (out / f"{name}.md").write_bytes(text.encode("utf-8"))
+    print(text)
+    return 0
+
+
 def _agent_env_report(root: Path) -> tuple[dict, list[str]]:
     info = inspect_python(venv_python(root / AGENT_VENV))
     pytest_pin = pinned_version(root / REQUIREMENTS, "pytest")
@@ -399,6 +431,7 @@ COMMANDS = {
     "agent-env": cmd_agent_env,
     "smoke": cmd_smoke,
     "golden-check": cmd_golden_check,
+    "rag-eval": cmd_rag_eval,
 }
 
 
@@ -465,6 +498,14 @@ def build_parser() -> argparse.ArgumentParser:
         "golden-check", help="check the retrieval golden set and write its review sheet"
     )
     golden.add_argument("--golden", type=Path, default=Path("eval/rag/golden-v1.yaml"))
+    rag = commands.add_parser("rag-eval", help="score retrieval modes on the golden set")
+    rag.add_argument("--golden", type=Path, default=Path("eval/rag/golden-v1.yaml"))
+    rag.add_argument(
+        "--modes",
+        nargs="+",
+        default=["bm25"],
+        choices=["bm25", "dense", "hybrid", "hybrid-mmr"],
+    )
 
     agent_env = commands.add_parser(
         "agent-env", help="check (or --create) the agent's Python environment, .venv-agent"

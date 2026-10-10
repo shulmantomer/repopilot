@@ -1,0 +1,76 @@
+"""Which tracked files the index reads, and as what kind."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from repopilot.gitutil import git
+
+MAX_BYTES = 256 * 1024
+_DOC_EXTENSIONS = (".rst", ".md", ".markdown")
+_DOC_STEMS = {"readme", "changelog", "changes", "history", "contributing", "news"}
+_CONFIG_NAMES = {
+    "pyproject.toml",
+    "setup.cfg",
+    "tox.ini",
+    "pytest.ini",
+    "makefile",
+    "gnumakefile",
+    "manifest.in",
+    "noxfile.py",
+    ".pre-commit-config.yaml",
+}
+
+
+def classify(path: str) -> str | None:
+    """The chunk kind for a repository path, or None to skip the file."""
+    path = path.replace("\\", "/")
+    parts = path.split("/")
+    name = parts[-1].lower()
+    if name in _CONFIG_NAMES:
+        return "config"
+    if name.endswith(".py"):
+        in_tests = any(part in ("tests", "test", "testing") for part in parts[:-1])
+        if (
+            in_tests
+            or name.startswith("test_")
+            or name.endswith("_test.py")
+            or name == "conftest.py"
+        ):
+            return "test"
+        return "code"
+    if name.endswith(_DOC_EXTENSIONS):
+        return "doc"
+    stem, _, extension = name.partition(".")
+    if stem in _DOC_STEMS and extension in ("", "txt"):
+        return "doc"
+    if name.startswith("requirements") and name.endswith((".txt", ".in")):
+        return "config"
+    if name.endswith((".yml", ".yaml")) and (path.startswith(".github/") or len(parts) == 1):
+        return "config"
+    return None
+
+
+def select_files(
+    root: Path, max_bytes: int = MAX_BYTES, untracked: bool = False
+) -> list[tuple[str, str]]:
+    """(path, kind) for every tracked file worth indexing, sorted by path.
+
+    With ``untracked``, new files that git doesn't ignore count too.
+    """
+    args = ["ls-files", "-z"] + (
+        ["--cached", "--others", "--exclude-standard"] if untracked else []
+    )
+    selected = []
+    for path in sorted({p for p in git(root, *args).split("\0") if p}):
+        kind = classify(path)
+        if kind is None:
+            continue
+        file = root / path
+        if not file.is_file() or file.stat().st_size > max_bytes:
+            continue
+        with file.open("rb") as handle:
+            if b"\0" in handle.read(8192):
+                continue  # binary
+        selected.append((path, kind))
+    return selected

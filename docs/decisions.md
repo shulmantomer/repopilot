@@ -329,3 +329,43 @@ consequences. A superseded record stays in place and is marked as such.
   - **25 questions is a small sample.** The eval reports results per category, and a difference
     of one or two questions is noise.
   - **Retrieval is tuned at master,** while the kit runs on older task bases.
+
+## ADR-013: The kit searches with BM25
+- **Date:** 2026-10-10
+- **Status:** Accepted. The selection rule in the DEVLOG (Phase 2, step 2) decided it. The rule was
+  fixed before any retriever ran on `golden-v1`.
+- **Context:**
+  - **The candidates:**
+    - `bm25`: Okapi, k1 = 1.2, b = 0.75;
+    - `dense`: bge-small-en-v1.5 through fastembed 0.8.1, cosine similarity, with the model
+      card's query instruction;
+    - `hybrid`: RRF with k = 60 over 50 candidates per ranker;
+    - `hybrid-mmr`: hybrid, then MMR with λ = 0.7.
+  - **The rule:**
+    - the highest recall@5 wins, and a tie goes to MRR@10;
+    - a mode that needs embeddings must beat `bm25` by at least 2 questions, or `bm25` stays.
+- **Results** on the 25 questions ([report](../eval/rag/results/bm25-dense-hybrid-hybrid-mmr.md)):
+
+  | Mode | recall@5 | MRR@10 |
+  |---|---|---|
+  | bm25 | 0.80 (20) | 0.555 |
+  | dense | 0.80 (20) | 0.639 |
+  | hybrid | 0.84 (21) | 0.623 |
+  | hybrid-mmr | 0.84 (21) | 0.587 |
+- **Decision:**
+  - **The default is `bm25`.** `hybrid` wins the ranking but beats `bm25` by one question, short
+    of the bar of two.
+  - **The kit's search needs only the standard library,** and its index builds in seconds.
+  - **Dense retrieval stays as an opt-in** (`--mode hybrid` with an index built with vectors).
+    It is tested, but the eval doesn't use it.
+- **Consequences:**
+  - **The kit arm's setup step** builds a BM25 index: no model download, no `fastembed`, and no
+    network.
+  - **The cost of embeddings:** 691 s to embed 1,759 chunks on the dev laptop, at up to 1.25 GB
+    of memory. Every task base would pay that.
+  - **Dense retrieval ranked first hits higher:** MRR 0.639 against 0.555.
+    - In the top 5, it found three questions that BM25 missed (g04, g11, g21), and missed three
+      that BM25 found (g03, g09, g25).
+    - MRR wasn't the rule's criterion.
+  - **Revisiting this** needs a new golden set (`golden-v2`) and a new ADR, never tuning on
+    `golden-v1`.

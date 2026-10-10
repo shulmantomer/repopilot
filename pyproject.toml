@@ -20,6 +20,10 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
 ]
+# The kit's optional dense retrieval; install with requirements/dense-constraints.txt.
+dense = [
+    "fastembed==0.8.1",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
