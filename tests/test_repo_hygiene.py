@@ -7,7 +7,6 @@ that contain absolute paths, so these checks run both locally and in CI.
 
 from __future__ import annotations
 
-import ntpath
 import shutil
 import subprocess
 from collections.abc import Iterable
@@ -15,22 +14,10 @@ from pathlib import Path
 
 import pytest
 
+from repopilot_eval.sanitize import path_variants
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_IDENTITY = "Tomer Shulman <tshulman5@gmail.com>"
-
-
-def home_path_variants(home: str) -> list[str]:
-    """Return the spellings under which a home directory can appear in a text file.
-
-    A Windows home such as ``C:\\Users\\name`` appears as-is, with forward slashes, and in
-    the Git Bash form ``/c/Users/name``. Trivial homes such as ``/`` are dropped so they
-    can't match every file.
-    """
-    variants = {home, home.replace("\\", "/")}
-    drive, rest = ntpath.splitdrive(home)
-    if len(drive) == 2 and drive[1] == ":":
-        variants.add("/" + drive[0].lower() + rest.replace("\\", "/"))
-    return sorted(v for v in variants if len(v.strip("/\\")) > 3)
 
 
 def find_leaks(paths: Iterable[Path], needles: Iterable[str]) -> list[tuple[Path, str]]:
@@ -77,19 +64,6 @@ def publishable_files() -> list[Path]:
     return sorted(path for path in files if path.is_file())
 
 
-def test_home_path_variants_cover_windows_spellings():
-    assert home_path_variants(r"C:\Users\someone") == [
-        "/c/Users/someone",
-        "C:/Users/someone",
-        r"C:\Users\someone",
-    ]
-
-
-def test_home_path_variants_skip_trivial_homes():
-    assert home_path_variants("/") == []
-    assert home_path_variants("/home/runner") == ["/home/runner"]
-
-
 def test_find_leaks_reports_only_text_files_containing_a_needle(tmp_path):
     leaky = tmp_path / "log.txt"
     leaky.write_text("trace: C:/USERS/SOMEONE/AppData/x.py line 3\n", encoding="utf-8")
@@ -98,14 +72,14 @@ def test_find_leaks_reports_only_text_files_containing_a_needle(tmp_path):
     binary = tmp_path / "blob.bin"
     binary.write_bytes(b"\0C:/Users/someone")
 
-    needles = home_path_variants(r"C:\Users\someone")
+    needles = path_variants(r"C:\Users\someone")
 
     assert find_leaks([leaky, clean, binary], needles) == [(leaky, "c:/users/someone")]
 
 
 @requires_git
 def test_no_home_directory_paths_in_publishable_files():
-    leaks = find_leaks(publishable_files(), home_path_variants(str(Path.home())))
+    leaks = find_leaks(publishable_files(), path_variants(str(Path.home())))
     assert not leaks, "home-directory paths found; sanitize before committing:\n" + "\n".join(
         f"  {path.relative_to(REPO_ROOT).as_posix()}: {needle}" for path, needle in leaks
     )

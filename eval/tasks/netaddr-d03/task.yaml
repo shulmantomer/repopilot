@@ -1,0 +1,29 @@
+schema_version: 1
+id: netaddr-d03
+split: dev
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: 588f87828ebef9b2906e195f50ad4ad195537328
+  fix: c2b64911305d024ef07a00362849a548d814483f
+  fix_subject: 'Re-land: Handle RFC 6164 IPv6 addresses (#267)'
+source_issue: null
+files:
+  test:
+  - netaddr/tests/ip/test_ip_v4.py
+  - netaddr/tests/ip/test_ip_v6.py
+  source:
+  - netaddr/ip/__init__.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/ip/test_ip_v6.py::test_rfc6164_subnets
+pass_to_pass:
+  file: p2p.txt
+  count: 271
+issue: null
+specified: null
+reviewed_by: null

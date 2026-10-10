@@ -77,6 +77,9 @@ consequences. A superseded record stays in place and is marked as such.
   - A task with a behaviour or API choice must state the expected behaviour in its issue text,
     or it is excluded. Each task records `specified: yes/no`.
   - `10ac74778c` is excluded because it only deletes tests.
+- **Amendment (2026-10-10, Block 2):** dev tasks may come from 2020–2023 history. The 2022–2023
+  history is mostly features, with too few real fixes. The dev candidates are `2ce9c813f7`
+  (2020), `606a44b62e` (2021), `c2b6491130` (2023) and `0df293285b` (2023).
 
 ## ADR-005: Exact isolation command line
 - **Date:** 2026-10-09
@@ -107,3 +110,47 @@ consequences. A superseded record stays in place and is marked as such.
   itself, through SessionStart context, skill descriptions and its MCP tools.
 - **Consequences:** Each run records kit-usage metrics (MCP calls, skill invocations), so
   "the kit was never used" can be told apart from "the kit didn't help".
+
+## ADR-008: Grading rules for the bug-fix eval
+- **Date:** 2026-10-10
+- **Status:** Accepted. The plan is in `docs/plans/02-task-builder-grader.md`; points marked
+  (Tomer) were his corrections before approval.
+- **Context:** The grader must be trustworthy before any agent runs. A grader that passes
+  flaky, unreproduced or tamperable tasks would make every eval number meaningless.
+- **Decision:**
+  1. **Test command.** Run the project's own command (bare `pytest` from the checkout root,
+     doctests included) plus per-repo `pytest_args`. netaddr's are `--no-cov`, because commits
+     before 2024-02-08 put `--cov` options in `pytest.ini`.
+  2. **Outcomes.** Exact per-test outcomes come from a grading-only, stdlib-only pytest plugin.
+     - Pass: `passed` and `xfailed`.
+     - Neutral: `skipped`.
+     - Fail: everything else, including a module that fails to collect or a missing test.
+  3. **Fail fast (Tomer):** stop at base-1 when no hidden test fails. In the same spirit, stop
+     at fix-1 when the real fix fails one of its hidden tests (skips allowed).
+  4. **Hard 60 s limit per run (Tomer).** On timeout the whole process tree is killed and the
+     task is invalid.
+  5. **Strict FAIL_TO_PASS stability (Tomer):** any test that fails at base and passes with
+     the fix in some runs must do so in all of them, or the whole task is invalid. A hidden
+     test that changes outcome inside a phase stops validation at once.
+  6. **Network blocked inside graded test processes (Tomer).** Every attempt is recorded.
+     OS-level isolation is deferred to containerized runs.
+  7. **The fix must not break tests outside the hidden files,** or the task is invalid.
+  8. **Grading a patch** happens in a fresh isolated checkout:
+     1. discard everything it changed under the test directories (tracked files restored,
+        untracked files deleted, per Tomer's README clarification);
+     2. undo its changes to `pytest.ini`, `tox.ini` and any `conftest.py`;
+     3. add the hidden tests;
+     4. run once.
+
+     Resolved means every FAIL_TO_PASS and PASS_TO_PASS test passes.
+  9. **Grader self-test on every valid task:**
+     - the real fix must resolve;
+     - an empty patch, a cheating `conftest.py` and a wrong fix must not.
+
+     The wrong fix is another task's real fix. When none applies (t10's base already contains
+     every other fix), it is a comment-only change to a file the real fix touches. Unit tests
+     show the cheats would succeed without these protections.
+- **Consequences:** Some tasks may be rejected for platform reasons, and that is reported, not
+  forced through. Code a test spawns in a subprocess, or code in new modules outside the test
+  directories, isn't covered by the network block or the cleanup. Phase 3's run audit has to
+  watch for it.

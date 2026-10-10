@@ -1,0 +1,17 @@
+diff --git a/netaddr/tests/eui/test_eui.py b/netaddr/tests/eui/test_eui.py
+index 0ee1dee8ef6417a6ad36eb0baa9cee9b1ed8f83b..fdc2766d6f0d5e3f09d1d852383c179217b18fb2 100644
+--- a/netaddr/tests/eui/test_eui.py
++++ b/netaddr/tests/eui/test_eui.py
+@@ -96,6 +96,12 @@ def test_eui_dialect_property_assignment():
+     assert str(mac) == '001b77:4954fd'
+ 
+ 
++def test_eui_copy_constructor_dialect_support():
++    mac = EUI('00-1B-77-49-54-FD')
++    copy = EUI(mac, dialect=mac_unix_expanded)
++    assert str(copy) == '00:1b:77:49:54:fd'
++
++
+ def test_eui_format():
+     mac = EUI('00-1B-77-49-54-FD')
+     assert mac.format() == '00-1B-77-49-54-FD'

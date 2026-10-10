@@ -1,0 +1,28 @@
+schema_version: 1
+id: netaddr-d02
+split: dev
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: 84112269445997ad6bfcf25247e788a31365460e
+  fix: 606a44b62ea7032f63e359aaaaabc0057e168890
+  fix_subject: 'Fix for is_loopback behaviour (issue: #222) (#223)'
+source_issue: 222
+files:
+  test:
+  - netaddr/tests/ip/test_ip_network_categories.py
+  source:
+  - netaddr/ip/__init__.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback
+pass_to_pass:
+  file: p2p.txt
+  count: 269
+issue: null
+specified: null
+reviewed_by: null

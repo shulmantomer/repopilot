@@ -1,0 +1,29 @@
+schema_version: 1
+id: netaddr-t06
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: 69a13fabef2bbfb9401de8a2f6b639189398babb
+  fix: cd351598e5c846d9d895abed3064b38f25bd499f
+  fix_subject: Improve the exceptions raised by fbsocket's inet_pton (#370)
+source_issue: null
+files:
+  test:
+  - netaddr/tests/ip/test_socket_module_fallback.py
+  source:
+  - netaddr/fbsocket.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions
+- netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions
+pass_to_pass:
+  file: p2p.txt
+  count: 338
+issue: null
+specified: null
+reviewed_by: null

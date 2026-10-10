@@ -1,0 +1,35 @@
+schema_version: 1
+id: netaddr-t07
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: b75ea33b08c26cd8251a0d0cc1a8ee00d6a7e538
+  fix: bf36065b7253e5344fa862f5e73e28e318275812
+  fix_subject: 'valid_ipN: Raise TypeError for non string value (#371)'
+source_issue: null
+files:
+  test:
+  - netaddr/tests/strategy/test_ipv4_strategy.py
+  - netaddr/tests/strategy/test_ipv6_strategy.py
+  source:
+  - netaddr/strategy/ipv4.py
+  - netaddr/strategy/ipv6.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/strategy/test_ipv4_strategy.py::test_valid_str_unexpected_types[192]
+- netaddr/tests/strategy/test_ipv4_strategy.py::test_valid_str_unexpected_types[False]
+- netaddr/tests/strategy/test_ipv4_strategy.py::test_valid_str_unexpected_types[True]
+- netaddr/tests/strategy/test_ipv4_strategy.py::test_valid_str_unexpected_types[str_value0]
+- netaddr/tests/strategy/test_ipv4_strategy.py::test_valid_str_unexpected_types[str_value1]
+- netaddr/tests/strategy/test_ipv4_strategy.py::test_valid_str_unexpected_types[str_value2]
+pass_to_pass:
+  file: p2p.txt
+  count: 341
+issue: null
+specified: null
+reviewed_by: null

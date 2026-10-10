@@ -1,0 +1,18 @@
+# Test environment for the netaddr tasks: netaddr's own test tooling, nothing else.
+# netaddr itself is deliberately NOT installed: the grader must import it from the task
+# checkout, and checks that it did.
+#
+# pytest and pytest-cov match netaddr's requirements-dev.txt. coverage does not: netaddr pins
+# 6.5.0, which has no Python 3.12 wheel, so the current 7.x is used. Older netaddr commits
+# put --cov options in pytest.ini, so pytest-cov must be installed for their tests to start;
+# grading runs pass --no-cov, so coverage never affects a graded run.
+#
+#   py -3.12 -m venv .venv-netaddr
+#   .venv-netaddr\Scripts\python.exe -m pip install -r eval\envs\netaddr-requirements.txt
+colorama==0.4.6
+coverage==7.16.2
+iniconfig==2.3.1
+packaging==26.3
+pluggy==1.6.0
+pytest==7.4.4
+pytest-cov==4.1.0

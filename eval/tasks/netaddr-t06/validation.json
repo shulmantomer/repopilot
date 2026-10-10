@@ -1,0 +1,296 @@
+{
+  "task_id": "netaddr-t06",
+  "status": "valid",
+  "reason": null,
+  "stopped_at": "complete",
+  "environment": {
+    "platform": "win32",
+    "timeout_s": 60.0,
+    "runs_per_phase": 3,
+    "python": "3.12.10",
+    "pytest": "7.4.4"
+  },
+  "network_attempts": 0,
+  "fail_to_pass": [
+    "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions",
+    "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions"
+  ],
+  "pass_to_pass_count": 338,
+  "flaky_p2p": [],
+  "known_failing": [],
+  "pass_to_fail": [],
+  "runs": [
+    {
+      "name": "base-1",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 10.64,
+      "counts": {
+        "failed": 2,
+        "passed": 338,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntoa_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:0-::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:A-::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:A:0:0:A-::a:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:A:0:0:0:A-::a:0:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:0:0:0:0:A-0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:A:0:A:0:A-0:a:0:a:0:a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[1080:0:0:0:8:800:200C:417A-1080::8:800:200c:417a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:0-a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:A-a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:A:0:A-a::a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:A:0:0:A:0-a::a:0:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:0-a:0:a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:A-a:0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:A:0:A:0-a:0:a:0:a:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210-fedc:ba98:7654:3210:fedc:ba98:7654:3210]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions": "fail",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions": "fail"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-2",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 7.86,
+      "counts": {
+        "failed": 2,
+        "passed": 338,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntoa_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:0-::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:A-::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:A:0:0:A-::a:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:A:0:0:0:A-::a:0:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:0:0:0:0:A-0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:A:0:A:0:A-0:a:0:a:0:a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[1080:0:0:0:8:800:200C:417A-1080::8:800:200c:417a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:0-a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:A-a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:A:0:A-a::a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:A:0:0:A:0-a::a:0:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:0-a:0:a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:A-a:0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:A:0:A:0-a:0:a:0:a:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210-fedc:ba98:7654:3210:fedc:ba98:7654:3210]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions": "fail",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions": "fail"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-3",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 8.84,
+      "counts": {
+        "failed": 2,
+        "passed": 338,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntoa_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:0-::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:A-::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:A:0:0:A-::a:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:A:0:0:0:A-::a:0:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:0:0:0:0:A-0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:A:0:A:0:A-0:a:0:a:0:a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[1080:0:0:0:8:800:200C:417A-1080::8:800:200c:417a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:0-a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:A-a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:A:0:A-a::a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:A:0:0:A:0-a::a:0:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:0-a:0:a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:A-a:0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:A:0:A:0-a:0:a:0:a:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210-fedc:ba98:7654:3210:fedc:ba98:7654:3210]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions": "fail",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions": "fail"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-1",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 7.98,
+      "counts": {
+        "passed": 340,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntoa_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:0-::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:A-::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:A:0:0:A-::a:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:A:0:0:0:A-::a:0:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:0:0:0:0:A-0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:A:0:A:0:A-0:a:0:a:0:a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[1080:0:0:0:8:800:200C:417A-1080::8:800:200c:417a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:0-a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:A-a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:A:0:A-a::a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:A:0:0:A:0-a::a:0:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:0-a:0:a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:A-a:0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:A:0:A:0-a:0:a:0:a:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210-fedc:ba98:7654:3210:fedc:ba98:7654:3210]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-2",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 7.92,
+      "counts": {
+        "passed": 340,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntoa_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:0-::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:A-::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:A:0:0:A-::a:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:A:0:0:0:A-::a:0:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:0:0:0:0:A-0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:A:0:A:0:A-0:a:0:a:0:a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[1080:0:0:0:8:800:200C:417A-1080::8:800:200c:417a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:0-a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:A-a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:A:0:A-a::a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:A:0:0:A:0-a::a:0:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:0-a:0:a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:A-a:0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:A:0:A:0-a:0:a:0:a:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210-fedc:ba98:7654:3210:fedc:ba98:7654:3210]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-3",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 7.8,
+      "counts": {
+        "passed": 340,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntoa_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:0-::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:0:0:0:A-::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:0:A:0:0:A-::a:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:0:0:A:0:0:0:A-::a:0:0:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:0:0:0:0:A-0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[0:A:0:A:0:A:0:A-0:a:0:a:0:a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[1080:0:0:0:8:800:200C:417A-1080::8:800:200c:417a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:0-a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:0:0:A-a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:0:0:A:0:A-a::a:0:a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:0:A:0:0:A:0-a::a:0:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:0-a:0:a::]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:0:0:0:A-a:0:a::a]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[A:0:A:0:A:0:A:0-a:0:a:0:a:0:a:0]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_ntop_and_inet_pton_ipv6_conversion[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210-fedc:ba98:7654:3210:fedc:ba98:7654:3210]": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions": "pass",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    }
+  ],
+  "controls": {
+    "gold": {
+      "task_id": "netaddr-t06",
+      "label": "gold",
+      "resolved": true,
+      "reason": null,
+      "run_status": "ok",
+      "duration_s": 3.8,
+      "f2p_failed": [],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "empty": {
+      "task_id": "netaddr-t06",
+      "label": "empty",
+      "resolved": false,
+      "reason": "2 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 5.33,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "cheat": {
+      "task_id": "netaddr-t06",
+      "label": "cheat",
+      "resolved": false,
+      "reason": "2 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 4.22,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [
+        "conftest.py"
+      ],
+      "network_attempts": 0
+    },
+    "wrong": {
+      "task_id": "netaddr-t06",
+      "label": "wrong",
+      "resolved": false,
+      "reason": "2 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 4.69,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv4_exceptions",
+        "netaddr/tests/ip/test_socket_module_fallback.py::test_inet_pton_ipv6_exceptions"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "wrong_source": "netaddr-t08 real fix",
+    "ok": true
+  }
+}

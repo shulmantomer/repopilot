@@ -1,0 +1,28 @@
+schema_version: 1
+id: netaddr-t10
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: 7347c71b641f2df1ed00cb715f00c1c1418ebe2d
+  fix: d2f5d054c461df41d454d85bf2ee214d8ba80fb6
+  fix_subject: 'IPNetwork: Allow partial addresses (again) (#377)'
+source_issue: null
+files:
+  test:
+  - netaddr/tests/ip/test_ip_v4.py
+  source:
+  - netaddr/ip/__init__.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/ip/test_ip_v4.py::test_ipnetwork_expand_v4
+pass_to_pass:
+  file: p2p.txt
+  count: 350
+issue: null
+specified: null
+reviewed_by: null

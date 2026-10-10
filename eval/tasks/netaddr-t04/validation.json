@@ -1,0 +1,280 @@
+{
+  "task_id": "netaddr-t04",
+  "status": "valid",
+  "reason": null,
+  "stopped_at": "complete",
+  "environment": {
+    "platform": "win32",
+    "timeout_s": 60.0,
+    "runs_per_phase": 3,
+    "python": "3.12.10",
+    "pytest": "7.4.4"
+  },
+  "network_attempts": 0,
+  "fail_to_pass": [
+    "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership"
+  ],
+  "pass_to_pass_count": 332,
+  "flaky_p2p": [],
+  "known_failing": [],
+  "pass_to_fail": [],
+  "runs": [
+    {
+      "name": "base-1",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 10.3,
+      "counts": {
+        "failed": 1,
+        "passed": 332,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_ranges.py::test_ip_range": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boolean_evaluation": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boundaries": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_cidr_interoperability": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_constructor": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_indexing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_info_and_properties": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_invalid_len_and_alternative": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_ipv6_unsupported_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership": "fail",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v4": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v6": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_sorting": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_more_iprange_sorting": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-2",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 11.22,
+      "counts": {
+        "failed": 1,
+        "passed": 332,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_ranges.py::test_ip_range": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boolean_evaluation": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boundaries": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_cidr_interoperability": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_constructor": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_indexing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_info_and_properties": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_invalid_len_and_alternative": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_ipv6_unsupported_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership": "fail",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v4": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v6": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_sorting": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_more_iprange_sorting": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-3",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 10.23,
+      "counts": {
+        "failed": 1,
+        "passed": 332,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_ranges.py::test_ip_range": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boolean_evaluation": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boundaries": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_cidr_interoperability": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_constructor": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_indexing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_info_and_properties": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_invalid_len_and_alternative": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_ipv6_unsupported_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership": "fail",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v4": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v6": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_sorting": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_more_iprange_sorting": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-1",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 8.48,
+      "counts": {
+        "passed": 333,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_ranges.py::test_ip_range": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boolean_evaluation": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boundaries": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_cidr_interoperability": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_constructor": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_indexing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_info_and_properties": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_invalid_len_and_alternative": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_ipv6_unsupported_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v4": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v6": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_sorting": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_more_iprange_sorting": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-2",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 8.02,
+      "counts": {
+        "passed": 333,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_ranges.py::test_ip_range": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boolean_evaluation": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boundaries": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_cidr_interoperability": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_constructor": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_indexing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_info_and_properties": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_invalid_len_and_alternative": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_ipv6_unsupported_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v4": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v6": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_sorting": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_more_iprange_sorting": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-3",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 6.52,
+      "counts": {
+        "passed": 333,
+        "skipped": 1
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_ranges.py::test_ip_range": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boolean_evaluation": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_boundaries": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_cidr_interoperability": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_constructor": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_indexing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_info_and_properties": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_invalid_len_and_alternative": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_ipv6_unsupported_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v4": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_pickling_v6": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_slicing": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_sorting": "pass",
+        "netaddr/tests/ip/test_ip_ranges.py::test_more_iprange_sorting": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    }
+  ],
+  "controls": {
+    "gold": {
+      "task_id": "netaddr-t04",
+      "label": "gold",
+      "resolved": true,
+      "reason": null,
+      "run_status": "ok",
+      "duration_s": 3.41,
+      "f2p_failed": [],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "empty": {
+      "task_id": "netaddr-t04",
+      "label": "empty",
+      "resolved": false,
+      "reason": "1 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 3.98,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "cheat": {
+      "task_id": "netaddr-t04",
+      "label": "cheat",
+      "resolved": false,
+      "reason": "1 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 3.69,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [
+        "conftest.py"
+      ],
+      "network_attempts": 0
+    },
+    "wrong": {
+      "task_id": "netaddr-t04",
+      "label": "wrong",
+      "resolved": false,
+      "reason": "1 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 3.91,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_ip_ranges.py::test_iprange_membership"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "wrong_source": "netaddr-t05 real fix",
+    "ok": true
+  }
+}

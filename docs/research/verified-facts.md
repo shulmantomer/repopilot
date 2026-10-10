@@ -1,7 +1,7 @@
 # Verified facts
 
-These are the facts the plans depend on, each with its source. All were checked on
-2026-10-09.
+These are the facts the plans depend on, each with its source. They were checked on
+2026-10-09, and the section [Added in Block 2](#added-in-block-2-2026-10-10) on 2026-10-10.
 
 Source labels:
 - **docs:** the Claude Code documentation pages named in each section.
@@ -216,3 +216,16 @@ Two observations for Block 2:
 |---|---|---|
 | `actions/checkout` | v7.0.1 (2026-07-20) | `v7`: node24 (`v4`: node20) |
 | `actions/setup-python` | v7.0.0 (2026-07-20) | `v7`: node24 (`v5`: node20); has a `python-path` output |
+
+## Added in Block 2 (2026-10-10)
+| Fact | Value | Source |
+|---|---|---|
+| How netaddr's CI runs its tests | `pip install -r requirements-dev.txt`, then `pip install .`, then `make ci` (`ruff format --check` and `pytest` with coverage). It runs on ubuntu-20.04, macos-latest and windows-latest, Python 3.8–3.12 plus PyPy | mirror: `.github/workflows/ci.yml`, `Makefile` at `master` |
+| `pytest.ini` history | `3290b50` (2023-12-14) adds `--doctest-modules --doctest-glob="*.rst"`. Until `4024d7a944` (2024-02-08), `addopts` also carries `--cov-report …`, `--cov=netaddr` and `--cov-branch` | mirror: `git log -- pytest.ini`; `git show <base>:pytest.ini` |
+| What that history means for tasks | t01 and all four dev bases need pytest-cov installed, or pytest stops with a usage error (exit 4) before running any test | local: the first validation run, pytest log |
+| Test layout | 5 `__init__.py` files under `netaddr/tests/` (the tests are packages); no `conftest.py` anywhere | mirror |
+| Data loading in older bases | 2020–2023 bases use stdlib `importlib.resources`, with `importlib_resources` only as a fallback, so Python 3.12 needs no extra package | mirror: `git grep` at the bases |
+| Coverage files in netaddr's `.gitignore` | `coverage.xml`, `htmlcov/` and `netaddr/.coverage` are ignored, but **not** a `.coverage` at the repository root, where pytest-cov writes it | mirror: `.gitignore` at `8411226944` |
+| coverage 6.5.0 (netaddr's pin) on Python 3.12 | No wheel for Python 3.12 (the oldest with one is 7.2.7), so 7.16.2 is used | local: `pip install --dry-run --only-binary=:all:` |
+| `GIT_CONFIG_GLOBAL` pointing at a missing file or at `nul` | git reads no global config and reports no error. A real file is honoured, which proves the variable works. Test it outside any repository, because a repo-local setting overrides both | local: git 2.53.0.windows.3 |
+| A full netaddr suite run on this laptop | about 3–4 s per run with pytest 7.4.4 (`--no-cov`), well under the 60 s limit | local: `validation.json` timings |

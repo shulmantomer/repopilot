@@ -1,0 +1,12 @@
+diff --git a/netaddr/tests/ip/test_ip_v4.py b/netaddr/tests/ip/test_ip_v4.py
+index 53b93c2b10668fafcdee6ef4fbad7b078b07e711..a55a540a21bd9c11cc133906b0c1ae5fa43ed163 100644
+--- a/netaddr/tests/ip/test_ip_v4.py
++++ b/netaddr/tests/ip/test_ip_v4.py
+@@ -487,3 +487,7 @@ def test_spanning_cidr_handles_strings():
+     ]
+     assert spanning_cidr(addresses) == IPNetwork('10.0.0.0/29')
+     assert spanning_cidr(reversed(addresses)) == IPNetwork('10.0.0.0/29')
++
++
++def test_ipnetwork_nohost():
++    assert IPNetwork(IPNetwork('192.168.0.1/24'), flags=NOHOST).ip == IPAddress('192.168.0.0')

@@ -1,0 +1,13 @@
+diff --git a/netaddr/strategy/ipv4.py b/netaddr/strategy/ipv4.py
+index eccc6ea21392aabfb7b5548e53fc6e1a9685cbae..7293e00d2d9ff882b95e488b83d99758e84a7bb1 100644
+--- a/netaddr/strategy/ipv4.py
++++ b/netaddr/strategy/ipv4.py
+@@ -115,6 +115,8 @@ def str_to_int(addr, flags=0):
+     :return: The equivalent unsigned integer for a given IPv4 address.
+     """
+     error = AddrFormatError('%r is not a valid IPv4 address string!' % (addr,))
++    if ':' in addr:
++        raise error
+     pton_mode = flags & INET_PTON or not flags & INET_ATON
+     if flags & ZEROFILL:
+         addr = '.'.join(['%d' % int(i) for i in addr.split('.')])

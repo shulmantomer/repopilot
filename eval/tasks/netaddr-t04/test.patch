@@ -1,0 +1,15 @@
+diff --git a/netaddr/tests/ip/test_ip_ranges.py b/netaddr/tests/ip/test_ip_ranges.py
+index f7f188deb8a25db6f068949c511467626c88e478..23017f81f87c1beaa8eaa5122a32b09dcf8fb3f9 100644
+--- a/netaddr/tests/ip/test_ip_ranges.py
++++ b/netaddr/tests/ip/test_ip_ranges.py
+@@ -208,6 +208,10 @@ def test_iprange_membership():
+     assert IPRange('fe80::1', 'fe80::fffe') in IPRange('fe80::', 'fe80::ffff:ffff:ffff:ffff')
+     assert IPRange('192.0.2.5', '192.0.2.10') not in IPRange('::', '::255.255.255.255')
+ 
++    # Reported in https://github.com/netaddr/netaddr/issues/157
++    net = IPNetwork('10.0.0.0/30')
++    assert net in IPRange(net.first, net.last)
++
+ 
+ def test_more_iprange_sorting():
+     ipranges = (

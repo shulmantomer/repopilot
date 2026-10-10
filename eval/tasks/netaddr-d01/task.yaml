@@ -1,0 +1,28 @@
+schema_version: 1
+id: netaddr-d01
+split: dev
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: 54fd603b24a559214e80c564c4d9de2b93d58a13
+  fix: 2ce9c813f78918968f6c1734b7d0ba524d4855a2
+  fix_subject: Fix a regression in spanning_cidr(), spotted by Herman Narkaytis
+source_issue: null
+files:
+  test:
+  - netaddr/tests/ip/test_ip_v4.py
+  source:
+  - netaddr/ip/__init__.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/ip/test_ip_v4.py::test_spanning_cidr_handles_strings
+pass_to_pass:
+  file: p2p.txt
+  count: 265
+issue: null
+specified: null
+reviewed_by: null

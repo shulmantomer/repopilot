@@ -1,0 +1,28 @@
+schema_version: 1
+id: netaddr-t08
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: 050c63e94004de9c67ea45a85d43d4d142832edf
+  fix: 2c89b344a8e402773cab569ea9e522b1d683109c
+  fix_subject: Fix NOHOST flag on IPNetwork copy constructor (#375)
+source_issue: 374
+files:
+  test:
+  - netaddr/tests/ip/test_ip_v4.py
+  source:
+  - netaddr/ip/__init__.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/ip/test_ip_v4.py::test_ipnetwork_nohost
+pass_to_pass:
+  file: p2p.txt
+  count: 347
+issue: null
+specified: null
+reviewed_by: null

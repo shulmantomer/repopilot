@@ -1,0 +1,29 @@
+schema_version: 1
+id: netaddr-t01
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: 9e6a31bc4b0d65d6c2f448b2346d11cfddb508cc
+  fix: 3644adaa7599a26826376413730a7c9172fbeb8b
+  fix_subject: Reject IPv4 leading zeros in INET_PTON parsing mode (#356)
+source_issue: null
+files:
+  test:
+  - netaddr/tests/ip/test_ip_v4.py
+  - netaddr/tests/ip/test_platform_osx.py
+  source:
+  - netaddr/strategy/ipv4.py
+  ignored:
+  - CHANGELOG
+validation:
+  status: invalid
+  reason: 'bug not reproduced at base: no hidden test fails'
+fail_to_pass: []
+pass_to_pass:
+  file: p2p.txt
+  count: 0
+issue: null
+specified: null
+reviewed_by: null

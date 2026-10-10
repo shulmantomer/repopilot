@@ -1,0 +1,32 @@
+schema_version: 1
+id: netaddr-t05
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: a571bdf3c48d36340fb64601ead6a3b8a1455963
+  fix: 5c64b69bd2785780e01804a4e8550104f105f22a
+  fix_subject: Fix a few IPNetwork slicing edge cases
+source_issue: null
+files:
+  test:
+  - netaddr/tests/ip/test_ip_v4.py
+  source:
+  - netaddr/ip/__init__.py
+  ignored:
+  - CHANGELOG.rst
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/ip/test_ip_v4.py::test_ipnetwork_slice_operations_v4[-1-0--2]
+- netaddr/tests/ip/test_ip_v4.py::test_ipnetwork_slice_operations_v4[-1-None--3]
+- netaddr/tests/ip/test_ip_v4.py::test_ipnetwork_slice_operations_v4[1-4-2]
+- netaddr/tests/ip/test_ip_v4.py::test_ipnetwork_slice_operations_v4[1-None-4]
+pass_to_pass:
+  file: p2p.txt
+  count: 335
+issue: null
+specified: null
+reviewed_by: null

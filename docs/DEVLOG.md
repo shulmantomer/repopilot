@@ -313,3 +313,171 @@ Answers to Claude's two questions before publishing:
 ### Next
 Block 2, the task builder and grader. It starts with its own plan in plan mode, per the working
 agreement.
+
+---
+
+## 2026-10-10 · Phase 1, Block 2: task builder and deterministic grader
+
+### Prompts (Tomer, verbatim)
+```text
+Let's proceed to Block 2. Enter plan mode and present the concrete plan for the task builder and the deterministic grader.
+```
+Corrections sent before approving the plan:
+```text
+Hold on, I have a few architectural corrections and improvements before approving Block 2:
+
+1. Fail-fast during validation: In validate.py, if the first base run does not fail F2P (meaning the bug isn't reproduced), abort immediately for that task instead of running all 3 repeats. Don't waste time on invalid tasks.
+2. Hard Timeout: Ensure testrun.py enforces an explicit per-run subprocess timeout (e.g., 60s max) so infinite loops or hung tests on Windows fail gracefully.
+3. Strict F2P Flakiness Rule: If any F2P test exhibits flakiness across runs, mark the entire task as INVALID immediately. We cannot evaluate agents against unstable target tests.
+4. Network Isolation: Ensure test runs explicitly block network access or enforce offline execution so tests remain completely hermetic.
+
+Update the Block 2 plan with these constraints, then proceed.
+```
+Mid-block request:
+```text
+A few quick clarifications to sharpen eval/README.md and ensure no edge cases:
+
+1. In the P2P definition, clarify that skipped tests are excluded from p2p.txt so they don't cause false failures during grading.
+2. In the patch grading steps, explicitly confirm that resetting test files also cleans up any new untracked files added by the agent in netaddr/tests/ (e.g. via git clean).
+3. Under Offline execution, add a note that full OS-level sandbox isolation is deferred to containerized runs, while Python-level socket blocking enforces local hermeticity.
+```
+Sent twice, after the app quit mid-block:
+```text
+The app was quit while you were working. Please continue from where you left off.
+```
+Review request before the commit:
+```text
+Before we commit and move to Block 3, show me the summary of the tasks that were validated:
+1. Print the contents of eval/tasks/SUMMARY.md (the table showing all tasks, their status, F2P count, P2P count, and runtimes).
+2. For two sample tasks (e.g., t02 and one dev task), show me what the exact FAIL_TO_PASS test is and what bug it addresses.
+```
+Reply to Claude's proposal to close the t10 self-test gap before committing:
+```text
+go
+```
+
+### What Claude did
+1. **Plan.** Read-only checks in the netaddr mirror shaped the plan:
+   - how netaddr's CI runs its tests, the test layout and suite size;
+   - the shape of a hidden test patch;
+   - how older bases load their data;
+   - which pre-2024 fixes could serve as dev tasks.
+
+   Tomer's four corrections were added. The plan was approved and copied to
+   [plans/02-task-builder-grader.md](plans/02-task-builder-grader.md).
+2. **Checked git before relying on it.** A missing file or `nul` in `GIT_CONFIG_GLOBAL`
+   disables the global config on this machine without an error. Hermetic git is built on that.
+3. **Tests first, module by module** (code in `src/repopilot_eval/`, tests in `tests/`):
+   - hermetic git;
+   - isolated checkouts holding only the base and its ancestors;
+   - splitting a fix into hidden tests, gold patch and ignored files;
+   - patch handling;
+   - the task schema;
+   - the grading pytest plugin (exact outcomes plus a network block);
+   - the test runner (60 s hard timeout, process-tree kill);
+   - the grading rules (fail-fast, strict FAIL_TO_PASS, derived sets, resolved decision);
+   - the path sanitizer;
+   - end-to-end tests on fixture repositories, and the CLI.
+4. **netaddr test environment.** `.venv-netaddr` has pytest 7.4.4, pytest-cov 4.1.0 and
+   coverage 7.16.2, pinned in `eval/envs/netaddr-requirements.txt`. netaddr is not installed.
+5. **Tasks.** Built 14 tasks (10 test, 4 dev) from `eval/candidates.yaml` and validated them
+   (3 runs per phase, plus the grader self-test). The results are below and in
+   `eval/tasks/SUMMARY.md`.
+6. **Made the README's grading claims true.** Tomer's clarification 2 described behaviour the
+   grader didn't have, so it became code first (see below), then documentation.
+
+### What went wrong, and how it was caught
+- **A confounded experiment.** The first git-config check ran inside this repository, whose
+  repo-local `core.autocrlf=false` masked every case, so all of them came out `false`. Caught
+  because the baseline also said `false`. Re-ran it outside any repository, with
+  `--show-origin`.
+- **One module skipped the red step.** `task.py`'s tests were written in the same step as the
+  code and never run red on their own. Every other module ran red first.
+- **Slow tests.** Each test rebuilt the fixture repository, so the git tests took 52 s. Made
+  the fixtures session-scoped: 22 s.
+- **Rough first draft of `validate.py`.** It had a hand-built patch string, a convoluted loop,
+  and a dead conditional expression in the summary table. All three were rewritten; the patch
+  string became `new_file_patch` with its own test.
+- **Lint.** ruff found 70 lines over 100 characters. Fixed with `ruff format` plus manual splits.
+  Splitting one line exposed a message bug: the flaky-test message didn't name the run.
+- **Tests that could pass for the wrong reason:**
+  - the process-tree-kill test would pass if `pid_alive` were broken, so `pid_alive` got its own
+    test;
+  - the cheat controls would pass if the cheats never worked, so tests now show that a cheating
+    `conftest.py`, and a new test module that monkeypatches the code, **do** resolve the task
+    when the protection is switched off.
+- **A README claim that wasn't true.** Tomer asked the README to confirm that grading deletes
+  new untracked files under `netaddr/tests/`. It didn't. It was also a real hole: pytest imports
+  every module during collection, so such a file could monkeypatch netaddr and fake a pass. Now
+  grading discards everything a patch changed under the test directories (`git checkout` plus
+  `git clean`), tested before the README says so.
+- **Five tasks failed with pytest exit code 4 on the first full validation** (t01 and all four
+  dev tasks): a usage error, before any test ran. The cause: netaddr's `pytest.ini` carried
+  `--cov` options until 2024-02-08. Fixes:
+  - installed pytest-cov (netaddr's pin, 4.1.0) with coverage 7.16.2, because netaddr's 6.5.0
+    has no Python 3.12 wheel;
+  - added a per-repo `pytest_args` setting; netaddr's is `--no-cov`.
+
+  Everything was then rebuilt and validated again, so the committed results come from the
+  committed code.
+- **t01 is invalid on Windows, as the plan feared.** Fail-fast stopped it at base-1: its four
+  hidden tests already pass at the base. The removed lines in `test_platform_osx.py` explain
+  why: only macOS's `inet_pton` accepted leading zeros, so the bug never existed on Windows.
+- **The app quit twice.** After each restart Claude checked the state before continuing. One
+  aborted `pip install` was re-run only after confirming nothing had been installed.
+- **t10's "wrong fix" control never ran.** It was caught while preparing the review Tomer asked
+  for. t10's base (2024-05-27) already contains every other task's fix, so none of them can
+  be applied again.
+  - **Fix:** when no other fix applies, the wrong fix is a comment-only change to a file the
+    real fix touches, and every control now records which wrong patch it used.
+  - **Tests:** written red first.
+  - **Results:** all tasks were re-validated, so every `validation.json` comes from the
+    committed code.
+- **A misleading inspection.** PowerShell's `ConvertFrom-Json` failed on t02's and t07's
+  results, so they briefly looked like "no controls". It rejects keys that differ only in case,
+  such as netaddr's `...[2001:0DB8...]` and `...[2001:0db8...]` test ids. The JSON is valid and
+  the grader's Python code is case-sensitive; the results were re-read with Python.
+
+### Results
+From the final validation run (`eval/tasks/SUMMARY.md`, 1,091 s for all 14 tasks, including
+the grader self-test). Run times are slower than usual: the unit suite was running at the
+same time. The FAIL_TO_PASS and PASS_TO_PASS counts are identical to the run before it.
+
+| Task | Split | Status | Stopped at | F2P | P2P | Flaky | Known failing | Network | Slowest run (s) | Self-test |
+|---|---|---|---|---|---|---|---|---|---|---|
+| netaddr-t01 | test | invalid: bug not reproduced (macOS-only) | base-1 | 0 | 0 | 0 | 0 | 0 | 6.9 | – |
+| netaddr-t02 | test | valid | complete | 2 | 330 | 0 | 0 | 0 | 9.8 | ok |
+| netaddr-t03 | test | valid | complete | 1 | 332 | 0 | 0 | 0 | 9.8 | ok |
+| netaddr-t04 | test | valid | complete | 1 | 332 | 0 | 0 | 0 | 11.2 | ok |
+| netaddr-t05 | test | valid | complete | 4 | 335 | 0 | 0 | 0 | 10.9 | ok |
+| netaddr-t06 | test | valid | complete | 2 | 338 | 0 | 0 | 0 | 10.6 | ok |
+| netaddr-t07 | test | valid | complete | 6 | 341 | 0 | 0 | 0 | 11.1 | ok |
+| netaddr-t08 | test | valid | complete | 1 | 347 | 0 | 0 | 0 | 16.6 | ok |
+| netaddr-t09 | test | valid | complete | 2 | 348 | 0 | 0 | 0 | 11.7 | ok |
+| netaddr-t10 | test | valid | complete | 1 | 350 | 0 | 0 | 0 | 11.0 | ok (comment-only wrong fix) |
+| netaddr-d01 | dev | valid | complete | 1 | 265 | 0 | 0 | 0 | 6.7 | ok |
+| netaddr-d02 | dev | valid | complete | 1 | 269 | 0 | 0 | 0 | 3.4 | ok |
+| netaddr-d03 | dev | valid | complete | 1 | 271 | 0 | 0 | 0 | 3.3 | ok |
+| netaddr-d04 | dev | valid | complete | 2 | 275 | 0 | 0 | 0 | 3.6 | ok |
+
+- **Test pool:** 9 of 10 valid. The plan expected at least 8.
+- **Dev pool:** 4 of 4 valid. The plan expected 2–3.
+- **Across all runs:** no flaky tests, no known-failing tests, no network attempts, no timeouts.
+- **Self-test:** every valid task passed. The real fix resolves; the empty patch, the cheating
+  `conftest.py` and the wrong fix don't.
+- **Unit suite:** 88 tests pass.
+- **The CRLF precaution was needed.** d02's hidden test file was committed to netaddr with CRLF
+  line endings (26 lines, 26 CR bytes). Its `test.patch` carries exactly those bytes. Because
+  `*.patch` is `-text` in `.gitattributes`, git stores them unchanged; with normal text handling
+  they would have been converted and the patch would no longer match the original.
+
+### Decisions
+- **ADR-008:** the grading rules.
+- **ADR-004 amendment:** dev tasks may come from 2020–2023.
+- **Interpretations Claude made, for Tomer to confirm:**
+  - skipped hidden tests are neutral at fix-1;
+  - a fix that breaks tests outside the hidden files invalidates its task;
+  - the test-directory cleanup also restores *modified* tracked test files, not only new ones;
+  - coverage 7.16.2 is used instead of netaddr's pin.
+- **For Phase 3:** netaddr's `.gitignore` doesn't cover a root `.coverage` file. The agent runner
+  must keep it out of agent diffs.

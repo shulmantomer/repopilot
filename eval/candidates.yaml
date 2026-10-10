@@ -1,0 +1,52 @@
+# Fix commits from netaddr that become SWE-bench-style bug-fix tasks (ADR-004).
+#
+# Task ids are opaque on purpose: an agent can see its workspace path, so no fix SHA may
+# appear there. The SHAs live only here and in each task.yaml, which agents can't read.
+#
+# Build:    .venv\Scripts\python.exe -m repopilot_eval build
+# Validate: .venv\Scripts\python.exe -m repopilot_eval validate
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+  mirror: .work/mirror/netaddr.git
+  test_prefixes: [netaddr/tests/]
+  source_prefixes: [netaddr/]
+  probe_module: netaddr
+  # Before 2024-02-08 netaddr's pytest.ini adds --cov options, so the environment has
+  # pytest-cov; graded runs switch coverage off.
+  pytest_args: [--no-cov]
+
+tasks:
+  # Test pool: every bug fix with tests after netaddr moved to pyproject.toml (2024-01-03).
+  # "spec risk" means the hidden tests assert a behaviour choice that the issue text must state.
+  - {id: netaddr-t01, split: test, fix: 3644adaa75, source_issue: null,
+     note: "Reject IPv4 leading zeros in INET_PTON mode (#356). High spec risk."}
+  - {id: netaddr-t02, split: test, fix: 445c3141eb, source_issue: 155,
+     note: "valid_ipv4/6('') returns False (#361). Medium spec risk."}
+  - {id: netaddr-t03, split: test, fix: c6996d82c5, source_issue: 250,
+     note: "EUI dialect lost on copy-construction (#364)."}
+  - {id: netaddr-t04, split: test, fix: 47a63be558, source_issue: null,
+     note: "IPNetwork in IPRange false negatives."}
+  - {id: netaddr-t05, split: test, fix: 5c64b69bd2, source_issue: null,
+     note: "IPNetwork slicing edge cases."}
+  - {id: netaddr-t06, split: test, fix: cd351598e5, source_issue: null,
+     note: "fbsocket.inet_pton exception types (#370). High spec risk."}
+  - {id: netaddr-t07, split: test, fix: bf36065b72, source_issue: null,
+     note: "valid_ipN raises TypeError for non-str values (#371). High spec risk."}
+  - {id: netaddr-t08, split: test, fix: 2c89b344a8, source_issue: 374,
+     note: "NOHOST flag ignored by the IPNetwork copy constructor (#375)."}
+  - {id: netaddr-t09, split: test, fix: 75dfc480c0, source_issue: 383,
+     note: "IPv6 parsing with ZEROFILL regression (#384)."}
+  - {id: netaddr-t10, split: test, fix: d2f5d054c4, source_issue: null,
+     note: "IPNetwork partial addresses, new expand= argument (#377). High spec risk (new API)."}
+
+  # Dev pool: for kit iteration and harness debugging only, never for reported results.
+  # From pre-2024 history, because 2022-2023 has too few real fixes (ADR-004 amendment).
+  - {id: netaddr-d01, split: dev, fix: 2ce9c813f7, source_issue: null,
+     note: "spanning_cidr() regression (2020)."}
+  - {id: netaddr-d02, split: dev, fix: 606a44b62e, source_issue: 222,
+     note: "is_loopback behaviour (#223, 2021)."}
+  - {id: netaddr-d03, split: dev, fix: c2b6491130, source_issue: null,
+     note: "RFC 6164 IPv6 handling, re-landed (#267, 2023)."}
+  - {id: netaddr-d04, split: dev, fix: 0df293285b, source_issue: null,
+     note: "Reject invalid constructor flags (#302, 2023)."}

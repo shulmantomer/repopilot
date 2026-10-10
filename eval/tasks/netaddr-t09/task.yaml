@@ -1,0 +1,30 @@
+schema_version: 1
+id: netaddr-t09
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: bccfa10ed87dc9f37da448e4c8f55c01a6c73a9a
+  fix: 75dfc480c0db4faa059765c564ac37f3328cb886
+  fix_subject: Fix IPv6 parsing with ZEROFILL enabled (#384)
+source_issue: 383
+files:
+  test:
+  - netaddr/tests/ip/test_ip_v6.py
+  - netaddr/tests/strategy/test_ipv4_strategy.py
+  source:
+  - netaddr/strategy/ipv4.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/ip/test_ip_v6.py::test_ipaddress_ignores_zerofill_when_parsing_ipv6
+- netaddr/tests/strategy/test_ipv4_strategy.py::test_str_to_int_correctly_rejects_ipv6_with_zerofill
+pass_to_pass:
+  file: p2p.txt
+  count: 348
+issue: null
+specified: null
+reviewed_by: null

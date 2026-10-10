@@ -1,0 +1,29 @@
+schema_version: 1
+id: netaddr-t03
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: 906210905591d1ed67a4b87b46c53fe871040974
+  fix: c6996d82c5e297b8937e3a4651bc6899f3a60a9b
+  fix_subject: Fix dialect handling in EUI during copy-construction (#364)
+source_issue: 250
+files:
+  test:
+  - netaddr/tests/eui/test_eui.py
+  source:
+  - netaddr/eui/__init__.py
+  ignored:
+  - CHANGELOG
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/eui/test_eui.py::test_eui_copy_constructor_dialect_support
+pass_to_pass:
+  file: p2p.txt
+  count: 332
+issue: null
+specified: null
+reviewed_by: null

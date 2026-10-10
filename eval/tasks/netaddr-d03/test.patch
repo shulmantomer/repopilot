@@ -1,0 +1,51 @@
+diff --git a/netaddr/tests/ip/test_ip_v4.py b/netaddr/tests/ip/test_ip_v4.py
+index f482d6dd44f4c14040e9d81f0bc1a23d67dd07bf..f82770452305f0493d93ed3be5ba84bb7be7cef4 100644
+--- a/netaddr/tests/ip/test_ip_v4.py
++++ b/netaddr/tests/ip/test_ip_v4.py
+@@ -260,8 +260,6 @@ def test_iterhosts_v4():
+         IPAddress('192.168.0.1'),
+     ]
+ 
+-    assert list(IPNetwork("1234::/128")) == [IPAddress('1234::')]
+-    assert list(IPNetwork("1234::/128").iter_hosts()) == []
+     assert list(IPNetwork("192.168.0.0/31").iter_hosts()) == [IPAddress('192.168.0.0'),IPAddress('192.168.0.1')]
+     assert list(IPNetwork("192.168.0.0/32").iter_hosts()) == [IPAddress('192.168.0.0')]
+ 
+@@ -513,10 +511,6 @@ def test_rfc3021_subnets():
+     assert IPNetwork('192.0.2.0/32').broadcast is None
+     assert list(IPNetwork('192.0.2.0/32').iter_hosts()) == [IPAddress('192.0.2.0')]
+ 
+-    # IPv6 must not be affected
+-    assert IPNetwork('abcd::/127').broadcast is not None
+-    assert IPNetwork('abcd::/128').broadcast is not None
+-
+ 
+ def test_ipnetwork_change_prefixlen():
+     ip = IPNetwork('192.168.0.0/16')
+diff --git a/netaddr/tests/ip/test_ip_v6.py b/netaddr/tests/ip/test_ip_v6.py
+index 412e15e68858d73700e2df4ca34a4b13164f842f..395dcf38eb6c666caa79ee27a2d8249ed1b393b5 100644
+--- a/netaddr/tests/ip/test_ip_v6.py
++++ b/netaddr/tests/ip/test_ip_v6.py
+@@ -147,3 +147,22 @@ def test_ipv6_unicast_address_allocation_info():
+     assert ip.info.IPv6_unicast[0].description == 'LACNIC'
+     assert ip.info.IPv6_unicast[0].whois == 'whois.lacnic.net'
+     assert ip.info.IPv6_unicast[0].status == 'ALLOCATED'
++
++def test_rfc6164_subnets():
++    # Tests for /127 subnet
++    assert list(IPNetwork('1234::/127')) == [
++        IPAddress('1234::'),
++        IPAddress('1234::1'),
++    ]
++    assert list(IPNetwork('1234::/127').iter_hosts()) == [
++        IPAddress('1234::'),
++        IPAddress('1234::1'),
++    ]
++    assert IPNetwork('1234::/127').network == IPAddress('1234::')
++    assert IPNetwork('1234::').broadcast is None
++
++    # Tests for /128 subnet
++    assert IPNetwork("1234::/128").network == IPAddress('1234::')
++    assert IPNetwork("1234::/128").broadcast is None
++    assert list(IPNetwork("1234::/128")) == [IPAddress('1234::')]
++    assert list(IPNetwork("1234::/128").iter_hosts()) == [IPAddress('1234::')]

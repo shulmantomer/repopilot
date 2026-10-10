@@ -1,0 +1,15 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 75736fbe7bfec733ce9577f9bffd3a8ded0ee335..86c1ed125561b6a348e83b9b0235e5d6b706dce6 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -1692,8 +1692,8 @@ def spanning_cidr(ip_addrs):
+     """
+     ip_addrs_iter = iter(ip_addrs)
+     try:
+-        network_a = _iter_next(ip_addrs_iter)
+-        network_b = _iter_next(ip_addrs_iter)
++        network_a = IPNetwork(_iter_next(ip_addrs_iter))
++        network_b = IPNetwork(_iter_next(ip_addrs_iter))
+     except StopIteration:
+         raise ValueError('IP sequence must contain at least 2 elements!')
+ 

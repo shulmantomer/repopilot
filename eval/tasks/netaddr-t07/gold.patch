@@ -1,0 +1,26 @@
+diff --git a/netaddr/strategy/ipv4.py b/netaddr/strategy/ipv4.py
+index ea3f8abf0341d54c2679ba86ee2444781e7bc327..eccc6ea21392aabfb7b5548e53fc6e1a9685cbae 100644
+--- a/netaddr/strategy/ipv4.py
++++ b/netaddr/strategy/ipv4.py
+@@ -95,6 +95,8 @@ def valid_str(addr, flags=0):
+     .. versionchanged:: 1.0.0
+         Returns ``False`` instead of raising :exc:`AddrFormatError` for empty strings.
+     """
++    if not isinstance(addr, str):
++        raise TypeError('Invalid type: %s' % type(addr))
+     try:
+         str_to_int(addr, flags)
+     except AddrFormatError:
+diff --git a/netaddr/strategy/ipv6.py b/netaddr/strategy/ipv6.py
+index 8c9fd44cd57a779bf548a6abc84d36234ae735c7..3593adfef9bcef9aa3678cc859ddd6b413a30c02 100644
+--- a/netaddr/strategy/ipv6.py
++++ b/netaddr/strategy/ipv6.py
+@@ -124,6 +124,8 @@ def valid_str(addr, flags=0):
+     .. versionchanged:: 1.0.0
+         Returns ``False`` instead of raising :exc:`AddrFormatError` for empty strings.
+     """
++    if not isinstance(addr, str):
++        raise TypeError('Invalid type: %s' % type(addr))
+     try:
+         _inet_pton(AF_INET6, addr)
+     except OSError:

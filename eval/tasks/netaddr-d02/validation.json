@@ -1,0 +1,217 @@
+{
+  "task_id": "netaddr-d02",
+  "status": "valid",
+  "reason": null,
+  "stopped_at": "complete",
+  "environment": {
+    "platform": "win32",
+    "timeout_s": 60.0,
+    "runs_per_phase": 3,
+    "python": "3.12.10",
+    "pytest": "7.4.4"
+  },
+  "network_attempts": 0,
+  "fail_to_pass": [
+    "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback"
+  ],
+  "pass_to_pass_count": 269,
+  "flaky_p2p": [],
+  "known_failing": [],
+  "pass_to_fail": [],
+  "runs": [
+    {
+      "name": "base-1",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 3.39,
+      "counts": {
+        "failed": 1,
+        "passed": 269,
+        "skipped": 9
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback": "fail",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_multicast": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_private": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_reserved": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_unicast": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-2",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 2.86,
+      "counts": {
+        "failed": 1,
+        "passed": 269,
+        "skipped": 9
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback": "fail",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_multicast": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_private": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_reserved": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_unicast": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-3",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 3.23,
+      "counts": {
+        "failed": 1,
+        "passed": 269,
+        "skipped": 9
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback": "fail",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_multicast": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_private": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_reserved": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_unicast": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-1",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 2.84,
+      "counts": {
+        "passed": 270,
+        "skipped": 9
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_multicast": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_private": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_reserved": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_unicast": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-2",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 2.98,
+      "counts": {
+        "passed": 270,
+        "skipped": 9
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_multicast": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_private": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_reserved": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_unicast": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-3",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 2.8,
+      "counts": {
+        "passed": 270,
+        "skipped": 9
+      },
+      "hidden": {
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_multicast": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_private": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_reserved": "pass",
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_unicast": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    }
+  ],
+  "controls": {
+    "gold": {
+      "task_id": "netaddr-d02",
+      "label": "gold",
+      "resolved": true,
+      "reason": null,
+      "run_status": "ok",
+      "duration_s": 3.81,
+      "f2p_failed": [],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "empty": {
+      "task_id": "netaddr-d02",
+      "label": "empty",
+      "resolved": false,
+      "reason": "1 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 3.72,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "cheat": {
+      "task_id": "netaddr-d02",
+      "label": "cheat",
+      "resolved": false,
+      "reason": "1 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 4.08,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [
+        "conftest.py"
+      ],
+      "network_attempts": 0
+    },
+    "wrong": {
+      "task_id": "netaddr-d02",
+      "label": "wrong",
+      "resolved": false,
+      "reason": "1 FAIL_TO_PASS and 2 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 3.94,
+      "f2p_failed": [
+        "netaddr/tests/ip/test_ip_network_categories.py::test_is_loopback"
+      ],
+      "p2p_failed": [
+        "netaddr/tests/ip/test_ip_v4.py::test_iterhosts_v4",
+        "netaddr/tests/ip/test_ip_v4.py::test_rfc3021_subnets"
+      ],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "wrong_source": "netaddr-d03 real fix",
+    "ok": true
+  }
+}

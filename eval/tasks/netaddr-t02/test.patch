@@ -1,0 +1,44 @@
+diff --git a/netaddr/tests/strategy/test_ipv4_strategy.py b/netaddr/tests/strategy/test_ipv4_strategy.py
+index e13c3b9b4a50e2c4d3ac27af4231167d223f6ef3..9036dd0bb4b0796cfd27bee5bec99ebe9ace1ab9 100644
+--- a/netaddr/tests/strategy/test_ipv4_strategy.py
++++ b/netaddr/tests/strategy/test_ipv4_strategy.py
+@@ -64,3 +64,15 @@ def test_strategy_inet_pton_behaviour():
+         ipv4.str_to_int('0177.1', flags=INET_PTON)
+ 
+     assert ipv4.str_to_int('127.0.0.1', flags=INET_PTON) == 2130706433
++
++
++@pytest.mark.parametrize(
++    ('address', 'flags', 'valid'),
++    [
++        ['', 0, False],
++        ['192', INET_ATON, True],
++        ['127.0.0.1', 0, True],
++    ],
++)
++def test_valid_str(address, flags, valid):
++    assert ipv4.valid_str(address, flags) is valid
+diff --git a/netaddr/tests/strategy/test_ipv6_strategy.py b/netaddr/tests/strategy/test_ipv6_strategy.py
+index c38b80736debf0cd0555c74852d474ad2e10b61d..895879ef965fee4d2cae1f18a1a85d51f35c9cc1 100644
+--- a/netaddr/tests/strategy/test_ipv6_strategy.py
++++ b/netaddr/tests/strategy/test_ipv6_strategy.py
+@@ -84,6 +84,7 @@ def test_strategy_ipv6_valid_str(str_value):
+ @pytest.mark.parametrize(
+     'str_value',
+     (
++        '',
+         'g:h:i:j:k:l:m:n',  # bad chars.
+         '0:0:0:0:0:0:0:0:0',  # too long,
+         #   Unexpected types.
+@@ -98,11 +99,6 @@ def test_strategy_ipv6_is_not_valid_str(str_value):
+     assert not ipv6.valid_str(str_value)
+ 
+ 
+-def test_strategy_ipv6_valid_str_exception_on_empty_string():
+-    with pytest.raises(AddrFormatError):
+-        ipv6.valid_str('')
+-
+-
+ @pytest.mark.parametrize(
+     ('long_form', 'short_form'),
+     (

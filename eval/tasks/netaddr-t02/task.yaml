@@ -1,0 +1,32 @@
+schema_version: 1
+id: netaddr-t02
+split: test
+repo:
+  name: netaddr
+  url: https://github.com/netaddr/netaddr
+commits:
+  base: cc427422474d08daa241a902d855d422a90f74cd
+  fix: 445c3141eb87dab528f42864f5316e4b670d5b57
+  fix_subject: Return False when passing empty strings to valid_{ipv4,ipv6} (#361)
+source_issue: 155
+files:
+  test:
+  - netaddr/tests/strategy/test_ipv4_strategy.py
+  - netaddr/tests/strategy/test_ipv6_strategy.py
+  source:
+  - netaddr/strategy/ipv4.py
+  - netaddr/strategy/ipv6.py
+  ignored:
+  - CHANGELOG
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- netaddr/tests/strategy/test_ipv4_strategy.py::test_valid_str[-0-False]
+- netaddr/tests/strategy/test_ipv6_strategy.py::test_strategy_ipv6_is_not_valid_str[]
+pass_to_pass:
+  file: p2p.txt
+  count: 330
+issue: null
+specified: null
+reviewed_by: null
