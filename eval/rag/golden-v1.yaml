@@ -133,7 +133,6 @@ questions:
     question: Why does IPAddress no longer have an is_private method?
     targets:
       - {commit: 6790fa75d4952287a57d5f1ec700fc9f2f5f6e0a}
-      - {commit: 906210905591d1ed67a4b87b46c53fe871040974}
   - id: g23
     category: history
     question: When was the subnet splitter added, and for which issue?

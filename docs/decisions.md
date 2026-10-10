@@ -277,3 +277,55 @@ consequences. A superseded record stays in place and is marked as such.
   - Fixing a mistake later found in a frozen task costs a new tag and a reported change.
   - The manifest hashes bytes, so every file must already be in the form git checks out: LF for
     text, and raw bytes for the `-text` patches. This was checked before the freeze.
+
+## ADR-011: The kit's architecture
+- **Date:** 2026-10-10
+- **Status:** Accepted as the design. Tomer made the choices below during Phase 2 planning
+  (`docs/plans/05-phase2-kit.md`); the implementation follows in Phase 2's steps 2-5.
+- **Context:** The kit must work inside the eval's recipe (ADR-005) and must activate itself,
+  because both arms get the same prompt (ADR-007). It must also stay usable as a product in any
+  repository.
+- **Decision:**
+  - **The MCP server, `repo-knowledge`,** is a standard-library JSON-RPC stdio server, with
+    protocol-version negotiation and no `mcp` SDK. Claude Code 2.1.283 already accepted this
+    style in the smoke test.
+  - **Its tools are `search`, `find_symbol`, `related_tests` and `get_conventions`.** Each is
+    marked to load up front (`_meta["anthropic/alwaysLoad"]`), so Claude sees them without a
+    ToolSearch step.
+  - **The index is built before a session and stored outside the workspace,** keyed by HEAD and
+    the configuration. History only includes commits reachable from HEAD.
+  - **Every text the kit shows Claude is repo-agnostic and versioned:** the server
+    instructions, tool and skill descriptions, session context and reviewer prompt. A "kit lint"
+    test runs the issue leak lint over all of them against every test task.
+  - **No skill or subagent sets a `model` or `effort`** (PROTOCOL v1, section 3).
+  - **D1: the commit guard is a Claude Code `PreToolUse` hook only,** not a git pre-commit
+    hook. It fails closed.
+- **Consequences:**
+  - The server implements only the protocol subset Claude Code uses: initialize, tool listing
+    and calls, ping, and errors for anything else.
+  - Building the index is a setup step for the kit arm. PROTOCOL amendment v2 has to record that
+    it doesn't count toward a run's 15 minutes.
+
+## ADR-012: The retrieval golden set and its freeze
+- **Date:** 2026-10-10
+- **Status:** Accepted. Tomer approved the 25 questions; the set is frozen as `golden-v1`.
+- **Context:** The kit's retrieval settings are chosen on a golden set (ADR-013). Questions about
+  the bug-fix test tasks would tune the kit on test tasks, which PROTOCOL v1 forbids.
+- **Decision:**
+  1. **The set** asks about netaddr at master (`d340feab54`). Each target is either a line
+    range, with the symbol or heading it must contain, or a commit. There are 25 questions:
+    10 code, 4 tests, 5 docs, 4 history and 2 conventions.
+  2. **`golden-check` enforces:**
+     - targets exist and contain their symbol;
+     - a commit target is an ancestor of `d340feab54` and is neither a test task's fix nor,
+       by Tomer's rule from the review, a test task's base;
+     - lines that a test-task fix last changed are flagged;
+     - every question passes the issue leak lint against every test task.
+  3. **Tomer reviewed** every question next to its target's lines (`eval/rag/REVIEW.md`).
+  4. **The freeze:** the SHA-256 `f89d833de574880242fb20701f5fb1ce09f2abf64fedb8165966c9c91b64638a`
+     is pinned in `tests/test_frozen_golden.py`, before any retriever runs on the set. A change
+     needs `golden-v2` and an ADR.
+- **Consequences:**
+  - **25 questions is a small sample.** The eval reports results per category, and a difference
+    of one or two questions is noise.
+  - **Retrieval is tuned at master,** while the kit runs on older task bases.

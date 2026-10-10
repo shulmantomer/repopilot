@@ -112,6 +112,17 @@ def test_commit_targets_must_be_ancestors_and_never_a_test_task_fix(mirror, calc
     assert [(f.severity, "calc-t01" in f.message) for f in the_fix] == [("error", True)]
 
 
+def test_a_test_tasks_base_commit_is_never_a_target_either(mirror, calc):
+    # Tomer's rule from the golden-set review: no overlap with test-task base commits.
+    golden = one_question(calc.later, GoldenTarget(commit=calc.base))
+
+    findings = check_golden(golden, mirror, {}, test_bases={"calc-t01": calc.base[:10]})
+
+    assert [(f.severity, "base of test task calc-t01" in f.message) for f in findings] == [
+        ("error", True)
+    ]
+
+
 def test_lines_a_test_task_fix_changed_are_flagged(mirror, calc):
     findings = check_golden(one_question(calc.later, CLAMP), mirror, {"calc-t01": calc.fix[:10]})
 

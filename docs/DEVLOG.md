@@ -816,3 +816,19 @@ was also the OK for at most 2 Haiku sessions, for the kit smoke test.
   base commit. It isn't a fix and has nothing to do with t03's bug, so the checker doesn't flag
   it.
 
+Tomer's review (verbatim; pasted text, confirmed as his):
+```text
+1. Approved: The 25-question golden set in eval/rag/golden-v1.yaml is approved.
+2. Regarding g22: To maintain absolute experimental purity and avoid any overlap with test-task base commits, please drop commit 9062109 and keep only the 2023 deprecation commit as the target.
+
+Please freeze the golden set with its hash pinned in tests, commit, and proceed to Step 2 (indexers, BM25, dense retrieval, and the retrieval eval harness).
+```
+- **g22** now targets only the 2023 deprecation commit, `6790fa7`.
+- **His rule is enforced, not just applied once.** `golden-check` now rejects a test task's base
+  commit as well as its fix, tested first.
+- **Frozen:** `golden-v1` has SHA-256
+  `f89d833de574880242fb20701f5fb1ce09f2abf64fedb8165966c9c91b64638a`, pinned in
+  `tests/test_frozen_golden.py`. It was frozen before any retriever ran on it.
+- **Decisions:** ADR-011 (the kit's architecture) and ADR-012 (the golden set's rules and
+  freeze).
+

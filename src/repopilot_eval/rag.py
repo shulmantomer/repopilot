@@ -158,22 +158,34 @@ def _ranges(numbers: list[int]) -> str:
     return ", ".join(runs)
 
 
+def _by_sha(mirror: Path, revs: Mapping[str, str]) -> dict[str, str]:
+    """Full SHA -> task id, for task ids mapped to (possibly abbreviated) commits."""
+    resolved = {}
+    for task_id, rev in revs.items():
+        sha = _resolve(mirror, rev)
+        if sha:
+            resolved[sha] = task_id
+    return resolved
+
+
 def check_golden(
     golden: Golden,
     mirror: Path,
     test_fixes: Mapping[str, str],
     materials: Mapping[str, SolutionMaterial] | None = None,
+    test_bases: Mapping[str, str] | None = None,
 ) -> list[GoldenFinding]:
-    """Problems in the golden set; ``test_fixes`` maps each test task to its fix commit."""
+    """Problems in the golden set.
+
+    ``test_fixes`` and ``test_bases`` map each test task to its fix and its base commit. Neither
+    may be a target: the bases rule is Tomer's, from the golden-set review (ADR-012).
+    """
     findings: list[GoldenFinding] = []
     commit = _resolve(mirror, golden.commit)
     if commit is None:
         return [GoldenFinding("error", "-", f"commit {golden.commit} doesn't exist in the mirror")]
-    fixes = {}
-    for task_id, rev in test_fixes.items():
-        sha = _resolve(mirror, rev)
-        if sha:
-            fixes[sha] = task_id
+    fixes = _by_sha(mirror, test_fixes)
+    bases = _by_sha(mirror, test_bases or {})
     paths = [t.path for q in golden.questions for t in q.targets if t.path]
     blobs = read_blobs(mirror, [f"{commit}:{path}" for path in dict.fromkeys(paths)])
 
@@ -189,6 +201,8 @@ def check_golden(
                     report("error", f"commit {target.commit} doesn't exist")
                 elif sha in fixes:
                     report("error", f"commit {sha[:10]} is the fix of test task {fixes[sha]}")
+                elif sha in bases:
+                    report("error", f"commit {sha[:10]} is the base of test task {bases[sha]}")
                 elif not git_ok(["merge-base", "--is-ancestor", sha, commit], cwd=mirror):
                     report("error", f"commit {sha[:10]} is not an ancestor of {commit[:10]}")
                 continue

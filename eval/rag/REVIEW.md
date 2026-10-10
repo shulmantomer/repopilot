@@ -554,8 +554,6 @@ No findings.
 
 - commit: 6790fa7 2023-12-31 Deprecate IPAddress.is_private (#324)
 
-- commit: 9062109 2024-02-10 Remove the IPAddress.is_private method (#363)
-
 No findings.
 
 ## g23 · history

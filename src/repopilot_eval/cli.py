@@ -267,14 +267,14 @@ def cmd_golden_check(args, root: Path, cands: Candidates) -> int:
     golden = load_golden(golden_path)
     tests = [entry for entry in cands.tasks if entry["split"] == "test"]
     tasks_dir = _under(root, args.tasks_dir)
-    materials = {}
+    materials, bases = {}, {}
     for entry in tests:
         task_dir = tasks_dir / entry["id"]
-        materials[entry["id"]] = load_material(
-            load_task(task_dir), task_dir, cands.mirror, cands.spec
-        )
+        task = load_task(task_dir)
+        materials[entry["id"]] = load_material(task, task_dir, cands.mirror, cands.spec)
+        bases[entry["id"]] = task.base_sha
     fixes = {entry["id"]: str(entry["fix"]) for entry in tests}
-    findings = check_golden(golden, cands.mirror, fixes, materials)
+    findings = check_golden(golden, cands.mirror, fixes, materials, test_bases=bases)
     sheet = golden_path.with_name("REVIEW.md")
     sheet.write_bytes(golden_review_sheet(golden, findings, cands.mirror).encode("utf-8"))
     for finding in findings:
