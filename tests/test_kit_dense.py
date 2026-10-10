@@ -59,6 +59,21 @@ def test_bge_queries_get_the_model_cards_instruction_and_passages_get_none():
     assert model.queries == [BGE_INSTRUCTION + "how are networks merged?"]
 
 
+def test_the_model_can_be_loaded_from_the_cache_only(monkeypatch):
+    fastembed = pytest.importorskip("fastembed")
+    seen = {}
+
+    class Recorder:
+        def __init__(self, **kwargs):
+            seen.update(kwargs)
+
+    monkeypatch.setattr(fastembed, "TextEmbedding", Recorder)
+
+    FastEmbedEmbedder(cache_dir=Path("models"), local_files_only=True)
+
+    assert seen["local_files_only"] is True and seen["cache_dir"] == "models"
+
+
 def test_passages_are_embedded_in_small_batches_to_bound_memory():
     model = FakeTextEmbedding()
 

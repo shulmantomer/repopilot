@@ -51,6 +51,13 @@ def classify(path: str) -> str | None:
     return None
 
 
+def inside(root: Path, rel: str) -> Path | None:
+    """The file at ``rel`` under ``root``, or None if it resolves outside (via ".." or a link)."""
+    base = Path(root).resolve()
+    file = (base / rel).resolve()
+    return file if file.is_relative_to(base) else None
+
+
 def select_files(
     root: Path, max_bytes: int = MAX_BYTES, untracked: bool = False
 ) -> list[tuple[str, str]]:
@@ -66,8 +73,8 @@ def select_files(
         kind = classify(path)
         if kind is None:
             continue
-        file = root / path
-        if not file.is_file() or file.stat().st_size > max_bytes:
+        file = inside(root, path)
+        if file is None or not file.is_file() or file.stat().st_size > max_bytes:
             continue
         with file.open("rb") as handle:
             if b"\0" in handle.read(8192):

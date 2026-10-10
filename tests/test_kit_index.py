@@ -1,10 +1,13 @@
 import json
+import os
+
+import pytest
 
 from gitfixture import make_shop_repo
 from repopilot.index.chunks import Chunk
 from repopilot.index.code import python_chunks
 from repopilot.index.docs import config_chunks, doc_chunks
-from repopilot.index.files import classify, select_files
+from repopilot.index.files import classify, inside, select_files
 from repopilot.index.history import commit_chunks
 from repopilot.index.store import build_index, load_index, save_index
 from repopilot_eval.gitenv import git
@@ -133,6 +136,29 @@ def test_select_files_can_include_new_files_that_git_doesnt_ignore(tmp_path):
 
     assert "shop/new.py" not in tracked and live["shop/new.py"] == "code"
     assert "ignored.py" not in live
+
+
+def test_inside_confines_paths_to_the_repository(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "pkg").mkdir(parents=True)
+    (repo / "pkg" / "a.py").write_text("x = 1\n")
+
+    assert inside(repo, "pkg/a.py") == (repo / "pkg" / "a.py").resolve()
+    assert inside(repo, "../repo/pkg/a.py") is not None  # resolves back inside
+    assert inside(repo, "../secret.py") is None
+    assert inside(repo, str(tmp_path / "secret.py")) is None  # absolute, outside
+
+
+def test_select_files_never_follows_a_link_out_of_the_repository(tmp_path):
+    repo = make_shop_repo(tmp_path / "shop")
+    outside = tmp_path / "secret.py"
+    outside.write_text("TOKEN = 'outside the repository'\n")
+    try:
+        os.symlink(outside, repo / "shop" / "escape.py")
+    except OSError as exc:  # Windows without Developer Mode can't create symlinks
+        pytest.skip(f"symlinks unavailable: {exc}")
+
+    assert "shop/escape.py" not in dict(select_files(repo, untracked=True))
 
 
 def test_history_contains_only_commits_reachable_from_head(calc, tmp_path):

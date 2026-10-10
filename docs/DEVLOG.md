@@ -945,3 +945,55 @@ Please freeze the golden set with its hash pinned in tests, commit, and proceed 
 - **Dense retrieval stays an opt-in.** The eval's kit arm uses BM25: no model, no `fastembed`, and
   an index built in seconds.
 
+Committed as `ef198bd`.
+
+### Step 4: the repo-knowledge server and its tools
+**Checked first, in the docs:**
+- **MCP has a new revision, 2026-07-28,** with no `initialize` handshake: the version travels in
+  every request.
+- **A legacy server still works with a dual-era client.** The client probes with
+  `server/discover` and falls back to `initialize` on a "method not found" error.
+- **Claude Code's limits:** it truncates descriptions and instructions at 2,048 characters, and
+  waits for an `alwaysLoad` server for 5 s at most.
+
+All of it is in `verified-facts.md`, and it shaped ADR-014.
+
+**Built, tests first,** in `src/repopilot/`:
+- **`mcp_server.py`:** the protocol. It covers:
+  - the handshake, negotiating the revisions from 2024-11-05 to 2025-11-25;
+  - `tools/list`, with every tool marked `alwaysLoad`, `readOnlyHint` and `openWorldHint: false`;
+  - `tools/call` (a tool's failure goes in the result, with `isError`) and `ping`;
+  - JSON-RPC errors, and an optional JSON-lines log of requests.
+- **`tools.py`:** the texts Claude reads (server instructions and tool descriptions), argument
+  checks, and the rendering of search hits.
+- **`symbols.py` (`find_symbol`), `related.py` (`related_tests`) and `conventions.py`
+  (`get_conventions`):** these read the working tree at call time.
+- **`cli.py`:** `python -m repopilot index | search | serve`.
+
+**On a real base** (dev task d01, `54fd603b24`):
+- **The index:** 1,461 chunks in 1.2 s.
+- **The server:**
+  - it answers `initialize` 0.3 s after starting;
+  - the first search takes 0.8 s, or 0.4 s with a prebuilt index, and later ones about 10 ms;
+  - each tool answers in 0.1 to 0.4 s, with outputs under 5 KB.
+- **The stdio integration test** runs `serve` as a subprocess on a calc clone and calls every
+  tool. It checks that every `path:line` and commit citation resolves. It also runs the
+  `related_tests` command for real: 3 tests plus the module's doctest pass.
+
+**What went wrong, and how it was caught:**
+- **Two bugs found by re-reading before the first test run:**
+  - a no-op set expression in `references()`;
+  - a stray line in `_is_test_class` that used an undefined name.
+- **Noisy references on real code.** `find_symbol("IPNetwork.prefixlen")` listed 46 references,
+  most of them local variables called `prefixlen`. A class member now matches attribute uses
+  only, which gives 30 references. Fixed test first.
+- **Makefile summaries showed `@echo` lines.** They now show the commands and the target's
+  prerequisites. On netaddr, that surfaces that `make test` also runs the tutorials' doctests.
+- **A dead end.** `related_tests` for a symbol with no tests now says where the symbol is
+  defined, and points to its module's tests.
+- **Symlinks can't be made on this laptop** (no Developer Mode), so the symlink test skips here.
+  The containment logic is tested through `inside()` instead.
+
+**Decisions:** ADR-014: the protocol era, the handshake before the index, live tools,
+confinement.
+

@@ -29,12 +29,20 @@ QUERY_INSTRUCTIONS = {
 
 
 class FastEmbedEmbedder:
-    def __init__(self, model_name: str = DEFAULT_MODEL, cache_dir: Path | None = None, model=None):
+    def __init__(
+        self,
+        model_name: str = DEFAULT_MODEL,
+        cache_dir: Path | None = None,
+        model=None,
+        local_files_only: bool = False,
+    ):
         if model is None:
             from fastembed import TextEmbedding  # optional dependency: the "dense" extra
 
             model = TextEmbedding(
-                model_name=model_name, cache_dir=str(cache_dir) if cache_dir else None
+                model_name=model_name,
+                cache_dir=str(cache_dir) if cache_dir else None,
+                local_files_only=local_files_only,  # True: never download
             )
         self.model = model
         self.model_name = model_name

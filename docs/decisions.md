@@ -369,3 +369,34 @@ consequences. A superseded record stays in place and is marked as such.
     - MRR wasn't the rule's criterion.
   - **Revisiting this** needs a new golden set (`golden-v2`) and a new ADR, never tuning on
     `golden-v1`.
+
+## ADR-014: How the repo-knowledge server answers
+- **Date:** 2026-10-10
+- **Status:** Accepted; implemented in Phase 2, step 4 (`src/repopilot/`).
+- **Context:**
+  - **MCP has two eras.** The current revision, 2026-07-28, negotiates the version on every
+    request. Revisions up to 2025-11-25 use an `initialize` handshake. A client that speaks both
+    probes with `server/discover` and falls back to `initialize` on any other error.
+  - **Startup timing:** Claude Code waits at most 5 s for a server whose configuration sets
+    `alwaysLoad`. A tool's own `alwaysLoad` doesn't make startup wait.
+  - **Edits during a session:** Claude edits files, so answers about the code can go stale.
+- **Decision:**
+  - **Handshake revisions only:** 2024-11-05 to 2025-11-25. The server echoes a supported
+    version and answers others with 2025-11-25. `server/discover` gets "method not found", so a
+    dual-era client falls back.
+  - **The handshake first, the index later:** the server answers `initialize` and `tools/list`
+    before its index is ready. The index loads in a background thread, and the first `search`
+    waits for it.
+  - **Only `search` reads the index,** which is of the last commit. It marks hits in files that
+    have changed since.
+  - **The other three tools read the working tree when they're called:** `find_symbol`,
+    `related_tests` and `get_conventions`. They include new files that git doesn't ignore.
+  - **Confinement:** every read goes through `inside()`. A path that resolves outside the
+    root, through `..` or a link, is never read.
+  - **Plain-text results,** a few KB each, well under the 10,000-token warning.
+- **Consequences:**
+  - **The kit arm's `--mcp-config` must set `"alwaysLoad": true`** on the server, so the tools
+    are present in the first request.
+  - **If Claude Code drops the handshake revisions,** the server needs the 2026-07-28
+    behaviour. The kit smoke test logs what the client asked for.
+  - **References and related tests are matched by name,** and the outputs say so.

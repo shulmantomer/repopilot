@@ -226,6 +226,10 @@ def total(cart, tax=TAX):
     return sum(price for _, price in cart.items) * (1 + tax)
 ''',
     "shop/util.py": 'def fmt(value):\n    return f"{value:.2f}"\n',
+    "shop/report.py": """def describe(cart):
+    size = cart.size
+    return f"{size} items"
+""",
     "tests/test_cart.py": """from shop.cart import Cart
 
 
@@ -275,7 +279,16 @@ line-length = 88
 - First release
 """,
     "docs/index.rst": "Shop\n====\n\nCarts and totals.\n",
-    "Makefile": "test:\n\tpython -m pytest\n\nlint:\n\truff check .\n",
+    "Makefile": """test:
+	python -m pytest
+
+lint:
+	ruff check .
+
+docs: clean
+	@echo 'building the docs'
+	sphinx-build docs docs/_build
+""",
 }
 
 
