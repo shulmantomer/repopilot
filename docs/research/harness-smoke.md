@@ -60,9 +60,9 @@ check doesn't apply to that session.
 | mcp_flag_route | - | - | - | ok | inconclusive |
 | mcp_route | - | - | - | ok | inconclusive |
 
-**Decision: `--restricted`.** Both of its sessions, r1 and k1, pass every check. The
-`--setting-sources project,local` variant closed every leak in r2 and k2, but k2 ran before the
-MCP allow rule was added, so its kit route is unconfirmed.
+**Decision: `--restricted`.** Both of its sessions, r1 and k1, pass every check. In this run,
+the `--setting-sources project,local` variant closed every leak in r2 and k2, but k2 ran before
+the MCP allow rule was added. Tomer's rerun (below) confirmed that variant fully too.
 
 ## What the baseline reproduced
 The baseline is a plain `claude -p` with this laptop's setup, and these 8 leaks showed up in it.
@@ -129,6 +129,18 @@ The recipe closes every one.
 - **Run from inside the desktop app.** The sessions were started from the Claude desktop app,
   with an allowlisted environment that dropped 69 of its variables. Tomer's rerun from a plain
   terminal covers whatever nesting effects remain.
+
+## Tomer's rerun from a standalone terminal
+Run `20261010-194746-a6dd4c`, with results in
+[eval/smoke/results/20261010-194746-a6dd4c.md](../../eval/smoke/results/20261010-194746-a6dd4c.md).
+- **Both variants pass every check.** k2 ran with the MCP allow rule, so `--setting-sources` is
+  now confirmed for the kit arm too.
+- **One more leak reproduced.** From a plain terminal, the baseline loaded **5 claude.ai
+  connectors (49 MCP tools)**, which my runs inside the desktop app never showed. The recipe
+  closed them in all four sessions. Connectors are therefore a real leak on this laptop.
+- **Fewer variables to drop.** The allowlist dropped 26 variables in the terminal, against 69
+  inside the app. Everything else matched.
+- **Costs** were similar: the baseline came to $0.47 and the recipe sessions to $0.11–0.24.
 
 ## Rerun
 ```powershell

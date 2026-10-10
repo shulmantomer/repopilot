@@ -757,3 +757,41 @@ I hit my usage limit while you were working, but it has reset now. Please contin
   ending `-b-ws`), as any normal session does. Tomer can delete it.
 - **The Phase 2 plan,** in plan mode. The repository stays local until Tomer says otherwise.
 
+### Tomer's rerun from a standalone terminal
+Tomer reran the smoke test outside the desktop app (run `20261010-194746-a6dd4c`). Claude
+checked his report against the saved results rather than taking it on trust:
+- **Both variants pass every check.** That includes k2, so `--setting-sources` is confirmed for
+  the kit arm as well.
+- **One more leak reproduced.** From a plain terminal the baseline loaded 5 claude.ai connectors
+  (49 MCP tools); inside the app none loaded. The recipe closed them in every recipe session.
+  This was the effect of running inside the app that the rerun was meant to catch.
+- **The research note, ADR-005 and the verified facts were updated.** The rerun's results are
+  committed.
+
+---
+
+## 2026-10-10 · Phase 2: building the kit
+
+### Prompt (Tomer, verbatim)
+It arrived as pasted text:
+```text
+The standalone terminal rerun finished and matches your findings completely:
+- Baseline (b) showed all leaks as expected.
+- All 4 recipe sessions (r1, r2, k1, k2) closed every leak.
+- edit_inside, python_inline, plugin, hooks, and mcp_flag_route all report OK.
+- Both variants (restricted and setting-sources) pass.
+Results written to: eval/smoke/results/20261010-194746-a6dd4c.json and .md.
+
+Phase 1 is 100% complete and fully verified. 
+Please switch to plan mode and present the detailed plan for Phase 2 (Kit construction: MCP code search server, prompts, and skills).
+```
+During planning, Tomer answered four questions:
+- **MCP server:** "Standard library (Recommended)".
+- **Embeddings:** "bge-small only (Recommended)". This approves the `fastembed` and
+  `bge-small-en-v1.5` downloads.
+- **Guard (D1):** "Claude Code hook only (Recommended)".
+- **Tool loading:** "Load up front (Recommended)".
+
+The plan was approved and copied to [plans/05-phase2-kit.md](plans/05-phase2-kit.md). Approving it
+was also the OK for at most 2 Haiku sessions, for the kit smoke test.
+

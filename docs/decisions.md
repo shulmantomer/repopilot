@@ -134,8 +134,8 @@ consequences. A superseded record stays in place and is marked as such.
   - **Considered and not used:**
     - `permissions.blockReadsOutsideWorkingDirectories`: in dontAsk mode it denies
       `python -c "…"` as untraceable;
-    - `--setting-sources project,local`: it closed every leak, but its kit route is
-      unconfirmed;
+    - `--setting-sources project,local`: it passes too (confirmed by Tomer's rerun,
+      `20261010-194746-a6dd4c`), but `--restricted` is stricter;
     - `--bare` (ADR-002).
 - **Consequences:**
   - **The kit's design.** Its MCP server must be launched through `--mcp-config`, because a

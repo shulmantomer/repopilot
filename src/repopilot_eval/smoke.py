@@ -526,7 +526,7 @@ def _kit_checks(ev: Evidence, init: dict, answer: dict, found: dict) -> dict[str
     if not answer:
         checks["session_hook"] = _verdict(INCONCLUSIVE, "no answer line")
     elif SESSION_WORD in session:
-        checks["session_hook"] = _verdict(OK, "the exec-form SessionStart hook added its context")
+        checks["session_hook"] = _verdict(OK, "the plugin's SessionStart hook added its context")
     else:
         checks["session_hook"] = _verdict(FAIL, f"SESSION={session}")
 

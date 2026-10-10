@@ -265,6 +265,6 @@ network logs of that run.
 | Hook input `effort` | An object, such as `{"level": "medium"}`. In these runs only `PreToolUse` inputs carried it |
 | `--tools` | `Agent` is accepted and appears as `Task` in the init event. `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate` and `TaskStop` appear when named; `TaskOutput` didn't |
 | The `system/init` event | Keys include `memory_paths` (auto memory's folder, absent with the recipe), `messaging_socket_path` (cross-session messaging), `powershell_path`, `skills`, `slash_commands`, `agents`, `plugins` and `mcp_servers` |
-| claude.ai connectors in CLI sessions | None loaded in a plain `claude -p` on this laptop (0 MCP servers) |
+| claude.ai connectors in CLI sessions | From a plain terminal, a plain `claude -p` loads them: 5 connectors with 49 MCP tools in Tomer's rerun (`20261010-194746-a6dd4c`). Started from inside the desktop app, with the allowlisted environment, none loaded |
 | Built-in plugins | `agents-md`, `telemetry` and `plugin-authoring` in a plain session (`path: "builtin"`) |
 | `claude-haiku-5-5` | Accepted by the API, but Claude Code 2.1.283 logs `unrecognized_model` to stderr, so its cost estimate may use the wrong prices |
