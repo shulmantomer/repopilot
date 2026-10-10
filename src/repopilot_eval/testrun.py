@@ -7,6 +7,7 @@ Windows, the process group elsewhere.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import signal
@@ -109,18 +110,32 @@ class ProcessResult:
 
 
 def run_with_timeout(
-    command: Sequence[str], *, cwd: Path, env: dict[str, str], log_path: Path, timeout_s: float
+    command: Sequence[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    log_path: Path,
+    timeout_s: float,
+    stdin_path: Path | None = None,
+    stderr_path: Path | None = None,
 ) -> ProcessResult:
-    """Run ``command`` with output going to ``log_path``; kill the whole tree at the timeout."""
+    """Run ``command`` with output going to ``log_path``; kill the whole tree at the timeout.
+
+    stdin is empty unless ``stdin_path`` names a file to feed; stderr joins the log unless
+    ``stderr_path`` names a file of its own.
+    """
     started = time.monotonic()
-    with log_path.open("wb") as log:
+    with contextlib.ExitStack() as files:
+        log = files.enter_context(log_path.open("wb"))
+        stdin = files.enter_context(stdin_path.open("rb")) if stdin_path else subprocess.DEVNULL
+        stderr = files.enter_context(stderr_path.open("wb")) if stderr_path else subprocess.STDOUT
         proc = subprocess.Popen(
             list(command),
             cwd=cwd,
             env=env,
-            stdin=subprocess.DEVNULL,
+            stdin=stdin,
             stdout=log,
-            stderr=subprocess.STDOUT,
+            stderr=stderr,
             **_process_group_options(),
         )
         try:

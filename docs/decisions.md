@@ -5,8 +5,22 @@ consequences. A superseded record stays in place and is marked as such.
 
 ## ADR-001: Eval isolation recipe for the bug-fix eval
 - **Date:** 2026-10-09
-- **Status:** Proposed. It becomes Accepted once the Phase 1 isolation smoke test (ADR-005)
-  shows every leak reproduced without the recipe and gone with it.
+- **Status:** Accepted on 2026-10-10, as amended below. The Phase 1 smoke test reproduced 8 leaks
+  without the recipe and closed every one of them with it (`docs/research/harness-smoke.md`).
+- **Amendment (2026-10-10, Block 4).** The exact recipe is ADR-005. Changes from the proposal:
+  - **Dropped `blockReadsOutsideWorkingDirectories`.** In dontAsk mode it denies
+    `python -c "…"`. Reads outside the workspace stay blocked without it.
+  - **User settings are excluded with `--restricted`.**
+  - **New leak channels the test found, and how the recipe closes them:**
+    - cross-session messaging (`ListAgents` and `SendMessage` are left out of `--tools`);
+    - plugins synced from claude.ai and feature-flag experiments
+      (`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`);
+    - subagents on other models (`CLAUDE_CODE_SUBAGENT_MODEL` with `_FORCE=1`);
+    - the PowerShell tool (`CLAUDE_CODE_USE_POWERSHELL_TOOL=0`).
+  - **The agent's Python is `.venv-agent`:** no pip, and a logging network guard.
+  - **Corrected assumptions:**
+    - a plain `claude -p` here started in default mode, not auto;
+    - `cat` of a file outside the working directory is blocked by default.
 - **Context:** By default, a `claude -p` run on the dev laptop loads several things the two
   eval arms must not share by accident, and diffing the runs' `init` events reveals almost none
   of them:
@@ -82,8 +96,55 @@ consequences. A superseded record stays in place and is marked as such.
   (2020), `606a44b62e` (2021), `c2b6491130` (2023) and `0df293285b` (2023).
 
 ## ADR-005: Exact isolation command line
-- **Date:** 2026-10-09
-- **Status:** Pending. Filled in by the Phase 1 isolation smoke test.
+- **Date:** 2026-10-09; filled in on 2026-10-10 (Block 4).
+- **Status:** Accepted. The model ID is recorded in PROTOCOL amendment v2. The evidence is in
+  `docs/research/harness-smoke.md` (run `20261010-162539-6019e9`), and the code is in
+  `src/repopilot_eval/claude_cli.py` and `agentenv.py`.
+- **Decision:** both arms run the following from the task's isolated checkout, with the prompt
+  on stdin:
+  ```text
+  claude -p --output-format stream-json --verbose --model <model id> --max-turns 50
+    --settings <run>/settings.json --effort medium --permission-mode dontAsk
+    --permission-prompts none --strict-mcp-config --no-session-persistence
+    --tools Bash,Read,Edit,Write,Glob,Grep,Agent,Skill,ToolSearch,TaskCreate,TaskGet,TaskList,TaskUpdate,TaskOutput,TaskStop
+    --restricted
+  ```
+  The kit arm adds `--plugin-dir <kit>` and `--mcp-config <kit-mcp.json>`.
+  - **Environment, built from an allowlist.**
+    - **Kept:** the system variables in `agentenv.SYSTEM_ALLOWLIST`. Every other parent variable
+      is dropped.
+    - **PATH:** `.venv-agent\Scripts`, Git's `cmd` directory, then the Windows system
+      directories.
+    - **Set:** `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`,
+      `CLAUDE_CODE_SKIP_PROMPT_HISTORY=1`, `CLAUDE_CODE_EFFORT_LEVEL=medium`,
+      `CLAUDE_CODE_SUBAGENT_MODEL=<model id>`, `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`,
+      `ENABLE_CLAUDEAI_MCP_SERVERS=false`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`,
+      `DISABLE_AUTOUPDATER=1`, `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`,
+      `CLAUDE_CODE_GIT_BASH_PATH=<Git>\bin\bash.exe`, `REPOPILOT_PYTHON=<repo .venv python>`,
+      and `RP_NETWORK_LOG=<run>/network.jsonl`.
+  - **Settings, identical in both arms.**
+    - **allow:** `Skill`, `Edit(./**)`, `Bash(python *)`, `Bash(pytest *)`, the read forms of
+      git (`diff`, `status`, `log`, `show`), and `mcp__<kit server>`;
+    - **deny:** `Bash(pip *)`, `Bash(curl *)`, `Bash(wget *)`;
+    - `disableClaudeAiConnectors: true` and `syncClaudeAiPlugins: false`;
+    - logging hooks for `InstructionsLoaded`, `SessionStart` and `PreToolUse`, which write to
+      `<run>/hooks.jsonl` (`hook_log.py`).
+  - **The agent's Python, `.venv-agent`:** the grader's pins, no pip, and a `sitecustomize`
+    network guard that logs every attempt.
+  - **Considered and not used:**
+    - `permissions.blockReadsOutsideWorkingDirectories`: in dontAsk mode it denies
+      `python -c "…"` as untraceable;
+    - `--setting-sources project,local`: it closed every leak, but its kit route is
+      unconfirmed;
+    - `--bare` (ADR-002).
+- **Consequences:**
+  - **The kit's design.** Its MCP server must be launched through `--mcp-config`, because a
+    plugin's own `.mcp.json` server doesn't load under `--strict-mcp-config`. Its hooks must
+    use the shell form (`"$REPOPILOT_PYTHON" …`), because exec form doesn't expand environment
+    variables.
+  - **The model ID.** It has to be one the pinned Claude Code recognizes: check stderr for
+    `unrecognized_model` before amendment v2.
+  - **Smoke-only flags.** `--max-budget-usd` is used only in the smoke test.
 
 ## ADR-006: The onboarding Q&A eval runs on `claude plugin eval`
 - **Date:** 2026-10-09

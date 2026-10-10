@@ -4,9 +4,44 @@ import sys
 import time
 from pathlib import Path
 
-from repopilot_eval.testrun import PLUGIN_DIR, run_suite, suite_env
+from repopilot_eval.testrun import PLUGIN_DIR, run_suite, run_with_timeout, suite_env
 
 PYTHON = Path(sys.executable)
+
+
+def test_run_with_timeout_can_feed_stdin_and_keep_stderr_apart(tmp_path):
+    stdin = tmp_path / "in.txt"
+    stdin.write_text("hello\n", encoding="utf-8")
+    code = "import sys; print(sys.stdin.read().strip().upper()); print('oops', file=sys.stderr)"
+
+    result = run_with_timeout(
+        [str(PYTHON), "-c", code],
+        cwd=tmp_path,
+        env=dict(os.environ),
+        log_path=tmp_path / "out.txt",
+        timeout_s=60,
+        stdin_path=stdin,
+        stderr_path=tmp_path / "err.txt",
+    )
+
+    assert (result.timed_out, result.exit_code) == (False, 0)
+    assert (tmp_path / "out.txt").read_text().strip() == "HELLO"
+    assert (tmp_path / "err.txt").read_text().strip() == "oops"
+
+
+def test_run_with_timeout_merges_stderr_and_gives_no_stdin_by_default(tmp_path):
+    code = "import sys; print(repr(sys.stdin.read())); print('oops', file=sys.stderr)"
+
+    run_with_timeout(
+        [str(PYTHON), "-c", code],
+        cwd=tmp_path,
+        env=dict(os.environ),
+        log_path=tmp_path / "log.txt",
+        timeout_s=60,
+    )
+
+    log = (tmp_path / "log.txt").read_text()
+    assert "''" in log and "oops" in log
 
 
 def make_project(root: Path, files: dict[str, str]) -> Path:

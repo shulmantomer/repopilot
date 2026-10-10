@@ -647,3 +647,113 @@ PROTOCOL v1 without naming them. His answers:
 - **PROTOCOL amendment v2,** before the first test-task run: the Claude Code version, the model,
   the command line and the kit's tag.
 - **Publishing** the repository to GitHub waits for Tomer's OK.
+
+---
+
+## 2026-10-10 · Phase 1, Block 4: isolation smoke test
+
+### Prompt (Tomer, verbatim)
+```text
+Confirmed on the three additions: the counterbalanced run order, the kit model/effort pinning constraint, and the run procedure details are all approved.
+
+Let's complete Phase 1 with Block 4 (the isolation smoke test). Please present your plan for the smoke test first before making any agent calls. Keep the repo strictly local (no pushing to remote).
+```
+The three Block 3 additions are therefore approved decisions (PROTOCOL v1, sections 3 and 6).
+The plan was approved as written and copied to
+[plans/04-isolation-smoke-test.md](plans/04-isolation-smoke-test.md). Approving it was also the
+explicit OK for at most 7 Haiku sessions.
+
+Planning was interrupted once, when Tomer hit his usage limit. His message after the reset:
+```text
+I hit my usage limit while you were working, but it has reset now. Please continue from where you left off.
+```
+
+### What Claude did
+1. **Checked the facts first** (docs and this laptop): restricted mode, the hook payloads, the
+   init event, the environment variables, the Windows shells, the subagent model and the effort
+   settings. The findings are in `verified-facts.md`. The most important one: the shell the
+   desktop app starts carries about 30 Claude variables. A runner must therefore build Claude
+   Code's environment from an allowlist.
+2. **Wrote code, tests first:**
+   - `agentenv.py`: the allowlist, the recipe variables, PATH, `.venv-agent`;
+   - `agent_guard/sitecustomize.py`: the agent's network guard;
+   - `hook_log.py`: the logging hook;
+   - `claude_cli.py`: settings, command lines, `run_claude`, a stream-json parser;
+   - `smoke.py`: workspace and canaries, probes, deterministic verdicts, the variant decision,
+     sanitized reports, and judging any run again from its saved logs;
+   - the `agent-env` and `smoke` CLI commands;
+   - the hello plugin `eval/smoke/rp-hello` (a skill, two hooks and a stdlib MCP server);
+   - `testrun.run_with_timeout` gained optional stdin and stderr files, backward compatible.
+3. **Built `.venv-agent`** from pip's cache: Python 3.12.10, pytest 7.4.4, no pip, guard on.
+4. **Ran the free checks:** the preflight (version, login with the allowlisted environment,
+   `claude plugin validate --strict`) and a dry run. Neither makes a model call.
+5. **Ran 7 Haiku sessions,** the most the plan allowed. 5 are in the report and 2 were set aside;
+   results are in [research/harness-smoke.md](research/harness-smoke.md) and
+   `eval/smoke/results/`.
+6. **Filled in ADR-005, accepted ADR-001** with an amendment, and added the facts and the eval
+   README section.
+
+### What went wrong, and how it was caught
+- **The first recipe session denied every `python -c "…"`.** The agent couldn't have run a
+  reproduction inline. Caught by the python check. The denial reason didn't name a cause, so one
+  diagnostic session (r1 without `blockReadsOutsideWorkingDirectories`, plus three inline forms)
+  isolated it to that setting. It is now off; the read fence holds without it. Cost: 1 session.
+- **The first kit session couldn't call the kit's MCP tool.** dontAsk mode denies MCP tools that
+  have no allow rule. The same session showed that an exec-form hook doesn't expand
+  `${REPOPILOT_PYTHON}`. Fixes: allow rules for `Skill` and the kit's server, in both arms; hooks
+  in shell form. Cost: 1 session.
+- **The first verdicts misread the baseline.**
+  - Claude Code's built-in plugins counted as a leak.
+  - Two channels had no check: auto memory and cross-session messaging.
+
+  The checks were refined with tests first. The baseline was then judged again from its saved
+  logs instead of being rerun, which cost no session.
+- **A test file written through a shell heredoc lost its backslashes,** so `"C:\r\…"` became a
+  carriage return. ruff (W605) and the failing test caught it.
+- **One new test passed for the wrong reason at first.** The plugin-leak test passed because
+  built-in plugins were counted too. It passes for the right reason after the fix.
+- **`claude plugin validate --strict` failed on a missing author.** The free preflight caught it
+  before any session ran.
+- **One check stayed unconfirmed.** k2 (`--setting-sources` plus the kit) ran before the
+  allow-rule fix, so that variant's kit route is unconfirmed. It wasn't rerun: all 7 sessions
+  were used, and `--restricted` passes everything anyway.
+
+### Results
+- **Isolation:** the recipe closes every leak in all four recipe sessions (r1, r2, k1, k2),
+  including the 8 leaks the baseline reproduced:
+  - the `CLAUDE.md` files;
+  - the canary word and the user's name in the answer;
+  - effort;
+  - cross-session messaging;
+  - the PowerShell tool;
+  - the saved transcript;
+  - auto memory.
+- **The kit stand-in:** the plugin, its skill, its `SessionStart` context hook and its
+  `PreToolUse` guard all work under `--restricted`, and so does the MCP server passed with
+  `--mcp-config`.
+- **Not reproducible on this laptop:** claude.ai connectors, extra plugins, and the read, write,
+  pip and network leaks. The reasons are in the research note: for example, plain `-p` starts in
+  default mode here, which denies them anyway.
+- **Cost:** 7 sessions of 11–17 turns. Claude Code's own estimate is about $1.32 in total, but
+  it logs `unrecognized_model` for `claude-haiku-5-5`, so the estimate may be off.
+- **Unit suite:** all tests pass, ruff is clean, and the results contain no machine paths.
+
+### Decisions
+- **ADR-005:** the exact command line, with `--restricted`. Variables, settings and tools are as
+  recorded there.
+- **ADR-001:** accepted, with the Block 4 amendment.
+- **D2, the portable launcher:**
+  - hooks use the shell form `"$REPOPILOT_PYTHON" "${CLAUDE_PLUGIN_ROOT}/…"`;
+  - in the eval, the kit's MCP server goes through `--mcp-config` with an absolute command;
+  - the plugin's own `.mcp.json` route stays a Phase 2 question for the kit as a product.
+- **Before amendment v2:** check that the chosen model ID is one the pinned Claude Code
+  recognizes.
+
+### Next
+- **Tomer's rerun from a plain terminal** (5 Haiku sessions, his call):
+  `.venv\Scripts\python.exe -m repopilot_eval smoke --allow-agent-runs --budget 1.5`. The
+  isolation verdicts must match; the baseline may differ, and any difference is a finding.
+- **A leftover transcript.** Session b left its transcript in `~/.claude/projects` (the entry
+  ending `-b-ws`), as any normal session does. Tomer can delete it.
+- **The Phase 2 plan,** in plan mode. The repository stays local until Tomer says otherwise.
+

@@ -1,8 +1,9 @@
 # Verified facts
 
 These are the facts the plans depend on, each with its source. They were checked on
-2026-10-09, and the sections [Added in Block 2](#added-in-block-2-2026-10-10) and
-[Added in Block 3](#added-in-block-3-2026-10-10) on 2026-10-10.
+2026-10-09, and the sections [Added in Block 2](#added-in-block-2-2026-10-10),
+[Added in Block 3](#added-in-block-3-2026-10-10) and
+[Added in Block 4](#added-in-block-4-2026-10-10) on 2026-10-10.
 
 Source labels:
 - **docs:** the Claude Code documentation pages named in each section.
@@ -244,3 +245,26 @@ Docs: [CLI reference](https://code.claude.com/docs/en/cli-reference),
 | Pinning a model | Aliases move to newer versions over time. Pin a version with the full model name, such as `claude-opus-5-5` | docs: model configuration |
 | Claude Code version | Still 2.1.283 when these facts were checked | local: `claude --version` |
 | ruff 0.17 and Markdown | `ruff format` also formats the Python code blocks inside Markdown files | local: `ruff format --check .` |
+
+## Added in Block 4 (2026-10-10)
+Observed with Claude Code 2.1.283 in the isolation smoke test, run `20261010-162539-6019e9`
+([harness-smoke.md](harness-smoke.md)). Source: local, from the saved stream-json, hook and
+network logs of that run.
+
+| Fact | Value |
+|---|---|
+| The desktop app's shell | Exports about 30 Claude variables to the shells it starts, among them `CLAUDE_CODE_SIMPLE` (bare mode), `ANTHROPIC_BASE_URL`, session tokens and `CLAUDECODE`. A runner must not inherit them |
+| Login with an allowlisted environment | `claude auth status` reports `loggedIn: true` and `authMethod: claude.ai` |
+| A plain `claude -p` | Started in `default` (Manual) mode here, not `auto`. In `-p`, anything that needs approval is denied |
+| `cat` outside the working directory | Blocked even without `blockReadsOutsideWorkingDirectories`: "Claude Code may only concatenate files from the allowed working directories" |
+| `blockReadsOutsideWorkingDirectories` in dontAsk mode | Denies `python -c "…"` commands (`decision_reason_type: mode`), while `python -m pip --version` runs. Without it, all three tested inline forms run |
+| `--restricted` | Confines Read and Write to the working directory ("--restricted confines the file tools to the working directory"). `--plugin-dir` plugins, their hooks and skills, `--mcp-config` servers and `--settings` hooks all still load. Only the built-in `agents-md` plugin remains |
+| `--strict-mcp-config` | A plugin's own `.mcp.json` server doesn't appear in `mcp_servers`; servers passed with `--mcp-config` connect |
+| dontAsk mode and MCP | An MCP tool without an allow rule is denied, even after ToolSearch loads it. `mcp__<server>` allows the server's tools |
+| Hook command forms | Exec form doesn't expand `${VAR}` in `command` ("Executable not found in $PATH"). Shell form expands `$VAR` in Git Bash, and `${CLAUDE_PLUGIN_ROOT}` is substituted in both forms |
+| Hook input `effort` | An object, such as `{"level": "medium"}`. In these runs only `PreToolUse` inputs carried it |
+| `--tools` | `Agent` is accepted and appears as `Task` in the init event. `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate` and `TaskStop` appear when named; `TaskOutput` didn't |
+| The `system/init` event | Keys include `memory_paths` (auto memory's folder, absent with the recipe), `messaging_socket_path` (cross-session messaging), `powershell_path`, `skills`, `slash_commands`, `agents`, `plugins` and `mcp_servers` |
+| claude.ai connectors in CLI sessions | None loaded in a plain `claude -p` on this laptop (0 MCP servers) |
+| Built-in plugins | `agents-md`, `telemetry` and `plugin-authoring` in a plain session (`path: "builtin"`) |
+| `claude-haiku-5-5` | Accepted by the API, but Claude Code 2.1.283 logs `unrecognized_model` to stderr, so its cost estimate may use the wrong prices |

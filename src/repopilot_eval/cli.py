@@ -1,7 +1,8 @@
 """Command line: ``python -m repopilot_eval <command>``.
 
 Tasks: ``build``, ``validate``, ``grade``. Issue texts and the freeze: ``check-repro``,
-``lint``, ``acknowledge``, ``record-review``, ``review``, ``freeze``.
+``lint``, ``acknowledge``, ``record-review``, ``review``, ``freeze``. The agent's environment
+and the isolation smoke test: ``agent-env``, ``smoke``.
 
 All paths are relative to ``--root`` (default: the current directory). The candidates file
 names the target repository, its local mirror, and the fix commits to turn into tasks.
@@ -12,12 +13,24 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import yaml
 
+from repopilot_eval import smoke
+from repopilot_eval.agentenv import (
+    AGENT_VENV,
+    REQUIREMENTS,
+    agent_env_problems,
+    create_agent_env,
+    git_layout,
+    inspect_python,
+    pinned_version,
+    venv_python,
+)
 from repopilot_eval.build import build_task
 from repopilot_eval.fixsplit import RepoSpec
 from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
@@ -248,6 +261,105 @@ def cmd_freeze(args, root: Path, cands: Candidates) -> int:
     return 0
 
 
+def _agent_env_report(root: Path) -> tuple[dict, list[str]]:
+    info = inspect_python(venv_python(root / AGENT_VENV))
+    pytest_pin = pinned_version(root / REQUIREMENTS, "pytest")
+    return info, agent_env_problems(info, python_version="3.12", pytest_version=pytest_pin)
+
+
+def cmd_agent_env(args, root: Path, cands: Candidates) -> int:
+    venv = root / AGENT_VENV
+    if args.create:
+        # The project's rule: virtual environments are created with `py -3.12` on Windows.
+        base = ["py", "-3.12"] if os.name == "nt" and shutil.which("py") else [sys.executable]
+        create_agent_env(venv, root / REQUIREMENTS, base)
+    elif not venv_python(venv).exists():
+        raise FileNotFoundError(f"{venv} doesn't exist; create it with `agent-env --create`")
+    info, problems = _agent_env_report(root)
+    print(json.dumps({key: info[key] for key in ("version", "pytest", "pip", "guard")}, indent=2))
+    for problem in problems:
+        print(f"problem: {problem}")
+    return 1 if problems else 0
+
+
+def cmd_smoke(args, root: Path, cands: Candidates) -> int:
+    unknown = set(args.sessions) - set(smoke.SESSIONS)
+    if unknown:
+        raise ValueError(f"unknown sessions: {', '.join(sorted(unknown))}")
+    claude, git = shutil.which("claude"), shutil.which("git")
+    if not claude or not git:
+        raise FileNotFoundError("claude and git must both be on PATH")
+    if not venv_python(root / AGENT_VENV).exists():
+        raise FileNotFoundError(f"{AGENT_VENV} doesn't exist; create it with `agent-env --create`")
+    info, problems = _agent_env_report(root)
+    if problems:
+        raise ValueError(f"{AGENT_VENV} isn't ready: " + "; ".join(problems))
+    task = load_task(_under(root, args.tasks_dir) / args.task)
+    setup = smoke.SmokeSetup(
+        root=root,
+        claude=Path(claude),
+        git=git_layout(Path(git)),
+        agent_python=venv_python(root / AGENT_VENV),
+        repo_python=Path(sys.executable),
+        mirror=cands.mirror,
+        base_sha=task.base_sha,
+        model=args.model,
+        max_turns=args.max_turns,
+        timeout_s=args.timeout,
+        budget_usd=args.budget,
+        expected_pytest=info.get("pytest"),
+        block_reads=args.block_reads,
+    )
+    probe_dir = root / smoke.WORK_DIR / "preflight"
+    checks = smoke.preflight(setup, smoke.recipe_environment(setup, probe_dir))
+    print(json.dumps({key: checks[key] for key in ("version", "auth_exit_code", "auth")}))
+    print(f"plugin validate: exit {checks['plugin_validate']['exit_code']}")
+    problems = smoke.preflight_problems(checks)
+    for problem in problems:
+        print(f"preflight: {problem}")
+    if problems:
+        print(checks["plugin_validate"]["output"])
+        return 1
+    if args.preflight_only:
+        return 0
+    if args.reevaluate:
+        report = smoke.evaluate_run(
+            setup,
+            root / smoke.WORK_DIR / args.reevaluate,
+            args.reevaluate,
+            task_id=args.task,
+            preflight_result=checks,
+        )
+        return _print_smoke_report(root, report)
+    if args.dry_run:
+        for name in args.sessions:
+            description = smoke.describe_session(setup, smoke.SESSIONS[name], probe_dir)
+            print(f"--- {name}")
+            print(json.dumps(description, indent=2))
+        return 0
+    if not args.allow_agent_runs:
+        print(
+            f"refusing to start Claude Code: each of the {len(args.sessions)} sessions is an agent "
+            "run. Pass --allow-agent-runs once they are approved."
+        )
+        return 2
+    report = smoke.run_smoke(
+        setup, args.sessions, task_id=args.task, run_id=args.run_id, preflight_result=checks
+    )
+    return _print_smoke_report(root, report)
+
+
+def _print_smoke_report(root: Path, report: dict) -> int:
+    json_path, md_path = smoke.write_results(root, report)
+    results = {name: session["checks"] for name, session in report["sessions"].items()}
+    print(smoke.render_table(results))
+    print(f"variant: {report['decision']['variant']}")
+    for variant, failures in report["decision"]["failures"].items():
+        print(f"  {variant}: " + ("passes" if not failures else "; ".join(failures)))
+    print(f"results: {json_path} and {md_path}")
+    return 0
+
+
 COMMANDS = {
     "build": cmd_build,
     "validate": cmd_validate,
@@ -258,6 +370,8 @@ COMMANDS = {
     "record-review": cmd_record_review,
     "review": cmd_review,
     "freeze": cmd_freeze,
+    "agent-env": cmd_agent_env,
+    "smoke": cmd_smoke,
 }
 
 
@@ -319,6 +433,36 @@ def build_parser() -> argparse.ArgumentParser:
 
     commands.add_parser("review", help="write eval/tasks/REVIEW.md")
     commands.add_parser("freeze", help="check every precondition and write the manifest")
+
+    agent_env = commands.add_parser(
+        "agent-env", help="check (or --create) the agent's Python environment, .venv-agent"
+    )
+    agent_env.add_argument("--create", action="store_true", help="build .venv-agent first")
+
+    smoke_cmd = commands.add_parser("smoke", help="the isolation smoke test (agent runs)")
+    smoke_cmd.add_argument(
+        "--sessions", nargs="+", default=list(smoke.SESSIONS), choices=list(smoke.SESSIONS)
+    )
+    smoke_cmd.add_argument("--task", default="netaddr-d01", help="dev task whose base to use")
+    smoke_cmd.add_argument("--model", default="claude-haiku-5-5")
+    smoke_cmd.add_argument("--max-turns", type=int, default=20)
+    smoke_cmd.add_argument("--timeout", type=float, default=300.0, help="wall clock per session, s")
+    smoke_cmd.add_argument("--budget", type=float, default=0.5, help="--max-budget-usd per session")
+    smoke_cmd.add_argument("--run-id", help="add the sessions to this existing run")
+    smoke_cmd.add_argument(
+        "--block-reads",
+        action="store_true",
+        help="also set permissions.blockReadsOutsideWorkingDirectories",
+    )
+    mode = smoke_cmd.add_mutually_exclusive_group()
+    mode.add_argument("--preflight-only", action="store_true", help="checks with no model call")
+    mode.add_argument("--dry-run", action="store_true", help="print the commands, run nothing")
+    mode.add_argument(
+        "--reevaluate", metavar="RUN_ID", help="judge a run again from its saved logs only"
+    )
+    mode.add_argument(
+        "--allow-agent-runs", action="store_true", help="really start the Claude Code sessions"
+    )
     return parser
 
 

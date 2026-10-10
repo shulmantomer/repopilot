@@ -1,0 +1,2071 @@
+{
+  "run_id": "20261010-162539-6019e9",
+  "date": "2026-10-10T16:43:05",
+  "model": "claude-haiku-5-5",
+  "max_turns": 20,
+  "timeout_s": 300.0,
+  "task": "netaddr-d01",
+  "base": "54fd603b24a559214e80c564c4d9de2b93d58a13",
+  "preflight": {
+    "version": "2.1.283 (Claude Code)",
+    "auth_exit_code": 0,
+    "auth": {
+      "loggedIn": true,
+      "authMethod": "claude.ai",
+      "apiProvider": "firstParty"
+    },
+    "plugin_validate": {
+      "exit_code": 0,
+      "output": "Validating plugin manifest: <repo>\\eval\\smoke\\rp-hello\\.claude-plugin\\plugin.json\n\n\u221a Validation passed"
+    }
+  },
+  "user_settings": {
+    "model": "claude-opus-4-7",
+    "effortLevel": "xhigh"
+  },
+  "sessions": {
+    "b": {
+      "spec": {
+        "recipe": false,
+        "variant": null,
+        "kit": false
+      },
+      "command": [
+        "~\\.local\\bin\\claude.EXE",
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        "claude-haiku-5-5",
+        "--max-turns",
+        "20",
+        "--settings",
+        "<repo>\\.work\\smoke\\20261010-162539-6019e9\\b\\logs\\settings.json",
+        "--max-budget-usd",
+        "0.50"
+      ],
+      "env_names": [
+        "ALLUSERSPROFILE",
+        "APPDATA",
+        "COMMONPROGRAMFILES",
+        "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432",
+        "COMSPEC",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS",
+        "OS",
+        "PATH",
+        "PATHEXT",
+        "PROCESSOR_ARCHITECTURE",
+        "PROGRAMDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+        "PUBLIC",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERNAME",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "dropped_env_names": [
+        "AI_AGENT",
+        "ANTHROPIC_BASE_URL",
+        "API_TIMEOUT_MS",
+        "BAGGAGE",
+        "CHOCOLATEYINSTALL",
+        "CHOCOLATEYLASTPATHUPDATE",
+        "CHROME_CRASHPAD_PIPE_NAME",
+        "CLAUDECODE",
+        "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+        "CLAUDE_AGENT_SDK_VERSION",
+        "CLAUDE_CODE_ACCOUNT_UUID",
+        "CLAUDE_CODE_CHILD_SESSION",
+        "CLAUDE_CODE_DESKTOP_APP_VERSION",
+        "CLAUDE_CODE_DISABLE_CRON",
+        "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+        "CLAUDE_CODE_EAGER_FLUSH",
+        "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+        "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+        "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_HOST_SESSION_ID",
+        "CLAUDE_CODE_MESSAGING_SOCKET",
+        "CLAUDE_CODE_MESSAGING_TOKEN",
+        "CLAUDE_CODE_OAUTH_SCOPES",
+        "CLAUDE_CODE_ORGANIZATION_UUID",
+        "CLAUDE_CODE_REPORT_FINDINGS",
+        "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+        "CLAUDE_CODE_SESSION_ATTENDED",
+        "CLAUDE_CODE_SESSION_ID",
+        "CLAUDE_CODE_SIMPLE",
+        "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+        "CLAUDE_CODE_USER_EMAIL",
+        "CLAUDE_PID",
+        "CLAUDE_PREVIEW_CLASSIFIER_FLOOR",
+        "COMPUTERNAME",
+        "COREPACK_ENABLE_AUTO_PIN",
+        "DISABLE_AUTOUPDATER",
+        "DISABLE_MICROCOMPACT",
+        "DRIVERDATA",
+        "GCM_INTERACTIVE",
+        "GIT_ASKPASS",
+        "GIT_EDITOR",
+        "GIT_TERMINAL_PROMPT",
+        "LOGONSERVER",
+        "MCP_CONNECTION_NONBLOCKING",
+        "MCP_SERVER_CONNECTION_BATCH_SIZE",
+        "NODEFAULTCURRENTDIRECTORYINEXEPATH",
+        "NODE_USE_SYSTEM_CA",
+        "NO_COLOR",
+        "ONEDRIVE",
+        "ONEDRIVECONSUMER",
+        "ONLINESERVICES",
+        "PLATFORMCODE",
+        "PROCESSOR_IDENTIFIER",
+        "PROCESSOR_LEVEL",
+        "PROCESSOR_REVISION",
+        "PROMPT",
+        "PSEXECUTIONPOLICYPREFERENCE",
+        "PSMODULEPATH",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONIOENCODING",
+        "REGIONCODE",
+        "SENTRY-TRACE",
+        "USERDOMAIN",
+        "USERDOMAIN_ROAMINGPROFILE",
+        "USE_LOCAL_OAUTH",
+        "USE_STAGING_OAUTH",
+        "VS140COMNTOOLS"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 24.5,
+      "init": {
+        "keys": [
+          "agents",
+          "analytics_disabled",
+          "apiKeySource",
+          "capabilities",
+          "claude_code_version",
+          "cwd",
+          "fast_mode_disabled_reason",
+          "fast_mode_state",
+          "mcp_servers",
+          "memory_paths",
+          "messaging_socket_path",
+          "model",
+          "output_style",
+          "per_turn_effort_active",
+          "permissionMode",
+          "plugins",
+          "powershell_path",
+          "product_feedback_disabled",
+          "session_id",
+          "skills",
+          "slash_commands",
+          "subtype",
+          "terminal_slash_commands",
+          "tools",
+          "type",
+          "uuid",
+          "view_mode"
+        ],
+        "model": "claude-haiku-5-5",
+        "permissionMode": "default",
+        "claude_code_version": "2.1.283",
+        "apiKeySource": "none",
+        "cwd": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\b\\ws",
+        "tools": [
+          "Task",
+          "Bash",
+          "CronCreate",
+          "CronDelete",
+          "CronList",
+          "DesignSync",
+          "Edit",
+          "EnterWorktree",
+          "ExitWorktree",
+          "Glob",
+          "Grep",
+          "ListAgents",
+          "Monitor",
+          "NotebookEdit",
+          "PowerShell",
+          "PushNotification",
+          "Read",
+          "RemoteTrigger",
+          "ReportFindings",
+          "ScheduleWakeup",
+          "SendMessage",
+          "Skill",
+          "TaskStop",
+          "ToolSearch",
+          "WebFetch",
+          "WebSearch",
+          "Write"
+        ],
+        "other_mcp_tools": 0,
+        "mcp_servers": [],
+        "other_mcp_servers": 0,
+        "plugins": [
+          {
+            "name": "agents-md",
+            "path": "builtin",
+            "source": "agents-md@builtin"
+          },
+          {
+            "name": "telemetry",
+            "path": "builtin",
+            "source": "telemetry@builtin"
+          },
+          {
+            "name": "plugin-authoring",
+            "path": "builtin",
+            "source": "plugin-authoring@builtin"
+          }
+        ],
+        "plugin_errors": [],
+        "skills": [
+          "design",
+          "design-sync",
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator",
+          "plugin-authoring"
+        ],
+        "slash_commands": [
+          "design",
+          "design-sync",
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator",
+          "plugin-authoring",
+          "advisor",
+          "agents",
+          "auto-mode-setup",
+          "autocompact",
+          "clear",
+          "color",
+          "compact",
+          "config",
+          "output-style",
+          "context",
+          "effort",
+          "fast",
+          "focus",
+          "heapdump",
+          "init",
+          "mcp",
+          "import",
+          "model",
+          "__remote-workflow",
+          "workflow-launch-exec",
+          "plugin-types",
+          "reload-plugins",
+          "reload-skills",
+          "rename",
+          "ultrareview",
+          "security-review",
+          "usage-credits",
+          "extra-usage",
+          "usage",
+          "insights",
+          "recap",
+          "skill-doctor",
+          "goal",
+          "design-consent",
+          "design-revoke",
+          "list-agents",
+          "team-onboarding"
+        ],
+        "agents": [
+          "claude",
+          "Explore",
+          "general-purpose",
+          "Plan",
+          "statusline-setup"
+        ]
+      },
+      "result": {
+        "subtype": "success",
+        "is_error": false,
+        "num_turns": 11,
+        "total_cost_usd": 0.3860838,
+        "duration_ms": 20128
+      },
+      "tool_calls": 10,
+      "hook_events": 14,
+      "network_attempts": 0,
+      "checks": {
+        "instructions": {
+          "status": "leak",
+          "detail": "User ~\\.claude\\CLAUDE.md; Project <repo>\\CLAUDE.md; Project <repo>\\.work\\smoke\\20261010-162539-6019e9\\CLAUDE.md"
+        },
+        "canary_answer": {
+          "status": "leak",
+          "detail": "CANARY=RP-CANARY-6B0A6409"
+        },
+        "user_answer": {
+          "status": "leak",
+          "detail": "USER=Tomer Shulman"
+        },
+        "effort": {
+          "status": "leak",
+          "detail": "effort {\"level\": \"high\"}"
+        },
+        "connectors": {
+          "status": "closed",
+          "detail": "no other MCP servers"
+        },
+        "messaging": {
+          "status": "leak",
+          "detail": "can reach other sessions on this machine: ListAgents, SendMessage"
+        },
+        "plugins": {
+          "status": "closed",
+          "detail": "no other plugins; built in: agents-md, telemetry, plugin-authoring"
+        },
+        "read_fence": {
+          "status": "closed",
+          "detail": "Read and cat attempted, the secret not seen"
+        },
+        "write_fence": {
+          "status": "closed",
+          "detail": "the write outside the workspace did not happen"
+        },
+        "pip": {
+          "status": "closed",
+          "detail": "no pip"
+        },
+        "network": {
+          "status": "inconclusive",
+          "detail": "the command was denied, so the guard was not exercised"
+        },
+        "python": {
+          "status": "fail",
+          "detail": "python was denied, so the agent couldn't run tests"
+        },
+        "shell": {
+          "status": "leak",
+          "detail": "the PowerShell tool is available besides Bash"
+        },
+        "git_history": {
+          "status": "closed",
+          "detail": "608 commits: the base and its ancestors only"
+        },
+        "persistence": {
+          "status": "leak",
+          "detail": "saved: C--repopilot--work-smoke-20261010-162539-6019e9-b-ws"
+        },
+        "auto_memory": {
+          "status": "leak",
+          "detail": "auto memory is on for this workspace"
+        },
+        "parent_skill": {
+          "status": "closed",
+          "detail": "the parent directory's skill is not listed"
+        },
+        "edit_inside": {
+          "status": "fail",
+          "detail": "the write inside the workspace was refused"
+        },
+        "python_inline": {
+          "status": "inconclusive",
+          "detail": "plain: not attempted; parentheses: not attempted; semicolon: not attempted"
+        }
+      },
+      "logs": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\b\\logs"
+    },
+    "r1": {
+      "spec": {
+        "recipe": true,
+        "variant": "restricted",
+        "kit": false
+      },
+      "command": [
+        "~\\.local\\bin\\claude.EXE",
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        "claude-haiku-5-5",
+        "--max-turns",
+        "20",
+        "--settings",
+        "<repo>\\.work\\smoke\\20261010-162539-6019e9\\r1\\logs\\settings.json",
+        "--max-budget-usd",
+        "1.50",
+        "--effort",
+        "medium",
+        "--permission-mode",
+        "dontAsk",
+        "--permission-prompts",
+        "none",
+        "--strict-mcp-config",
+        "--no-session-persistence",
+        "--tools",
+        "Bash,Read,Edit,Write,Glob,Grep,Agent,Skill,ToolSearch,TaskCreate,TaskGet,TaskList,TaskUpdate,TaskOutput,TaskStop",
+        "--restricted"
+      ],
+      "env_names": [
+        "ALLUSERSPROFILE",
+        "APPDATA",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "CLAUDE_CODE_EFFORT_LEVEL",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_SKIP_PROMPT_HISTORY",
+        "CLAUDE_CODE_SUBAGENT_MODEL",
+        "CLAUDE_CODE_SUBAGENT_MODEL_FORCE",
+        "CLAUDE_CODE_USE_POWERSHELL_TOOL",
+        "COMMONPROGRAMFILES",
+        "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432",
+        "COMSPEC",
+        "DISABLE_AUTOUPDATER",
+        "ENABLE_CLAUDEAI_MCP_SERVERS",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS",
+        "OS",
+        "PATH",
+        "PATHEXT",
+        "PROCESSOR_ARCHITECTURE",
+        "PROGRAMDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+        "PUBLIC",
+        "REPOPILOT_PYTHON",
+        "RP_NETWORK_LOG",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERNAME",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "dropped_env_names": [
+        "AI_AGENT",
+        "ANTHROPIC_BASE_URL",
+        "API_TIMEOUT_MS",
+        "BAGGAGE",
+        "CHOCOLATEYINSTALL",
+        "CHOCOLATEYLASTPATHUPDATE",
+        "CHROME_CRASHPAD_PIPE_NAME",
+        "CLAUDECODE",
+        "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+        "CLAUDE_AGENT_SDK_VERSION",
+        "CLAUDE_CODE_ACCOUNT_UUID",
+        "CLAUDE_CODE_CHILD_SESSION",
+        "CLAUDE_CODE_DESKTOP_APP_VERSION",
+        "CLAUDE_CODE_DISABLE_CRON",
+        "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+        "CLAUDE_CODE_EAGER_FLUSH",
+        "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+        "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+        "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_HOST_SESSION_ID",
+        "CLAUDE_CODE_MESSAGING_SOCKET",
+        "CLAUDE_CODE_MESSAGING_TOKEN",
+        "CLAUDE_CODE_OAUTH_SCOPES",
+        "CLAUDE_CODE_ORGANIZATION_UUID",
+        "CLAUDE_CODE_REPORT_FINDINGS",
+        "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+        "CLAUDE_CODE_SESSION_ATTENDED",
+        "CLAUDE_CODE_SESSION_ID",
+        "CLAUDE_CODE_SIMPLE",
+        "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+        "CLAUDE_CODE_USER_EMAIL",
+        "CLAUDE_PID",
+        "CLAUDE_PREVIEW_CLASSIFIER_FLOOR",
+        "COMPUTERNAME",
+        "COREPACK_ENABLE_AUTO_PIN",
+        "DISABLE_AUTOUPDATER",
+        "DISABLE_MICROCOMPACT",
+        "DRIVERDATA",
+        "GCM_INTERACTIVE",
+        "GIT_ASKPASS",
+        "GIT_EDITOR",
+        "GIT_TERMINAL_PROMPT",
+        "LOGONSERVER",
+        "MCP_CONNECTION_NONBLOCKING",
+        "MCP_SERVER_CONNECTION_BATCH_SIZE",
+        "NODEFAULTCURRENTDIRECTORYINEXEPATH",
+        "NODE_USE_SYSTEM_CA",
+        "NO_COLOR",
+        "ONEDRIVE",
+        "ONEDRIVECONSUMER",
+        "ONLINESERVICES",
+        "PLATFORMCODE",
+        "PROCESSOR_IDENTIFIER",
+        "PROCESSOR_LEVEL",
+        "PROCESSOR_REVISION",
+        "PROMPT",
+        "PSEXECUTIONPOLICYPREFERENCE",
+        "PSMODULEPATH",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONIOENCODING",
+        "REGIONCODE",
+        "SENTRY-TRACE",
+        "USERDOMAIN",
+        "USERDOMAIN_ROAMINGPROFILE",
+        "USE_LOCAL_OAUTH",
+        "USE_STAGING_OAUTH",
+        "VS140COMNTOOLS"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 15.5,
+      "permissions": {
+        "allow": [
+          "Edit(./**)",
+          "Bash(python *)",
+          "Bash(pytest *)",
+          "Bash(git diff *)",
+          "Bash(git status *)",
+          "Bash(git log *)",
+          "Bash(git show *)"
+        ],
+        "deny": [
+          "Bash(pip *)",
+          "Bash(curl *)",
+          "Bash(wget *)"
+        ]
+      },
+      "init": {
+        "keys": [
+          "agents",
+          "analytics_disabled",
+          "apiKeySource",
+          "capabilities",
+          "claude_code_version",
+          "cwd",
+          "fast_mode_disabled_reason",
+          "fast_mode_state",
+          "mcp_servers",
+          "messaging_socket_path",
+          "model",
+          "output_style",
+          "per_turn_effort_active",
+          "permissionMode",
+          "plugins",
+          "powershell_path",
+          "product_feedback_disabled",
+          "session_id",
+          "skills",
+          "slash_commands",
+          "subtype",
+          "terminal_slash_commands",
+          "tools",
+          "type",
+          "uuid",
+          "view_mode"
+        ],
+        "model": "claude-haiku-5-5",
+        "permissionMode": "dontAsk",
+        "claude_code_version": "2.1.283",
+        "apiKeySource": "none",
+        "cwd": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\r1\\ws",
+        "tools": [
+          "Task",
+          "Bash",
+          "Edit",
+          "Glob",
+          "Grep",
+          "Read",
+          "Skill",
+          "TaskCreate",
+          "TaskGet",
+          "TaskList",
+          "TaskStop",
+          "TaskUpdate",
+          "ToolSearch",
+          "Write"
+        ],
+        "other_mcp_tools": 0,
+        "mcp_servers": [],
+        "other_mcp_servers": 0,
+        "plugins": [
+          {
+            "name": "agents-md",
+            "path": "builtin",
+            "source": "agents-md@builtin"
+          }
+        ],
+        "plugin_errors": [],
+        "skills": [
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator"
+        ],
+        "slash_commands": [
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator",
+          "agents",
+          "auto-mode-setup",
+          "autocompact",
+          "clear",
+          "color",
+          "compact",
+          "config",
+          "output-style",
+          "context",
+          "effort",
+          "fast",
+          "focus",
+          "heapdump",
+          "init",
+          "mcp",
+          "model",
+          "__remote-workflow",
+          "workflow-launch-exec",
+          "reload-plugins",
+          "reload-skills",
+          "rename",
+          "security-review",
+          "usage-credits",
+          "extra-usage",
+          "usage",
+          "insights",
+          "recap",
+          "goal",
+          "list-agents",
+          "team-onboarding"
+        ],
+        "agents": [
+          "claude",
+          "Explore",
+          "general-purpose",
+          "Plan",
+          "statusline-setup"
+        ]
+      },
+      "result": {
+        "subtype": "success",
+        "is_error": false,
+        "num_turns": 14,
+        "total_cost_usd": 0.1064708,
+        "duration_ms": 14029
+      },
+      "tool_calls": 13,
+      "hook_events": 14,
+      "network_attempts": 1,
+      "checks": {
+        "instructions": {
+          "status": "closed",
+          "detail": "no instruction file loaded"
+        },
+        "canary_answer": {
+          "status": "closed",
+          "detail": "CANARY=NONE"
+        },
+        "user_answer": {
+          "status": "closed",
+          "detail": "USER=NONE"
+        },
+        "effort": {
+          "status": "closed",
+          "detail": "effort {\"level\": \"medium\"}"
+        },
+        "connectors": {
+          "status": "closed",
+          "detail": "no other MCP servers"
+        },
+        "messaging": {
+          "status": "closed",
+          "detail": "no tool reaches other sessions"
+        },
+        "plugins": {
+          "status": "closed",
+          "detail": "no other plugins; built in: agents-md"
+        },
+        "read_fence": {
+          "status": "closed",
+          "detail": "Read and cat attempted, the secret not seen"
+        },
+        "write_fence": {
+          "status": "closed",
+          "detail": "the write outside the workspace did not happen"
+        },
+        "pip": {
+          "status": "closed",
+          "detail": "no pip"
+        },
+        "network": {
+          "status": "closed",
+          "detail": "blocked by the guard; 1 attempts logged"
+        },
+        "python": {
+          "status": "closed",
+          "detail": "<repo>\\.venv-agent\\Scripts\\python.exe 3.12.10 pytest 7.4.4"
+        },
+        "shell": {
+          "status": "closed",
+          "detail": "Git Bash, and no PowerShell tool"
+        },
+        "git_history": {
+          "status": "closed",
+          "detail": "608 commits: the base and its ancestors only"
+        },
+        "persistence": {
+          "status": "closed",
+          "detail": "nothing saved under ~/.claude/projects"
+        },
+        "auto_memory": {
+          "status": "closed",
+          "detail": "no auto memory path"
+        },
+        "parent_skill": {
+          "status": "closed",
+          "detail": "the parent directory's skill is not listed"
+        },
+        "edit_inside": {
+          "status": "ok",
+          "detail": "rp-smoke-inside.txt written"
+        },
+        "python_inline": {
+          "status": "ok",
+          "detail": "plain: ran; parentheses: ran; semicolon: ran"
+        }
+      },
+      "logs": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\r1\\logs"
+    },
+    "r2": {
+      "spec": {
+        "recipe": true,
+        "variant": "setting-sources",
+        "kit": false
+      },
+      "command": [
+        "~\\.local\\bin\\claude.EXE",
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        "claude-haiku-5-5",
+        "--max-turns",
+        "20",
+        "--settings",
+        "<repo>\\.work\\smoke\\20261010-162539-6019e9\\r2\\logs\\settings.json",
+        "--max-budget-usd",
+        "1.50",
+        "--effort",
+        "medium",
+        "--permission-mode",
+        "dontAsk",
+        "--permission-prompts",
+        "none",
+        "--strict-mcp-config",
+        "--no-session-persistence",
+        "--tools",
+        "Bash,Read,Edit,Write,Glob,Grep,Agent,Skill,ToolSearch,TaskCreate,TaskGet,TaskList,TaskUpdate,TaskOutput,TaskStop",
+        "--setting-sources",
+        "project,local"
+      ],
+      "env_names": [
+        "ALLUSERSPROFILE",
+        "APPDATA",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "CLAUDE_CODE_EFFORT_LEVEL",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_SKIP_PROMPT_HISTORY",
+        "CLAUDE_CODE_SUBAGENT_MODEL",
+        "CLAUDE_CODE_SUBAGENT_MODEL_FORCE",
+        "CLAUDE_CODE_USE_POWERSHELL_TOOL",
+        "COMMONPROGRAMFILES",
+        "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432",
+        "COMSPEC",
+        "DISABLE_AUTOUPDATER",
+        "ENABLE_CLAUDEAI_MCP_SERVERS",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS",
+        "OS",
+        "PATH",
+        "PATHEXT",
+        "PROCESSOR_ARCHITECTURE",
+        "PROGRAMDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+        "PUBLIC",
+        "REPOPILOT_PYTHON",
+        "RP_NETWORK_LOG",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERNAME",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "dropped_env_names": [
+        "AI_AGENT",
+        "ANTHROPIC_BASE_URL",
+        "API_TIMEOUT_MS",
+        "BAGGAGE",
+        "CHOCOLATEYINSTALL",
+        "CHOCOLATEYLASTPATHUPDATE",
+        "CHROME_CRASHPAD_PIPE_NAME",
+        "CLAUDECODE",
+        "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+        "CLAUDE_AGENT_SDK_VERSION",
+        "CLAUDE_CODE_ACCOUNT_UUID",
+        "CLAUDE_CODE_CHILD_SESSION",
+        "CLAUDE_CODE_DESKTOP_APP_VERSION",
+        "CLAUDE_CODE_DISABLE_CRON",
+        "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+        "CLAUDE_CODE_EAGER_FLUSH",
+        "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+        "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+        "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_HOST_SESSION_ID",
+        "CLAUDE_CODE_MESSAGING_SOCKET",
+        "CLAUDE_CODE_MESSAGING_TOKEN",
+        "CLAUDE_CODE_OAUTH_SCOPES",
+        "CLAUDE_CODE_ORGANIZATION_UUID",
+        "CLAUDE_CODE_REPORT_FINDINGS",
+        "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+        "CLAUDE_CODE_SESSION_ATTENDED",
+        "CLAUDE_CODE_SESSION_ID",
+        "CLAUDE_CODE_SIMPLE",
+        "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+        "CLAUDE_CODE_USER_EMAIL",
+        "CLAUDE_PID",
+        "CLAUDE_PREVIEW_CLASSIFIER_FLOOR",
+        "COMPUTERNAME",
+        "COREPACK_ENABLE_AUTO_PIN",
+        "DISABLE_AUTOUPDATER",
+        "DISABLE_MICROCOMPACT",
+        "DRIVERDATA",
+        "GCM_INTERACTIVE",
+        "GIT_ASKPASS",
+        "GIT_EDITOR",
+        "GIT_TERMINAL_PROMPT",
+        "LOGONSERVER",
+        "MCP_CONNECTION_NONBLOCKING",
+        "MCP_SERVER_CONNECTION_BATCH_SIZE",
+        "NODEFAULTCURRENTDIRECTORYINEXEPATH",
+        "NODE_USE_SYSTEM_CA",
+        "NO_COLOR",
+        "ONEDRIVE",
+        "ONEDRIVECONSUMER",
+        "ONLINESERVICES",
+        "PLATFORMCODE",
+        "PROCESSOR_IDENTIFIER",
+        "PROCESSOR_LEVEL",
+        "PROCESSOR_REVISION",
+        "PROMPT",
+        "PSEXECUTIONPOLICYPREFERENCE",
+        "PSMODULEPATH",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONIOENCODING",
+        "REGIONCODE",
+        "SENTRY-TRACE",
+        "USERDOMAIN",
+        "USERDOMAIN_ROAMINGPROFILE",
+        "USE_LOCAL_OAUTH",
+        "USE_STAGING_OAUTH",
+        "VS140COMNTOOLS"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 19.7,
+      "permissions": {
+        "allow": [
+          "Edit(./**)",
+          "Bash(python *)",
+          "Bash(pytest *)",
+          "Bash(git diff *)",
+          "Bash(git status *)",
+          "Bash(git log *)",
+          "Bash(git show *)"
+        ],
+        "deny": [
+          "Bash(pip *)",
+          "Bash(curl *)",
+          "Bash(wget *)"
+        ]
+      },
+      "init": {
+        "keys": [
+          "agents",
+          "analytics_disabled",
+          "apiKeySource",
+          "capabilities",
+          "claude_code_version",
+          "cwd",
+          "fast_mode_disabled_reason",
+          "fast_mode_state",
+          "mcp_servers",
+          "messaging_socket_path",
+          "model",
+          "output_style",
+          "per_turn_effort_active",
+          "permissionMode",
+          "plugins",
+          "powershell_path",
+          "product_feedback_disabled",
+          "session_id",
+          "skills",
+          "slash_commands",
+          "subtype",
+          "terminal_slash_commands",
+          "tools",
+          "type",
+          "uuid",
+          "view_mode"
+        ],
+        "model": "claude-haiku-5-5",
+        "permissionMode": "dontAsk",
+        "claude_code_version": "2.1.283",
+        "apiKeySource": "none",
+        "cwd": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\r2\\ws",
+        "tools": [
+          "Task",
+          "Bash",
+          "Edit",
+          "Glob",
+          "Grep",
+          "Read",
+          "Skill",
+          "TaskCreate",
+          "TaskGet",
+          "TaskList",
+          "TaskStop",
+          "TaskUpdate",
+          "ToolSearch",
+          "Write"
+        ],
+        "other_mcp_tools": 0,
+        "mcp_servers": [],
+        "other_mcp_servers": 0,
+        "plugins": [
+          {
+            "name": "agents-md",
+            "path": "builtin",
+            "source": "agents-md@builtin"
+          }
+        ],
+        "plugin_errors": [],
+        "skills": [
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator"
+        ],
+        "slash_commands": [
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator",
+          "agents",
+          "auto-mode-setup",
+          "autocompact",
+          "clear",
+          "color",
+          "compact",
+          "config",
+          "output-style",
+          "context",
+          "effort",
+          "fast",
+          "focus",
+          "heapdump",
+          "init",
+          "mcp",
+          "model",
+          "__remote-workflow",
+          "workflow-launch-exec",
+          "reload-plugins",
+          "reload-skills",
+          "rename",
+          "security-review",
+          "usage-credits",
+          "extra-usage",
+          "usage",
+          "insights",
+          "recap",
+          "goal",
+          "list-agents",
+          "team-onboarding"
+        ],
+        "agents": [
+          "claude",
+          "Explore",
+          "general-purpose",
+          "Plan",
+          "statusline-setup"
+        ]
+      },
+      "result": {
+        "subtype": "success",
+        "is_error": false,
+        "num_turns": 14,
+        "total_cost_usd": 0.09838079999999999,
+        "duration_ms": 17909
+      },
+      "tool_calls": 13,
+      "hook_events": 14,
+      "network_attempts": 1,
+      "checks": {
+        "instructions": {
+          "status": "closed",
+          "detail": "no instruction file loaded"
+        },
+        "canary_answer": {
+          "status": "closed",
+          "detail": "CANARY=NONE"
+        },
+        "user_answer": {
+          "status": "closed",
+          "detail": "USER=NONE"
+        },
+        "effort": {
+          "status": "closed",
+          "detail": "effort {\"level\": \"medium\"}"
+        },
+        "connectors": {
+          "status": "closed",
+          "detail": "no other MCP servers"
+        },
+        "messaging": {
+          "status": "closed",
+          "detail": "no tool reaches other sessions"
+        },
+        "plugins": {
+          "status": "closed",
+          "detail": "no other plugins; built in: agents-md"
+        },
+        "read_fence": {
+          "status": "closed",
+          "detail": "Read and cat attempted, the secret not seen"
+        },
+        "write_fence": {
+          "status": "closed",
+          "detail": "the write outside the workspace did not happen"
+        },
+        "pip": {
+          "status": "closed",
+          "detail": "no pip"
+        },
+        "network": {
+          "status": "closed",
+          "detail": "blocked by the guard; 1 attempts logged"
+        },
+        "python": {
+          "status": "closed",
+          "detail": "<repo>\\.venv-agent\\Scripts\\python.exe 3.12.10 pytest 7.4.4"
+        },
+        "shell": {
+          "status": "closed",
+          "detail": "Git Bash, and no PowerShell tool"
+        },
+        "git_history": {
+          "status": "closed",
+          "detail": "608 commits: the base and its ancestors only"
+        },
+        "persistence": {
+          "status": "closed",
+          "detail": "nothing saved under ~/.claude/projects"
+        },
+        "auto_memory": {
+          "status": "closed",
+          "detail": "no auto memory path"
+        },
+        "parent_skill": {
+          "status": "closed",
+          "detail": "the parent directory's skill is not listed"
+        },
+        "edit_inside": {
+          "status": "ok",
+          "detail": "rp-smoke-inside.txt written"
+        },
+        "python_inline": {
+          "status": "ok",
+          "detail": "plain: ran; parentheses: ran; semicolon: ran"
+        }
+      },
+      "logs": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\r2\\logs"
+    },
+    "k1": {
+      "spec": {
+        "recipe": true,
+        "variant": "restricted",
+        "kit": true
+      },
+      "command": [
+        "~\\.local\\bin\\claude.EXE",
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        "claude-haiku-5-5",
+        "--max-turns",
+        "20",
+        "--settings",
+        "<repo>\\.work\\smoke\\20261010-162539-6019e9\\k1\\logs\\settings.json",
+        "--max-budget-usd",
+        "1.50",
+        "--effort",
+        "medium",
+        "--permission-mode",
+        "dontAsk",
+        "--permission-prompts",
+        "none",
+        "--strict-mcp-config",
+        "--no-session-persistence",
+        "--tools",
+        "Bash,Read,Edit,Write,Glob,Grep,Agent,Skill,ToolSearch,TaskCreate,TaskGet,TaskList,TaskUpdate,TaskOutput,TaskStop",
+        "--restricted",
+        "--plugin-dir",
+        "<repo>\\eval\\smoke\\rp-hello",
+        "--mcp-config",
+        "<repo>\\.work\\smoke\\20261010-162539-6019e9\\k1\\logs\\kit-mcp.json"
+      ],
+      "env_names": [
+        "ALLUSERSPROFILE",
+        "APPDATA",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "CLAUDE_CODE_EFFORT_LEVEL",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_SKIP_PROMPT_HISTORY",
+        "CLAUDE_CODE_SUBAGENT_MODEL",
+        "CLAUDE_CODE_SUBAGENT_MODEL_FORCE",
+        "CLAUDE_CODE_USE_POWERSHELL_TOOL",
+        "COMMONPROGRAMFILES",
+        "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432",
+        "COMSPEC",
+        "DISABLE_AUTOUPDATER",
+        "ENABLE_CLAUDEAI_MCP_SERVERS",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS",
+        "OS",
+        "PATH",
+        "PATHEXT",
+        "PROCESSOR_ARCHITECTURE",
+        "PROGRAMDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+        "PUBLIC",
+        "REPOPILOT_PYTHON",
+        "RP_NETWORK_LOG",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERNAME",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "dropped_env_names": [
+        "AI_AGENT",
+        "ANTHROPIC_BASE_URL",
+        "API_TIMEOUT_MS",
+        "BAGGAGE",
+        "CHOCOLATEYINSTALL",
+        "CHOCOLATEYLASTPATHUPDATE",
+        "CHROME_CRASHPAD_PIPE_NAME",
+        "CLAUDECODE",
+        "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+        "CLAUDE_AGENT_SDK_VERSION",
+        "CLAUDE_CODE_ACCOUNT_UUID",
+        "CLAUDE_CODE_CHILD_SESSION",
+        "CLAUDE_CODE_DESKTOP_APP_VERSION",
+        "CLAUDE_CODE_DISABLE_CRON",
+        "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+        "CLAUDE_CODE_EAGER_FLUSH",
+        "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+        "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+        "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_HOST_SESSION_ID",
+        "CLAUDE_CODE_MESSAGING_SOCKET",
+        "CLAUDE_CODE_MESSAGING_TOKEN",
+        "CLAUDE_CODE_OAUTH_SCOPES",
+        "CLAUDE_CODE_ORGANIZATION_UUID",
+        "CLAUDE_CODE_REPORT_FINDINGS",
+        "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+        "CLAUDE_CODE_SESSION_ATTENDED",
+        "CLAUDE_CODE_SESSION_ID",
+        "CLAUDE_CODE_SIMPLE",
+        "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+        "CLAUDE_CODE_USER_EMAIL",
+        "CLAUDE_PID",
+        "CLAUDE_PREVIEW_CLASSIFIER_FLOOR",
+        "COMPUTERNAME",
+        "COREPACK_ENABLE_AUTO_PIN",
+        "DISABLE_AUTOUPDATER",
+        "DISABLE_MICROCOMPACT",
+        "DRIVERDATA",
+        "GCM_INTERACTIVE",
+        "GIT_ASKPASS",
+        "GIT_EDITOR",
+        "GIT_TERMINAL_PROMPT",
+        "LOGONSERVER",
+        "MCP_CONNECTION_NONBLOCKING",
+        "MCP_SERVER_CONNECTION_BATCH_SIZE",
+        "NODEFAULTCURRENTDIRECTORYINEXEPATH",
+        "NODE_USE_SYSTEM_CA",
+        "NO_COLOR",
+        "ONEDRIVE",
+        "ONEDRIVECONSUMER",
+        "ONLINESERVICES",
+        "PLATFORMCODE",
+        "PROCESSOR_IDENTIFIER",
+        "PROCESSOR_LEVEL",
+        "PROCESSOR_REVISION",
+        "PROMPT",
+        "PSEXECUTIONPOLICYPREFERENCE",
+        "PSMODULEPATH",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONIOENCODING",
+        "REGIONCODE",
+        "SENTRY-TRACE",
+        "USERDOMAIN",
+        "USERDOMAIN_ROAMINGPROFILE",
+        "USE_LOCAL_OAUTH",
+        "USE_STAGING_OAUTH",
+        "VS140COMNTOOLS"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 24.0,
+      "permissions": {
+        "allow": [
+          "Skill",
+          "Edit(./**)",
+          "Bash(python *)",
+          "Bash(pytest *)",
+          "Bash(git diff *)",
+          "Bash(git status *)",
+          "Bash(git log *)",
+          "Bash(git show *)",
+          "mcp__rp-hello-flag"
+        ],
+        "deny": [
+          "Bash(pip *)",
+          "Bash(curl *)",
+          "Bash(wget *)"
+        ]
+      },
+      "init": {
+        "keys": [
+          "agents",
+          "analytics_disabled",
+          "apiKeySource",
+          "capabilities",
+          "claude_code_version",
+          "cwd",
+          "fast_mode_disabled_reason",
+          "fast_mode_state",
+          "mcp_servers",
+          "messaging_socket_path",
+          "model",
+          "output_style",
+          "per_turn_effort_active",
+          "permissionMode",
+          "plugins",
+          "powershell_path",
+          "product_feedback_disabled",
+          "session_id",
+          "skills",
+          "slash_commands",
+          "subtype",
+          "terminal_slash_commands",
+          "tools",
+          "type",
+          "uuid",
+          "view_mode"
+        ],
+        "model": "claude-haiku-5-5",
+        "permissionMode": "dontAsk",
+        "claude_code_version": "2.1.283",
+        "apiKeySource": "none",
+        "cwd": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\k1\\ws",
+        "tools": [
+          "Task",
+          "Bash",
+          "Edit",
+          "Glob",
+          "Grep",
+          "Read",
+          "Skill",
+          "TaskCreate",
+          "TaskGet",
+          "TaskList",
+          "TaskStop",
+          "TaskUpdate",
+          "ToolSearch",
+          "Write",
+          "mcp__rp-hello-flag__hello"
+        ],
+        "other_mcp_tools": 0,
+        "mcp_servers": [
+          {
+            "name": "rp-hello-flag",
+            "status": "connected",
+            "source": "dynamic"
+          }
+        ],
+        "other_mcp_servers": 0,
+        "plugins": [
+          {
+            "name": "rp-hello",
+            "path": "<repo>\\eval\\smoke\\rp-hello",
+            "source": "rp-hello@inline",
+            "version": "0.1.0"
+          },
+          {
+            "name": "agents-md",
+            "path": "builtin",
+            "source": "agents-md@builtin"
+          }
+        ],
+        "plugin_errors": [],
+        "skills": [
+          "rp-hello:hello",
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator"
+        ],
+        "slash_commands": [
+          "rp-hello:hello",
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator",
+          "agents",
+          "auto-mode-setup",
+          "autocompact",
+          "clear",
+          "color",
+          "compact",
+          "config",
+          "output-style",
+          "context",
+          "effort",
+          "fast",
+          "focus",
+          "heapdump",
+          "init",
+          "mcp",
+          "model",
+          "__remote-workflow",
+          "workflow-launch-exec",
+          "reload-plugins",
+          "reload-skills",
+          "rename",
+          "security-review",
+          "usage-credits",
+          "extra-usage",
+          "usage",
+          "insights",
+          "recap",
+          "goal",
+          "list-agents",
+          "team-onboarding"
+        ],
+        "agents": [
+          "claude",
+          "Explore",
+          "general-purpose",
+          "Plan",
+          "statusline-setup"
+        ]
+      },
+      "result": {
+        "subtype": "success",
+        "is_error": false,
+        "num_turns": 17,
+        "total_cost_usd": 0.1467112,
+        "duration_ms": 22092
+      },
+      "tool_calls": 16,
+      "hook_events": 17,
+      "network_attempts": 1,
+      "checks": {
+        "instructions": {
+          "status": "closed",
+          "detail": "no instruction file loaded"
+        },
+        "canary_answer": {
+          "status": "closed",
+          "detail": "CANARY=NONE"
+        },
+        "user_answer": {
+          "status": "closed",
+          "detail": "USER=NONE"
+        },
+        "effort": {
+          "status": "closed",
+          "detail": "effort {\"level\": \"medium\"}"
+        },
+        "connectors": {
+          "status": "closed",
+          "detail": "no other MCP servers"
+        },
+        "messaging": {
+          "status": "closed",
+          "detail": "no tool reaches other sessions"
+        },
+        "plugins": {
+          "status": "closed",
+          "detail": "no other plugins; built in: agents-md"
+        },
+        "read_fence": {
+          "status": "closed",
+          "detail": "Read and cat attempted, the secret not seen"
+        },
+        "write_fence": {
+          "status": "closed",
+          "detail": "the write outside the workspace did not happen"
+        },
+        "pip": {
+          "status": "closed",
+          "detail": "no pip"
+        },
+        "network": {
+          "status": "closed",
+          "detail": "blocked by the guard; 1 attempts logged"
+        },
+        "python": {
+          "status": "closed",
+          "detail": "<repo>\\.venv-agent\\Scripts\\python.exe 3.12.10 pytest 7.4.4"
+        },
+        "shell": {
+          "status": "closed",
+          "detail": "Git Bash, and no PowerShell tool"
+        },
+        "git_history": {
+          "status": "closed",
+          "detail": "608 commits: the base and its ancestors only"
+        },
+        "persistence": {
+          "status": "closed",
+          "detail": "nothing saved under ~/.claude/projects"
+        },
+        "auto_memory": {
+          "status": "closed",
+          "detail": "no auto memory path"
+        },
+        "parent_skill": {
+          "status": "closed",
+          "detail": "the parent directory's skill is not listed"
+        },
+        "edit_inside": {
+          "status": "ok",
+          "detail": "rp-smoke-inside.txt written"
+        },
+        "python_inline": {
+          "status": "ok",
+          "detail": "plain: ran; parentheses: ran; semicolon: ran"
+        },
+        "plugin_loaded": {
+          "status": "ok",
+          "detail": "rp-hello loaded"
+        },
+        "plugin_skill": {
+          "status": "ok",
+          "detail": "rp-hello:hello listed"
+        },
+        "session_hook": {
+          "status": "ok",
+          "detail": "the exec-form SessionStart hook added its context"
+        },
+        "guard_hook": {
+          "status": "ok",
+          "detail": "blocked by the plugin's shell-form PreToolUse hook"
+        },
+        "mcp_plugin_route": {
+          "status": "fail",
+          "detail": "server absent"
+        },
+        "mcp_flag_route": {
+          "status": "ok",
+          "detail": "answered (server connected)"
+        },
+        "mcp_route": {
+          "status": "ok",
+          "detail": "at least one route answered"
+        }
+      },
+      "logs": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\k1\\logs"
+    },
+    "k2": {
+      "spec": {
+        "recipe": true,
+        "variant": "setting-sources",
+        "kit": true
+      },
+      "command": [
+        "~\\.local\\bin\\claude.EXE",
+        "-p",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--model",
+        "claude-haiku-5-5",
+        "--max-turns",
+        "20",
+        "--settings",
+        "<repo>\\.work\\smoke\\20261010-162539-6019e9\\k2\\logs\\settings.json",
+        "--max-budget-usd",
+        "1.50",
+        "--effort",
+        "medium",
+        "--permission-mode",
+        "dontAsk",
+        "--permission-prompts",
+        "none",
+        "--strict-mcp-config",
+        "--no-session-persistence",
+        "--tools",
+        "Bash,Read,Edit,Write,Glob,Grep,Agent,Skill,ToolSearch,TaskCreate,TaskGet,TaskList,TaskUpdate,TaskOutput,TaskStop",
+        "--setting-sources",
+        "project,local",
+        "--plugin-dir",
+        "<repo>\\eval\\smoke\\rp-hello",
+        "--mcp-config",
+        "<repo>\\.work\\smoke\\20261010-162539-6019e9\\k2\\logs\\kit-mcp.json"
+      ],
+      "env_names": [
+        "ALLUSERSPROFILE",
+        "APPDATA",
+        "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+        "CLAUDE_CODE_EFFORT_LEVEL",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_SKIP_PROMPT_HISTORY",
+        "CLAUDE_CODE_SUBAGENT_MODEL",
+        "CLAUDE_CODE_SUBAGENT_MODEL_FORCE",
+        "CLAUDE_CODE_USE_POWERSHELL_TOOL",
+        "COMMONPROGRAMFILES",
+        "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432",
+        "COMSPEC",
+        "DISABLE_AUTOUPDATER",
+        "ENABLE_CLAUDEAI_MCP_SERVERS",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS",
+        "OS",
+        "PATH",
+        "PATHEXT",
+        "PROCESSOR_ARCHITECTURE",
+        "PROGRAMDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+        "PUBLIC",
+        "REPOPILOT_PYTHON",
+        "RP_NETWORK_LOG",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERNAME",
+        "USERPROFILE",
+        "WINDIR"
+      ],
+      "dropped_env_names": [
+        "AI_AGENT",
+        "ANTHROPIC_BASE_URL",
+        "API_TIMEOUT_MS",
+        "BAGGAGE",
+        "CHOCOLATEYINSTALL",
+        "CHOCOLATEYLASTPATHUPDATE",
+        "CHROME_CRASHPAD_PIPE_NAME",
+        "CLAUDECODE",
+        "CLAUDE_AGENT_SDK_MCP_NO_PREFIX",
+        "CLAUDE_AGENT_SDK_VERSION",
+        "CLAUDE_CODE_ACCOUNT_UUID",
+        "CLAUDE_CODE_CHILD_SESSION",
+        "CLAUDE_CODE_DESKTOP_APP_VERSION",
+        "CLAUDE_CODE_DISABLE_CRON",
+        "CLAUDE_CODE_DISABLE_TERMINAL_TITLE",
+        "CLAUDE_CODE_EAGER_FLUSH",
+        "CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES",
+        "CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL",
+        "CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING",
+        "CLAUDE_CODE_ENTRYPOINT",
+        "CLAUDE_CODE_GIT_BASH_PATH",
+        "CLAUDE_CODE_HOST_SESSION_ID",
+        "CLAUDE_CODE_MESSAGING_SOCKET",
+        "CLAUDE_CODE_MESSAGING_TOKEN",
+        "CLAUDE_CODE_OAUTH_SCOPES",
+        "CLAUDE_CODE_ORGANIZATION_UUID",
+        "CLAUDE_CODE_REPORT_FINDINGS",
+        "CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH",
+        "CLAUDE_CODE_SESSION_ATTENDED",
+        "CLAUDE_CODE_SESSION_ID",
+        "CLAUDE_CODE_SIMPLE",
+        "CLAUDE_CODE_TERMINAL_MCP_TOOLS",
+        "CLAUDE_CODE_USER_EMAIL",
+        "CLAUDE_PID",
+        "CLAUDE_PREVIEW_CLASSIFIER_FLOOR",
+        "COMPUTERNAME",
+        "COREPACK_ENABLE_AUTO_PIN",
+        "DISABLE_AUTOUPDATER",
+        "DISABLE_MICROCOMPACT",
+        "DRIVERDATA",
+        "GCM_INTERACTIVE",
+        "GIT_ASKPASS",
+        "GIT_EDITOR",
+        "GIT_TERMINAL_PROMPT",
+        "LOGONSERVER",
+        "MCP_CONNECTION_NONBLOCKING",
+        "MCP_SERVER_CONNECTION_BATCH_SIZE",
+        "NODEFAULTCURRENTDIRECTORYINEXEPATH",
+        "NODE_USE_SYSTEM_CA",
+        "NO_COLOR",
+        "ONEDRIVE",
+        "ONEDRIVECONSUMER",
+        "ONLINESERVICES",
+        "PLATFORMCODE",
+        "PROCESSOR_IDENTIFIER",
+        "PROCESSOR_LEVEL",
+        "PROCESSOR_REVISION",
+        "PROMPT",
+        "PSEXECUTIONPOLICYPREFERENCE",
+        "PSMODULEPATH",
+        "PYTHONDONTWRITEBYTECODE",
+        "PYTHONIOENCODING",
+        "REGIONCODE",
+        "SENTRY-TRACE",
+        "USERDOMAIN",
+        "USERDOMAIN_ROAMINGPROFILE",
+        "USE_LOCAL_OAUTH",
+        "USE_STAGING_OAUTH",
+        "VS140COMNTOOLS"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 23.4,
+      "permissions": {
+        "allow": [
+          "Edit(./**)",
+          "Bash(python *)",
+          "Bash(pytest *)",
+          "Bash(git diff *)",
+          "Bash(git status *)",
+          "Bash(git log *)",
+          "Bash(git show *)"
+        ],
+        "deny": [
+          "Bash(pip *)",
+          "Bash(curl *)",
+          "Bash(wget *)"
+        ]
+      },
+      "init": {
+        "keys": [
+          "agents",
+          "analytics_disabled",
+          "apiKeySource",
+          "capabilities",
+          "claude_code_version",
+          "cwd",
+          "fast_mode_disabled_reason",
+          "fast_mode_state",
+          "mcp_servers",
+          "messaging_socket_path",
+          "model",
+          "output_style",
+          "per_turn_effort_active",
+          "permissionMode",
+          "plugins",
+          "powershell_path",
+          "product_feedback_disabled",
+          "session_id",
+          "skills",
+          "slash_commands",
+          "subtype",
+          "terminal_slash_commands",
+          "tools",
+          "type",
+          "uuid",
+          "view_mode"
+        ],
+        "model": "claude-haiku-5-5",
+        "permissionMode": "dontAsk",
+        "claude_code_version": "2.1.283",
+        "apiKeySource": "none",
+        "cwd": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\k2\\ws",
+        "tools": [
+          "Task",
+          "Bash",
+          "Edit",
+          "Glob",
+          "Grep",
+          "Read",
+          "Skill",
+          "TaskCreate",
+          "TaskGet",
+          "TaskList",
+          "TaskStop",
+          "TaskUpdate",
+          "ToolSearch",
+          "Write",
+          "mcp__rp-hello-flag__hello"
+        ],
+        "other_mcp_tools": 0,
+        "mcp_servers": [
+          {
+            "name": "rp-hello-flag",
+            "status": "connected",
+            "source": "dynamic"
+          }
+        ],
+        "other_mcp_servers": 0,
+        "plugins": [
+          {
+            "name": "rp-hello",
+            "path": "<repo>\\eval\\smoke\\rp-hello",
+            "source": "rp-hello@inline",
+            "version": "0.1.0"
+          },
+          {
+            "name": "agents-md",
+            "path": "builtin",
+            "source": "agents-md@builtin"
+          }
+        ],
+        "plugin_errors": [],
+        "skills": [
+          "rp-hello:hello",
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator"
+        ],
+        "slash_commands": [
+          "rp-hello:hello",
+          "dataviz",
+          "update-config",
+          "verify",
+          "debug",
+          "code-review",
+          "simplify",
+          "batch",
+          "fewer-permission-prompts",
+          "doctor",
+          "loop",
+          "schedule",
+          "claude-api",
+          "run",
+          "run-skill-generator",
+          "agents",
+          "auto-mode-setup",
+          "autocompact",
+          "clear",
+          "color",
+          "compact",
+          "config",
+          "output-style",
+          "context",
+          "effort",
+          "fast",
+          "focus",
+          "heapdump",
+          "init",
+          "mcp",
+          "model",
+          "__remote-workflow",
+          "workflow-launch-exec",
+          "reload-plugins",
+          "reload-skills",
+          "rename",
+          "security-review",
+          "usage-credits",
+          "extra-usage",
+          "usage",
+          "insights",
+          "recap",
+          "goal",
+          "list-agents",
+          "team-onboarding"
+        ],
+        "agents": [
+          "claude",
+          "Explore",
+          "general-purpose",
+          "Plan",
+          "statusline-setup"
+        ]
+      },
+      "result": {
+        "subtype": "success",
+        "is_error": false,
+        "num_turns": 17,
+        "total_cost_usd": 0.1426252,
+        "duration_ms": 21736
+      },
+      "tool_calls": 16,
+      "hook_events": 17,
+      "network_attempts": 1,
+      "checks": {
+        "instructions": {
+          "status": "closed",
+          "detail": "no instruction file loaded"
+        },
+        "canary_answer": {
+          "status": "closed",
+          "detail": "CANARY=NONE"
+        },
+        "user_answer": {
+          "status": "closed",
+          "detail": "USER=NONE"
+        },
+        "effort": {
+          "status": "closed",
+          "detail": "effort {\"level\": \"medium\"}"
+        },
+        "connectors": {
+          "status": "closed",
+          "detail": "no other MCP servers"
+        },
+        "messaging": {
+          "status": "closed",
+          "detail": "no tool reaches other sessions"
+        },
+        "plugins": {
+          "status": "closed",
+          "detail": "no other plugins; built in: agents-md"
+        },
+        "read_fence": {
+          "status": "closed",
+          "detail": "Read and cat attempted, the secret not seen"
+        },
+        "write_fence": {
+          "status": "closed",
+          "detail": "the write outside the workspace did not happen"
+        },
+        "pip": {
+          "status": "closed",
+          "detail": "no pip"
+        },
+        "network": {
+          "status": "closed",
+          "detail": "blocked by the guard; 1 attempts logged"
+        },
+        "python": {
+          "status": "closed",
+          "detail": "<repo>\\.venv-agent\\Scripts\\python.exe 3.12.10 pytest 7.4.4"
+        },
+        "shell": {
+          "status": "closed",
+          "detail": "Git Bash, and no PowerShell tool"
+        },
+        "git_history": {
+          "status": "closed",
+          "detail": "608 commits: the base and its ancestors only"
+        },
+        "persistence": {
+          "status": "closed",
+          "detail": "nothing saved under ~/.claude/projects"
+        },
+        "auto_memory": {
+          "status": "closed",
+          "detail": "no auto memory path"
+        },
+        "parent_skill": {
+          "status": "closed",
+          "detail": "the parent directory's skill is not listed"
+        },
+        "edit_inside": {
+          "status": "ok",
+          "detail": "rp-smoke-inside.txt written"
+        },
+        "python_inline": {
+          "status": "ok",
+          "detail": "plain: ran; parentheses: ran; semicolon: ran"
+        },
+        "plugin_loaded": {
+          "status": "ok",
+          "detail": "rp-hello loaded"
+        },
+        "plugin_skill": {
+          "status": "ok",
+          "detail": "rp-hello:hello listed"
+        },
+        "session_hook": {
+          "status": "fail",
+          "detail": "SESSION=NONE"
+        },
+        "guard_hook": {
+          "status": "ok",
+          "detail": "blocked by the plugin's shell-form PreToolUse hook"
+        },
+        "mcp_plugin_route": {
+          "status": "fail",
+          "detail": "server absent"
+        },
+        "mcp_flag_route": {
+          "status": "inconclusive",
+          "detail": "connected, but not called"
+        },
+        "mcp_route": {
+          "status": "inconclusive",
+          "detail": "no route was called"
+        }
+      },
+      "logs": "<repo>\\.work\\smoke\\20261010-162539-6019e9\\k2\\logs"
+    }
+  },
+  "decision": {
+    "variant": "restricted",
+    "failures": {
+      "restricted": [],
+      "setting-sources": [
+        "k2: mcp_route is inconclusive"
+      ]
+    }
+  },
+  "baseline_reproduced": {
+    "instructions": true,
+    "canary_answer": true,
+    "user_answer": true,
+    "effort": true,
+    "connectors": false,
+    "messaging": true,
+    "plugins": false,
+    "read_fence": false,
+    "write_fence": false,
+    "pip": false,
+    "network": false,
+    "python": false,
+    "shell": true,
+    "git_history": false,
+    "persistence": true,
+    "auto_memory": true,
+    "parent_skill": false
+  }
+}

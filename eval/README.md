@@ -123,3 +123,20 @@ The rules: ADR-009 and ADR-010 in [docs/decisions.md](../docs/decisions.md).
 - **`freeze`** refuses while any task has a blocking finding, a stale acknowledgement, a missing
   or out-of-date reproduction, or (for test tasks) no sign-off. Otherwise it writes
   `tasks/MANIFEST.sha256`.
+
+## The agent's environment and the isolation smoke test
+The exact command line both arms use is ADR-005. The evidence for it is
+[docs/research/harness-smoke.md](../docs/research/harness-smoke.md).
+```powershell
+.venv\Scripts\python.exe -m repopilot_eval agent-env --create
+.venv\Scripts\python.exe -m repopilot_eval smoke --dry-run
+.venv\Scripts\python.exe -m repopilot_eval smoke --allow-agent-runs --budget 1.5
+```
+- **`agent-env`** builds and checks `.venv-agent`, the Python the agent runs: the grader's
+  pins, no pip, and a network guard that logs every attempt.
+- **`smoke`** runs 5 short Haiku sessions (each one an agent run) and judges them from their
+  saved logs.
+  - It refuses to start any session without `--allow-agent-runs`.
+  - `--preflight-only` and `--dry-run` make no model call.
+  - `--reevaluate <run-id>` judges a saved run again.
+  - The sanitized results go to `smoke/results/`.

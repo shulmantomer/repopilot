@@ -1,0 +1,8 @@
+{
+  "name": "rp-hello",
+  "version": "0.1.0",
+  "description": "RepoPilot isolation smoke test: a stand-in for the kit with a skill, two hooks and an MCP server.",
+  "author": {
+    "name": "Tomer Shulman"
+  }
+}
