@@ -163,6 +163,23 @@ consequences. A superseded record stays in place and is marked as such.
   - The judge is validated by comparing Tomer's blind grades with the `llm` grader verdicts.
 - **Consequences:** This depends on an early-access command that Anthropic can switch off
   server-side. If the Phase 2 smoke check fails, the fallback is the custom runner.
+- **Status note (2026-10-11): smoke-checked on native Windows, and it works.**
+  - **The run:** run `20261011-152153-b5e531` ([results](../eval/qa/smoke/results/20261011-152153-b5e531.md);
+    plan: `docs/plans/07-phase3-open-items.md`).
+    - It ran one case (golden question g10) with 1 run per arm.
+    - The real server ran with `--mocks off` and an `--allow-tools` grant.
+    - A Bash scaffold cloned the local mirror into each run's empty workspace, with Git Bash
+      first on PATH.
+    - The judge was `claude-haiku-5-5`, and `--no-publish` was set.
+  - **Results:** both arms scored 1.0 (Δ 0). The plugin's search was used, and the server's log
+    shows its calls.
+  - **The condition it ran under:** the kit can't receive its Python under `plugin eval`.
+    - A run gets only an allowlisted environment, which withholds `REPOPILOT_PYTHON`.
+    - The kit's fallback, `python3`, is only the Microsoft Store alias on this laptop.
+    - So the smoke test ran a copy of the plugin, staged under `.work/`, whose `.mcp.json` and
+      hooks name the Python directly. Every other file is byte-identical to `kit-v1`'s.
+  - **What follows for a full Q&A eval:** it can run the same way, without touching `kit-v1`.
+    A launcher that works without `REPOPILOT_PYTHON` is a kit change, and goes to Future Work.
 
 ## ADR-007: Identical prompts in both arms of the bug-fix eval
 - **Date:** 2026-10-09

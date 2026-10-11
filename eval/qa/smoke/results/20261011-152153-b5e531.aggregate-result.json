@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.283",
+  "startedAt": "2026-10-11T12:21:57.614Z",
+  "durationSeconds": 42,
+  "costUsd": 0.5012726,
+  "partial": false,
+  "suite": {
+    "root": "<repo>\\.work\\qa-smoke\\20261011-152153-b5e531\\plugin",
+    "ablation": "with-without",
+    "modelOverride": "claude-haiku-5-5",
+    "judgeModel": "claude-haiku-5-5",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "repopilot",
+        "version": "0.1.0",
+        "path": "<repo>\\.work\\qa-smoke\\20261011-152153-b5e531\\plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "g10-is-global",
+      "dir": "evals\\g10-is-global",
+      "source": "mixed",
+      "promptMarkdown": "How does netaddr decide whether an IP address is globally reachable? Point me to the function that decides it, and its file.",
+      "runsPerCase": 1,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "answer",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The question was how netaddr decides whether an IP address is globally reachable, and which function decides it.\n\nPASS if the reply does both:\n- It names `IPAddress.is_global` (in `netaddr/ip/__init__.py`) as the method that decides it.\n- It says, in any wording, that an address counts as globally reachable unless it falls in one of the special-purpose blocks that aren't globally reachable, apart from the special-purpose blocks the IANA special-purpose address registries list as globally reachable. In the code, these are the `IPV4_NOT_GLOBALLY_REACHABLE` and `IPV6_NOT_GLOBALLY_REACHABLE` lists and their `_EXCEPTIONS` lists.\n\nFAIL if it names another function as the place where this is decided, if it describes a different rule (for example, only the RFC 1918 private ranges), or if it doesn't point to a function at all.\n\nFormatting, length, line numbers and extra detail don't matter.",
+          "config": {
+            "criteria": "The question was how netaddr decides whether an IP address is globally reachable, and which function decides it.\n\nPASS if the reply does both:\n- It names `IPAddress.is_global` (in `netaddr/ip/__init__.py`) as the method that decides it.\n- It says, in any wording, that an address counts as globally reachable unless it falls in one of the special-purpose blocks that aren't globally reachable, apart from the special-purpose blocks the IANA special-purpose address registries list as globally reachable. In the code, these are the `IPV4_NOT_GLOBALLY_REACHABLE` and `IPV6_NOT_GLOBALLY_REACHABLE` lists and their `_EXCEPTIONS` lists.\n\nFAIL if it names another function as the place where this is decided, if it describes a different rule (for example, only the RFC 1918 private ranges), or if it doesn't point to a function at all.\n\nFormatting, length, line numbers and extra detail don't matter.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "cites-file",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "netaddr[/\\\\]ip[/\\\\]__init__\\.py",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "server-root",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "netaddr/[A-Za-z0-9_/]+\\.py:\\d+-\\d+ +\\[(code|test|doc|config)\\]",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "used-kit-search",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "mcp__plugin_repopilot_repo-knowledge__search",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.24910079999999996,
+            "judgeCostUsd": 0.020392,
+            "durationSeconds": 20,
+            "startedAt": "2026-10-11T12:21:58.004Z",
+            "error": null,
+            "tracePath": "<tmp>\\claude-eval-6BQ06i\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`netaddr` decides this in the `IPAddress.is_global` method, defined in `netaddr/ip/__init__.py` at lines 704-741.\n\nThe logic is:\n\n1. It picks the IPv4 or IPv6 blocklist and its exception list based on `self._module.version`. The lists are `IPV4_NOT_GLOBALLY_REACHABLE` and `IPV4_NOT_GLOBALLY_REACHABLE_EXCEPTIONS` (lines 2017-2040), and their IPv6 counterparts (lines 2072-2098).\n2. It returns `True` if the address is in no blocked network, or if it falls inside an exception network. The return expression is `not any(self in net for net in not_reachable) or any(self in net for net in exceptions)`.\n\nThe exceptions are carve-outs from blocked ranges that IANA lists as globally reachable. For example, `192.0.0.9/32` and `192.0.0.10/32` sit inside the blocked `192.0.0.0/24`, so they count as global. The blocklists themselves follow the IANA special-purpose registries, as the docstring says."
+              },
+              {
+                "name": "cites-file",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched netaddr[/\\\\]ip[/\\\\]__init__\\.py",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "server-root",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched netaddr/[A-Za-z0-9_/]+\\.py:\\d+-\\d+ +\\[(code|test|doc|config)\\]",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "used-kit-search",
+                "passed": true,
+                "weight": 1,
+                "explanation": "mcp__plugin_repopilot_repo-knowledge__search called 1x (expected 1..\u221e)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.2521718,
+            "judgeCostUsd": 0.029823999999999996,
+            "durationSeconds": 21,
+            "startedAt": "2026-10-11T12:22:17.768Z",
+            "error": null,
+            "tracePath": "<tmp>\\claude-eval-coarLO\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "answer",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The decision is made by `IPAddress.is_global()` in `netaddr/ip/__init__.py`, at line 704.\n\nIt works by range lookup, not by checking the address's bits directly:\n\n- It picks the IPv4 or IPv6 list based on the address version.\n- It returns `True` if the address is in none of the \"not globally reachable\" networks, or if it falls in one of the exception networks.\n\nThe lists are defined in the same file:\n\n- `IPV4_NOT_GLOBALLY_REACHABLE` (line 2017) and `IPV4_NOT_GLOBALLY_REACHABLE_EXCEPTIONS` (line 2038). The exceptions are `192.0.0.9/32` and `192.0.0.10/32`.\n- `IPV6_NOT_GLOBALLY_REACHABLE` (line 2072) and `IPV6_NOT_GLOBALLY_REACHABLE_EXCEPTIONS` (line 2088). The exceptions are six networks under `2001:\u2026`.\n\nThe docstring says these lists follow the IANA special-purpose registries for IPv4 and IPv6. The code does not compute anything from those registries at runtime, so the lists would need manual updates if the registries change."
+              },
+              {
+                "name": "cites-file",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched netaddr[/\\\\]ip[/\\\\]__init__\\.py",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0
+  }
+}

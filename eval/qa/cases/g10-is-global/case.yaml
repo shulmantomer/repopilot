@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: g10-is-global
+description: >-
+  Golden question g10 (eval/rag/golden-v1.yaml), asked of netaddr at the golden set's commit.
+  The Q&A smoke test on claude plugin eval (plan: docs/plans/07-phase3-open-items.md).
+tags: [smoke]
+context:
+  scaffold_script: scaffold.sh

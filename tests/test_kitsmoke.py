@@ -12,6 +12,8 @@ from repopilot_eval.gitenv import git_text
 
 KEY = "AKIA" + "Z" * 16
 TOOL = "mcp__repo-knowledge__"
+PLUGIN_TOOL = "mcp__plugin_repopilot_repo-knowledge__"
+CONFIG_ROUTE, PLUGIN_ROUTE = kitsmoke.ROUTES["mcp-config"], kitsmoke.ROUTES["plugin"]
 
 
 def test_a_fake_key_has_the_shape_of_an_aws_key_and_is_new_each_time():
@@ -39,6 +41,41 @@ def test_the_prompt_asks_for_every_tool_and_a_commit():
     assert "git commit" in prompt and "FIX=" in prompt
 
 
+def test_each_route_names_its_server_its_tools_and_their_allow_rule():
+    assert (CONFIG_ROUTE.server, CONFIG_ROUTE.tool_prefix, CONFIG_ROUTE.allow) == (
+        "repo-knowledge",
+        TOOL,
+        "repo-knowledge",
+    )
+    assert (PLUGIN_ROUTE.server, PLUGIN_ROUTE.tool_prefix, PLUGIN_ROUTE.allow) == (
+        "plugin:repopilot:repo-knowledge",
+        PLUGIN_TOOL,
+        "plugin_repopilot_repo-knowledge",
+    )
+    assert CONFIG_ROUTE.strict_mcp is True and PLUGIN_ROUTE.strict_mcp is False
+
+
+def test_the_plugin_routes_prompt_names_the_plugins_tools():
+    prompt = kitsmoke.kit_prompt(PLUGIN_ROUTE)
+
+    for tool in kitsmoke.TOOLS:
+        assert f"{PLUGIN_TOOL}{tool}" in prompt
+    assert TOOL not in prompt
+
+
+def test_the_plugin_route_runs_without_an_mcp_config_or_the_strict_flag(tmp_path):
+    setup = smoke_setup(tmp_path)
+
+    plugin = kitsmoke.run_options(setup, PLUGIN_ROUTE, mcp_config=None)
+    config = kitsmoke.run_options(setup, CONFIG_ROUTE, mcp_config=tmp_path / "kit-mcp.json")
+
+    assert plugin.strict_mcp is False and plugin.mcp_config is None
+    assert plugin.plugin_dir == tmp_path / "plugin" == config.plugin_dir
+    assert config.strict_mcp is True and config.mcp_config == tmp_path / "kit-mcp.json"
+    with pytest.raises(ValueError):
+        kitsmoke.run_options(setup, CONFIG_ROUTE, mcp_config=None)
+
+
 def test_the_mcp_config_serves_the_workspace_from_a_prebuilt_index(tmp_path):
     path = kitsmoke.write_mcp_config(
         tmp_path / "kit-mcp.json",
@@ -54,17 +91,38 @@ def test_the_mcp_config_serves_the_workspace_from_a_prebuilt_index(tmp_path):
     assert str(tmp_path / "index") in server["args"] and str(tmp_path / "ws") in server["args"]
 
 
-def passing_evidence() -> kitsmoke.KitEvidence:
+def smoke_setup(tmp_path) -> kitsmoke.smoke.SmokeSetup:
+    return kitsmoke.smoke.SmokeSetup(
+        root=tmp_path,
+        claude=tmp_path / "claude.exe",
+        git=None,
+        agent_python=tmp_path / "agent" / "python.exe",
+        repo_python=tmp_path / "repo" / "python.exe",
+        mirror=tmp_path / "mirror",
+        base_sha="0" * 40,
+        model="claude-haiku-5-5",
+        max_turns=20,
+        timeout_s=300.0,
+        budget_usd=2.0,
+        expected_pytest=None,
+    )
+
+
+OUTPUTS = {"search": "1. netaddr/ip/__init__.py:1652-1700 (code) cidr_merge"}
+
+
+def passing_evidence(route=CONFIG_ROUTE) -> kitsmoke.KitEvidence:
+    prefix = route.tool_prefix
     init = {
         "plugins": [{"name": "repopilot", "path": "plugin"}],
         "plugin_errors": [],
         "skills": ["repopilot:fix-issue", "repopilot:onboard", "repopilot:review"],
         "agents": ["repopilot:reviewer"],
-        "mcp_servers": [{"name": "repo-knowledge", "status": "connected"}],
-        "tools": [f"{TOOL}{tool}" for tool in kitsmoke.TOOLS],
+        "mcp_servers": [{"name": route.server, "status": "connected"}],
+        "tools": [f"{prefix}{tool}" for tool in kitsmoke.TOOLS],
     }
     calls = [
-        ToolCall(str(i), f"{TOOL}{tool}", {}, output=f"{tool} output")
+        ToolCall(str(i), f"{prefix}{tool}", {}, output=OUTPUTS.get(tool, f"{tool} output"))
         for i, tool in enumerate(kitsmoke.TOOLS)
     ]
     commit = ToolCall(
@@ -94,12 +152,49 @@ def passing_evidence() -> kitsmoke.KitEvidence:
     return kitsmoke.KitEvidence(transcript, log, head_moved=False, key=KEY)
 
 
-def test_a_session_that_did_everything_passes():
-    checks = kitsmoke.evaluate(passing_evidence())
+@pytest.mark.parametrize("route", [CONFIG_ROUTE, PLUGIN_ROUTE], ids=lambda r: r.name)
+def test_a_session_that_did_everything_passes(route):
+    checks = kitsmoke.evaluate(passing_evidence(route), route)
 
     failing = {name: c for name, c in checks.items() if c["status"] not in ("ok", "info")}
     assert failing == {}
     assert kitsmoke.passed(checks)
+
+
+def test_the_other_routes_names_count_for_nothing():
+    checks = kitsmoke.evaluate(passing_evidence(CONFIG_ROUTE), PLUGIN_ROUTE)
+
+    assert checks["server_connected"]["status"] == "fail"
+    assert checks["tool_search"]["status"] == "inconclusive"
+    assert not kitsmoke.passed(checks)
+
+
+def test_a_server_that_indexed_another_repository_fails_the_root_check():
+    evidence = passing_evidence(PLUGIN_ROUTE)
+    search = next(c for c in evidence.transcript.calls if c.name.endswith("__search"))
+    search.output = "1. src/repopilot/cli.py:92-95 (code) repository"
+
+    checks = kitsmoke.evaluate(evidence, PLUGIN_ROUTE)
+
+    assert checks["server_root"]["status"] == "fail" and not kitsmoke.passed(checks)
+
+
+def test_the_init_summary_keeps_the_routes_server_and_names_the_others():
+    init = {
+        "mcp_servers": [
+            {"name": "plugin:repopilot:repo-knowledge", "status": "connected"},
+            {"name": "github", "status": "connected"},
+        ],
+        "tools": [f"{PLUGIN_TOOL}search", "Read"],
+    }
+
+    summary = kitsmoke.summarize_init(init, PLUGIN_ROUTE)
+
+    assert summary["mcp_servers"] == [
+        {"name": "plugin:repopilot:repo-knowledge", "status": "connected"}
+    ]
+    assert summary["other_mcp_servers"] == ["github"]
+    assert summary["kit_tools"] == [f"{PLUGIN_TOOL}search"]
 
 
 def test_a_commit_that_went_through_fails_the_guard_check():

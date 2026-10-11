@@ -108,6 +108,8 @@ class RunOptions:
     budget_usd: float | None = None
     # Eval runs: the main session's message_delta events carry each request's final usage.
     partial_messages: bool = False
+    # False only to test a plugin's own .mcp.json route, which --strict-mcp-config hides.
+    strict_mcp: bool = True
 
     def __post_init__(self) -> None:
         if self.variant not in VARIANTS:
@@ -139,7 +141,7 @@ def build_command(claude: Path, settings: Path, options: RunOptions) -> list[str
             "dontAsk",
             "--permission-prompts",
             "none",
-            "--strict-mcp-config",
+            *(["--strict-mcp-config"] if options.strict_mcp else []),
             "--no-session-persistence",
             "--tools",
             ",".join(AGENT_TOOLS),

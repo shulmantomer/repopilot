@@ -1462,3 +1462,124 @@ Please run the test suite and report back the execution progress and final bench
   - the remaining Phase 3 items: the `claude plugin eval` Q&A smoke test, and the plugin's own
     `.mcp.json` route.
 
+---
+
+## 2026-10-11 · Closing Phase 3: Tomer's decisions on the results
+
+### Prompt (Tomer, verbatim)
+It arrived as pasted text, and Tomer confirmed it as his:
+```text
+Outstanding execution. Getting 18 clean benchmark runs in 15 minutes with complete audit hygiene is a tremendous milestone.
+
+Here are the decisions to finalize Phase 3 and move to Phase 4:
+1. Presentation: Report the raw, honest findings. H1 holds (9/9 vs 8/9) driven by t02's deep upstream fix vs vanilla's surface patch, while H2 is rejected due to the structural workflow overhead of the kit. The narrative is: the kit trades turns and tokens for architectural correctness and regression avoidance.
+2. Kit iterations: Do not iterate on kit-v2 now. The confirmatory phase is locked and finished; we will document kit-v2 optimizations (reducing workflow overhead on simple tasks) under Future Work.
+3. Open items: Complete the remaining two Phase 3 items (the claude plugin eval Q&A smoke test and verifying the plugin's own .mcp.json route).
+4. Transition to Phase 4: Once the open items are wrapped up, please switch to plan mode for Phase 4 (final analysis, charts, write-up, and creating the private summary share page).
+```
+
+### What I flagged before acting
+- **Two claims in the narrative go beyond the data:**
+  - **"Regression avoidance":** none of the 18 runs failed a PASS_TO_PASS test. On t02 it's the
+    reverse: vanilla's patch kept the repository's existing test passing (it asserts that
+    `ipv6.valid_str('')` raises), while the kit run, like the upstream fix, rewrote that test.
+  - **"Trades turns and tokens for architectural correctness"** rests on one task.
+- **The open items run Claude Code, and three design questions came up:**
+  - `claude plugin eval` reads its cases only from below the plugin folder. Adding them there
+    would change the plugin's tree away from `kit-v1`'s.
+  - The plugin's `.mcp.json` starts `${REPOPILOT_PYTHON:-python3}`. On this laptop `python3` is
+    the Microsoft Store stub (`WindowsApps\python3.exe`), so without `REPOPILOT_PYTHON` the
+    product route probably fails.
+  - `plugin eval` defaults to 3 runs per arm per case, plus judge calls.
+
+### Tomer's answers (verbatim)
+- The paste: "Yes, it's mine: proceed (Recommended)".
+- The write-up: "Stick to what the data shows (Recommended)".
+  - H1 holds by one task, t02: the kit fixed the functions themselves, as upstream did, and
+    vanilla wrapped their aliases.
+  - H2 is rejected: the kit roughly doubles turns, tokens and cost.
+  - There is no regression claim, and the one-task caveat sits next to H1.
+- The open items: "Short plan first (Recommended)". Plan mode for both, with the exact number of
+  agent runs for his OK. Then they run, then Phase 4 is planned.
+- **The kit:** no `kit-v2` now. The confirmatory phase is finished, and cutting the workflow's
+  overhead on simple tasks goes under Future Work in the write-up.
+
+### The plan (approved by Tomer)
+- **The plan:** [plans/07-phase3-open-items.md](plans/07-phase3-open-items.md). Approving it
+  approved these agent runs, all on Haiku 5.5:
+  - 1 session for the product route, at most 2;
+  - 2 `plugin eval` sessions plus their judge calls, at most 4 sessions.
+
+### Step 1: the plugin's own MCP route (tests first)
+- **The kit smoke test gained a route.**
+  - `--route plugin` drops `--mcp-config` and `--strict-mcp-config`. The server then comes from
+    `plugin/.mcp.json`, and the names it expects change with it.
+  - It has a new required check, `server_root`: the `search` answer must cite the workspace's
+    `netaddr/` files. The server's log doesn't name its root, so a server that indexed the
+    wrong repository would otherwise pass.
+  - `RunOptions.strict_mcp` defaults to true, so eval runs don't change.
+- **The run:** kit smoke `20261011-150016-f1ae4a`, 1 session, 19 s, with the budget cap raised to
+  $2. 2.1.283's estimate for Haiku 5.5 is about 35 times too high, and it came to $0.30.
+  **Every check passed:**
+  - the server was `plugin:repopilot:repo-knowledge`, `connected`, from the plugin;
+  - all 4 tools were up front, with no ToolSearch first;
+  - the server answered with `netaddr/` paths;
+  - the session context arrived, and the commit guard blocked the planted key;
+  - no other MCP server loaded.
+- **The condition:** `REPOPILOT_PYTHON` was set, as the kit requires.
+- **Without it,** the fallback `python3` is only the Microsoft Store alias on this laptop: there's
+  no Store Python and no `python3.exe`. That wasn't run as a session, because it could open the
+  Store on the screen. It's recorded as a known limitation.
+
+### Step 2: the Q&A smoke test on `claude plugin eval` (tests first)
+- **The case:** `eval/qa/cases/g10-is-global`, from golden question g10 at `d340feab54`.
+  - A Bash scaffold clones the local mirror into each run's empty workspace. The committed file
+    is a template, with no local path.
+  - Two graders are scored: the answer (`llm`, its rubric written from the source) and the
+    file cited (`regex`).
+  - Two are indicators (`arm: with-only`):
+    - the kit's `search` was used;
+    - `server-root`, a regex over the trace for the kit's `path:lines [kind]` answers on
+      `netaddr/` files. It wasn't in the plan's grader list; it carries the plan's `server_root`
+      check into `plugin eval`, where no other evidence shows the server's root.
+- **The harness:** `repopilot_eval/qasmoke.py` and `qa-smoke`.
+  - It stages a copy of `plugin/` under `.work/` with the case in its `evals/`, so `plugin/`
+    keeps `kit-v1`'s tree.
+  - The copy's one deviation: its `.mcp.json` and hooks name this Python, because a run can't
+    receive `REPOPILOT_PYTHON`. The server also gets `--log`. A test checks that every other
+    file is byte-identical.
+  - It sets an allowlisted environment, with Git Bash first on PATH and updates locked.
+- **Gates, all passed with no model call:**
+  - the version is 2.1.283;
+  - `plugin validate --strict` passes on the copy;
+  - the scaffold under Git Bash checked out `d340feab54`, with no remote.
+- **The run:** `20261011-152153-b5e531`, 42 s, exit 0, with the version unchanged after it
+  ([results](../eval/qa/smoke/results/20261011-152153-b5e531.md)).
+
+  | Arm | Score | Answer | File cited | Indicators |
+  |---|---|---|---|---|
+  | with the plugin | 1.0 | pass | pass | kit `search` used; server root `netaddr/` |
+  | without | 1.0 | pass | pass | — |
+
+  - Δ is 0: both arms answer this question.
+  - The real server logged 1 `search` and 1 `find_symbol` call.
+- **ADR-006's open question is answered:** `plugin eval` works on native Windows for a Q&A case
+  against the real server, given the staged launcher. That's a dated status note on ADR-006;
+  no new ADR.
+
+**What went wrong, and how it was caught:**
+- **A missing-file crash.** In my first draft of the result step, the server log was read before
+  checking that it existed. I saw it on review before any run, and fixed it.
+- **Two deviations from the plan:**
+  - `server-root` was added as a grader;
+  - the kit smoke's budget cap was raised to $2 for this run.
+
+  Both are recorded above.
+
+### Wrap-up
+- **Agent runs used:** 3 sessions (1 kit smoke, 2 `plugin eval`) plus the judge calls, within
+  what the plan approved. No reruns.
+- **`kit-v1` is untouched:** `plugin/` and `src/repopilot/` are unchanged. The harness is
+  `src/repopilot_eval/`.
+- **Next:** plan mode for Phase 4.
+

@@ -1,0 +1,161 @@
+{
+  "run_id": "20261011-152153-b5e531",
+  "date": "2026-10-11T15:21:56",
+  "case": "g10-is-global",
+  "commit": "d340feab548d948c5dc92cedcb05c69f57f9386e",
+  "model": "claude-haiku-5-5",
+  "judge_model": "claude-haiku-5-5",
+  "runs": 1,
+  "deviations": [
+    ".mcp.json: the server's command ${REPOPILOT_PYTHON:-python3} -> this Python; its args gain --log",
+    "hooks/hooks.json: 2 hook commands start this Python instead of ${REPOPILOT_PYTHON:-python3}"
+  ],
+  "scaffold_check": {
+    "exit_code": 0,
+    "stderr": "",
+    "head": "d340feab548d948c5dc92cedcb05c69f57f9386e",
+    "remotes": ""
+  },
+  "env_names": [
+    "ALLUSERSPROFILE",
+    "APPDATA",
+    "CLAUDE_CODE_GIT_BASH_PATH",
+    "COMMONPROGRAMFILES",
+    "COMMONPROGRAMFILES(X86)",
+    "COMMONPROGRAMW6432",
+    "COMSPEC",
+    "DISABLE_AUTOUPDATER",
+    "DISABLE_UPDATES",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "LOCALAPPDATA",
+    "NUMBER_OF_PROCESSORS",
+    "OS",
+    "PATH",
+    "PATHEXT",
+    "PROCESSOR_ARCHITECTURE",
+    "PROGRAMDATA",
+    "PROGRAMFILES",
+    "PROGRAMFILES(X86)",
+    "PROGRAMW6432",
+    "PUBLIC",
+    "SYSTEMDRIVE",
+    "SYSTEMROOT",
+    "TEMP",
+    "TMP",
+    "USERNAME",
+    "USERPROFILE",
+    "WINDIR"
+  ],
+  "eval": {
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_s": 43.2,
+    "command": [
+      "~\\.local\\bin\\claude.EXE",
+      "plugin",
+      "eval",
+      "<repo>\\.work\\qa-smoke\\20261011-152153-b5e531\\plugin",
+      "--runs",
+      "1",
+      "--model",
+      "claude-haiku-5-5",
+      "--judge-model",
+      "claude-haiku-5-5",
+      "--mocks",
+      "off",
+      "--allow-tools",
+      "mcp__plugin_repopilot_repo-knowledge__*",
+      "--scaffold",
+      "--trust-plugin",
+      "--no-publish",
+      "--threshold",
+      "0",
+      "--max-cost-usd",
+      "5",
+      "--output-dir",
+      "<repo>\\.work\\qa-smoke\\20261011-152153-b5e531\\results"
+    ],
+    "version_after": "2.1.283 (Claude Code)"
+  },
+  "summary": {
+    "schema_version": 1,
+    "claude_version": "2.1.283",
+    "partial": false,
+    "partial_reason": null,
+    "cost_usd_claude_code_estimate": 0.5012726,
+    "duration_s": 42,
+    "aggregates": {
+      "casesTotal": 1,
+      "casesPassed": 1,
+      "overallScore": 1,
+      "overallPassRate": 1,
+      "meanDelta": 0
+    },
+    "cases": [
+      {
+        "name": "g10-is-global",
+        "score": 1,
+        "delta": 0,
+        "arms": {
+          "with": [
+            {
+              "score": 1,
+              "error": null,
+              "graders": [
+                {
+                  "name": "answer",
+                  "passed": true,
+                  "scored": true
+                },
+                {
+                  "name": "cites-file",
+                  "passed": true,
+                  "scored": true
+                },
+                {
+                  "name": "server-root",
+                  "passed": true,
+                  "scored": false
+                },
+                {
+                  "name": "used-kit-search",
+                  "passed": true,
+                  "scored": false
+                }
+              ],
+              "skippedPaidGraders": false,
+              "turns": 5,
+              "durationSeconds": 20
+            }
+          ],
+          "without": [
+            {
+              "score": 1,
+              "error": null,
+              "graders": [
+                {
+                  "name": "answer",
+                  "passed": true,
+                  "scored": true
+                },
+                {
+                  "name": "cites-file",
+                  "passed": true,
+                  "scored": true
+                }
+              ],
+              "skippedPaidGraders": false,
+              "turns": 5,
+              "durationSeconds": 21
+            }
+          ]
+        }
+      }
+    ],
+    "server_calls": {
+      "search": 1,
+      "find_symbol": 1
+    }
+  }
+}

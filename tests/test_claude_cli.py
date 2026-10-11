@@ -152,6 +152,20 @@ def test_the_kit_arm_adds_only_the_plugin_and_its_mcp_config():
     ]
 
 
+def test_the_plugins_own_mcp_route_drops_only_the_strict_mcp_flag():
+    strict = build_command(
+        CLAUDE, SETTINGS, RunOptions(model="m", max_turns=50, plugin_dir=Path("K"))
+    )
+    loose = build_command(
+        CLAUDE,
+        SETTINGS,
+        RunOptions(model="m", max_turns=50, plugin_dir=Path("K"), strict_mcp=False),
+    )
+
+    assert "--strict-mcp-config" in strict and "--strict-mcp-config" not in loose
+    assert [arg for arg in strict if arg != "--strict-mcp-config"] == loose
+
+
 def test_partial_messages_add_one_output_flag_next_to_the_output_format():
     plain = build_command(CLAUDE, SETTINGS, RunOptions(model="m", max_turns=50))
     partial = build_command(

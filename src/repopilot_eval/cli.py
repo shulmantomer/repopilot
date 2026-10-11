@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from repopilot_eval import kitsmoke, smoke
+from repopilot_eval import kitsmoke, qasmoke, smoke
 from repopilot_eval.agentenv import (
     AGENT_VENV,
     REQUIREMENTS,
@@ -473,9 +473,10 @@ def cmd_kit_smoke(args, root: Path, cands: Candidates) -> int:
         )
         return _print_kit_smoke_report(root, report)
     run_id = smoke.new_run_id()
+    route = kitsmoke.ROUTES[args.route]
     if args.dry_run:
-        prepared = kitsmoke.prepare(setup, work / run_id)
-        print(f"prepared {run_id}: {prepared['index_build']}")
+        prepared = kitsmoke.prepare(setup, work / run_id, route)
+        print(f"prepared {run_id} ({route.name} route): {prepared['index_build']}")
         print(json.dumps(prepared["command"], indent=2))
         return 0
     if not args.allow_agent_runs:
@@ -483,8 +484,8 @@ def cmd_kit_smoke(args, root: Path, cands: Candidates) -> int:
             "refusing to start Claude Code: the session is an agent run. Pass --allow-agent-runs."
         )
         return 2
-    print(f"{run_id}: running", flush=True)
-    record = kitsmoke.run_session(setup, work / run_id)
+    print(f"{run_id}: running ({route.name} route)", flush=True)
+    record = kitsmoke.run_session(setup, work / run_id, route)
     print(f"{run_id}: exit {record['exit_code']}, {record['duration_s']} s", flush=True)
     report = kitsmoke.evaluate_run(setup, work / run_id, run_id, task_id=args.task)
     return _print_kit_smoke_report(root, report)
@@ -693,6 +694,100 @@ def _print_kit_smoke_report(root: Path, report: dict) -> int:
     return 0 if report["passed"] else 1
 
 
+def cmd_qa_smoke(args, root: Path, cands: Candidates) -> int:
+    claude, git = shutil.which("claude"), shutil.which("git")
+    if not claude or not git:
+        raise FileNotFoundError("claude and git must both be on PATH")
+    layout = git_layout(Path(git))
+    env, _dropped = qasmoke.eval_environment(os.environ, git=layout)
+
+    def version() -> str:
+        return smoke._run_text([claude, "--version"], env=env, cwd=root)["stdout"].strip()
+
+    if args.reevaluate:
+        return _qa_smoke_results(root, root / qasmoke.WORK_DIR / args.reevaluate)
+    if version() != CLAUDE_VERSION:
+        raise ValueError(f"claude --version isn't {CLAUDE_VERSION!r}: the version is pinned")
+    run_id = smoke.new_run_id()
+    work = root / qasmoke.WORK_DIR / run_id
+    logs = work / "logs"
+    logs.mkdir(parents=True)
+    plugin = work / "plugin"
+    deviations = qasmoke.stage_plugin(
+        root, plugin, python=Path(sys.executable), server_log=logs / "mcp.jsonl"
+    )
+    validate = smoke._run_text(
+        [claude, "plugin", "validate", "--strict", str(plugin)], env=env, cwd=root
+    )
+    print(f"plugin validate (the staged copy): exit {validate['exit_code']}")
+    if validate["exit_code"] != 0:
+        print(validate["stdout"] + validate["stderr"])
+        return 1
+    commit = qasmoke.golden_commit(root)
+    staged = qasmoke.stage_case(
+        root, args.case, plugin / qasmoke.EVAL_DIR, mirror=cands.mirror, commit=commit
+    )
+    checked = qasmoke.check_scaffold(
+        layout.bash, staged / qasmoke.SCAFFOLD, work / "scaffold-check" / "ws"
+    )
+    print(f"scaffold under Git Bash: exit {checked['exit_code']}, head {checked['head']}")
+    if checked["exit_code"] != 0 or checked["head"] != commit or checked["remotes"]:
+        print(f"the scaffold check failed: {checked}")
+        return 1
+    command = qasmoke.eval_command(
+        Path(claude),
+        plugin,
+        work / "results",
+        model=args.model,
+        judge_model=args.judge_model,
+        runs=args.runs,
+    )
+    replacements = default_replacements(root)
+    print(json.dumps(sanitize_obj(command, replacements)))
+    print(f"env: {', '.join(sorted(env))}")
+    record = {
+        **qasmoke.new_report(
+            run_id,
+            case=args.case,
+            commit=commit,
+            model=args.model,
+            judge_model=args.judge_model,
+            runs=args.runs,
+        ),
+        "deviations": deviations,
+        "scaffold_check": checked,
+        "env_names": sorted(env),
+    }
+    if args.dry_run:
+        return 0
+    if not args.allow_agent_runs:
+        print("refusing to start claude plugin eval: it makes agent runs. Pass --allow-agent-runs.")
+        return 2
+    print(f"{run_id}: running claude plugin eval", flush=True)
+    outcome = qasmoke.run_eval(command, env=env, cwd=work, logs=logs, timeout_s=args.timeout)
+    record["eval"] = {**outcome, "command": command, "version_after": version()}
+    (logs / "record.json").write_bytes((json.dumps(record, indent=2) + "\n").encode("utf-8"))
+    return _qa_smoke_results(root, work)
+
+
+def _qa_smoke_results(root: Path, work: Path) -> int:
+    """Summarize a saved ``plugin eval`` run from its files alone, and write the results."""
+    logs = work / "logs"
+    record = json.loads((logs / "record.json").read_text(encoding="utf-8"))
+    aggregate_path = work / "results" / "aggregate-result.json"
+    aggregate = (
+        json.loads(aggregate_path.read_text(encoding="utf-8")) if aggregate_path.exists() else None
+    )
+    log = logs / "mcp.jsonl"
+    lines = log.read_text(encoding="utf-8").splitlines() if log.exists() else []
+    server_log = [json.loads(line) for line in lines if line.strip()]
+    record["summary"] = qasmoke.summarize(aggregate or {}, server_log)
+    paths = qasmoke.write_results(root, record, aggregate)
+    print(qasmoke.render_summary(sanitize_obj(record, default_replacements(root))))
+    print("results: " + ", ".join(path.name for path in paths))
+    return 0 if aggregate is not None else 1
+
+
 def _print_smoke_report(root: Path, report: dict) -> int:
     json_path, md_path = smoke.write_results(root, report)
     results = {name: session["checks"] for name, session in report["sessions"].items()}
@@ -720,6 +815,7 @@ COMMANDS = {
     "rag-eval": cmd_rag_eval,
     "kit-lint": cmd_kit_lint,
     "kit-smoke": cmd_kit_smoke,
+    "qa-smoke": cmd_qa_smoke,
     "eval-run": cmd_eval_run,
     "eval-report": cmd_eval_report,
 }
@@ -830,11 +926,32 @@ def build_parser() -> argparse.ArgumentParser:
     kit_smoke.add_argument("--max-turns", type=int, default=20)
     kit_smoke.add_argument("--timeout", type=float, default=300.0, help="wall clock, s")
     kit_smoke.add_argument("--budget", type=float, default=0.5, help="--max-budget-usd")
+    kit_smoke.add_argument(
+        "--route",
+        choices=sorted(kitsmoke.ROUTES),
+        default="mcp-config",
+        help="the server through --mcp-config (the eval's route) or the plugin's own .mcp.json",
+    )
     kit_mode = kit_smoke.add_mutually_exclusive_group()
     kit_mode.add_argument("--dry-run", action="store_true", help="prepare a run, start nothing")
     kit_mode.add_argument("--reevaluate", metavar="RUN_ID", help="judge a saved run again")
     kit_mode.add_argument(
         "--allow-agent-runs", action="store_true", help="really start the Claude Code session"
+    )
+
+    qa_smoke = commands.add_parser(
+        "qa-smoke", help="the Q&A smoke test on claude plugin eval (agent runs)"
+    )
+    qa_smoke.add_argument("--case", default=qasmoke.DEFAULT_CASE, help="a case in eval/qa/cases")
+    qa_smoke.add_argument("--model", default="claude-haiku-5-5")
+    qa_smoke.add_argument("--judge-model", default="claude-haiku-5-5")
+    qa_smoke.add_argument("--runs", type=int, default=1, help="runs per arm")
+    qa_smoke.add_argument("--timeout", type=float, default=1800.0, help="the whole eval, s")
+    qa_mode = qa_smoke.add_mutually_exclusive_group()
+    qa_mode.add_argument("--dry-run", action="store_true", help="stage and check, run nothing")
+    qa_mode.add_argument("--reevaluate", metavar="RUN_ID", help="summarize a saved run again")
+    qa_mode.add_argument(
+        "--allow-agent-runs", action="store_true", help="really start claude plugin eval"
     )
 
     agent_env = commands.add_parser(
