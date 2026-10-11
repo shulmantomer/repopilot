@@ -1,21 +1,24 @@
-"""Phase 4's write-up (plan: docs/plans/08-phase4-writeup.md): a Word draft from WRITEUP.md.
+"""Phase 4's write-up (plan: docs/plans/08-phase4-writeup.md): a Word document from WRITEUP.md.
 
-- **The source** is ``docs/writeup/WRITEUP.md``: prose drafted from the project's records. Every
-  number in it is a ``{{key|format}}`` placeholder into ``docs/results/results.json``, and its
-  tables and figures are generated (``{{table:...}}``, ``{{figure:name|caption}}``). An unknown
-  key fails the build, so no number is typed by hand.
+- **The source** is ``docs/writeup/WRITEUP.md``. Every number in it is a ``{{key|format}}``
+  placeholder into ``docs/results/results.json``, and its tables and figures are generated
+  (``{{table:...}}``, ``{{figure:name|caption}}``). An unknown key fails the build, so no number
+  is typed by hand.
 - **The build:**
   - the charts are turned into PNGs by headless Edge;
   - pandoc makes a ``.docx`` of the filled source;
   - a Word pass (``word_finish.ps1``) sets the page, fonts and table style, updates the table of
-    contents, saves the draft and exports a PDF to ``.work`` to look at.
-- **The draft's name ends in ``-draft``.** Tomer's edited copy lives under another name, so a
-  rebuild never overwrites it.
+    contents, saves the document and exports a PDF to ``.work`` to look at;
+  - the authors are set, and the document is checked, all in ``.work``.
+- **Only a checked build is published** to ``docs/writeup/RepoPilot-writeup.docx``, with its hash
+  in ``build.sha256``. A document edited since its build is never overwritten (unless forced).
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
+import shutil
 import subprocess
 import zipfile
 from collections.abc import Callable
@@ -24,7 +27,8 @@ from pathlib import Path
 from repopilot_eval import charts
 
 SOURCE = Path("docs") / "writeup" / "WRITEUP.md"
-DRAFT = Path("docs") / "writeup" / "RepoPilot-writeup-draft.docx"
+DOCUMENT = Path("docs") / "writeup" / "RepoPilot-writeup.docx"
+BUILD_RECORD = DOCUMENT.with_name("build.sha256")  # the hash of the last document built
 WORK = Path(".work") / "writeup"
 WORD_PASS = Path(__file__).with_name("word_finish.ps1")
 FIGURE_WIDTH = "6.2in"
@@ -37,6 +41,7 @@ FORMATS: dict[str, Callable[[object], str]] = {
     "usd4": lambda v: f"${v:.4f}",
     "usd2": lambda v: f"${v:.2f}",
     "s1": lambda v: f"{v:.1f} s",
+    "ms1": lambda v: f"{v:.1f} ms",
     "s0": lambda v: f"{v:.0f} s",
     "f2": lambda v: f"{v:.2f}",
     "f3": lambda v: f"{v:.3f}",
@@ -196,6 +201,30 @@ def set_authors(docx: Path, author: str = AUTHOR) -> None:
                 data = text.encode("utf-8")
             target.writestr(item, data)
     staged.replace(docx)
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def edited_since_build(document: Path, record: Path) -> bool:
+    """Whether ``document`` exists and isn't what the last build wrote: someone edited it."""
+    if not document.exists():
+        return False
+    if not record.exists():
+        return True
+    return record.read_text(encoding="utf-8").split()[0] != _sha256(document)
+
+
+def record_build(document: Path, record: Path) -> None:
+    record.write_bytes(f"{_sha256(document)}  {document.name}\n".encode())
+
+
+def publish(built: Path, document: Path, record: Path) -> None:
+    """Copy a checked build over the document, and record its hash."""
+    document.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(built, document)
+    record_build(document, record)
 
 
 def render_figures(root: Path, out: Path) -> list[Path]:

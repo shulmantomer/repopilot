@@ -14,7 +14,11 @@ from the bug-fix test tasks, because the kit's retrieval must not be tuned on th
 
 from __future__ import annotations
 
+import math
 import re
+import statistics
+import time
+import tracemalloc
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -362,6 +366,61 @@ def golden_index(golden: Golden, mirror: Path, work: Path, embedder=None):
         index = add_vectors(index, embedder)
     save_index(index, index_dir)
     return index
+
+
+def _spread(values: list[float], digits: int) -> dict:
+    ordered = sorted(values)
+    p95 = ordered[min(len(ordered) - 1, math.ceil(0.95 * len(ordered)) - 1)]
+    return {
+        "median": round(statistics.median(ordered), digits),
+        "p95": round(p95, digits),
+        "max": round(ordered[-1], digits),
+    }
+
+
+def bm25_benchmark(checkout: Path, questions: list[str], *, builds: int = 5, repeats: int = 5):
+    """Time the kit's BM25 path on this machine: index, engine, then every question's query.
+
+    - **index_s:** ``build_index``: chunking code, tests, docs and configs, and the history.
+    - **engine_s:** ``SearchEngine`` in BM25 mode: tokenizing the chunks for BM25's statistics.
+    - **query_ms:** one ``search`` (k = 10, as the retrieval eval asks), after a warm-up query.
+    - **index_peak_mb:** the Python heap's peak during one index build (``tracemalloc``).
+    """
+    from repopilot.index.store import build_index
+    from repopilot.search.engine import SearchConfig, SearchEngine
+
+    index_s, engine_s, ready_s = [], [], []
+    index = engine = None
+    for _ in range(builds):
+        started = time.perf_counter()
+        index = build_index(checkout)
+        built = time.perf_counter()
+        engine = SearchEngine(index, SearchConfig(mode="bm25"))
+        ready = time.perf_counter()
+        index_s.append(built - started)
+        engine_s.append(ready - built)
+        ready_s.append(ready - started)
+    tracemalloc.start()
+    build_index(checkout)
+    _current, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    engine.search(questions[0], k=K_MRR)  # warm-up
+    query_ms = []
+    for _ in range(repeats):
+        for question in questions:
+            started = time.perf_counter()
+            engine.search(question, k=K_MRR)
+            query_ms.append((time.perf_counter() - started) * 1000)
+    return {
+        "chunks": len(index.chunks),
+        "builds": builds,
+        "index_s": _spread(index_s, 3),
+        "engine_s": _spread(engine_s, 3),
+        "ready_s": _spread(ready_s, 3),
+        "queries": len(query_ms),
+        "query_ms": _spread(query_ms, 2),
+        "index_peak_mb": round(peak / 2**20, 1),
+    }
 
 
 def run_rag_eval(golden: Golden, index, modes: list[str], embedder=None) -> dict:

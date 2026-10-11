@@ -5,8 +5,9 @@ already knows the codebase, its history and the team's conventions. It comes wit
 that test whether it actually helps.
 
 > **Status:** evaluated under a pre-registered protocol. The write-up is
-> [docs/writeup/](docs/writeup/) (a Word draft, built from `WRITEUP.md`); every number in it
-> comes from [docs/results/results.json](docs/results/results.json).
+> [docs/writeup/RepoPilot-writeup.docx](docs/writeup/RepoPilot-writeup.docx), built from
+> `WRITEUP.md`; every number in it comes from
+> [docs/results/results.json](docs/results/results.json).
 
 ## What's in it
 - **The `repo-knowledge` MCP server** (`src/repopilot/`, standard-library Python): BM25 search
@@ -30,8 +31,9 @@ On 9 test tasks with one run per arm (Claude Code 2.1.283, `claude-haiku-5-5`):
   vanilla's reasonable fix left unchanged.
 - **Cheaper and better aimed with the kit: rejected.** The kit took more turns, money and time in
   every task.
-- **Retrieval:** BM25 is the default (ADR-013), because hybrid search didn't gain the two
-  questions the rule required.
+- **Retrieval:** BM25 is the default (ADR-013). Hybrid search found one more golden answer, not
+  the two the rule required, and its embeddings took over eleven minutes to build on this laptop,
+  against under two seconds for BM25's index.
 - **Checks:** every run's audit is clean, and the two arms' sessions differ only by the kit.
 
 The details, caveats and charts are in the write-up and [docs/results/](docs/results/).
@@ -52,7 +54,9 @@ On Linux or macOS, create the venv with Python 3.12 and use `.venv/bin/` instead
 - `final-report` rebuilds `docs/results/` (`results.json`, the charts, the share page's datasets)
   from the committed runs, and reruns the arm-equivalence check. A test checks that the committed
   files match a rebuild.
-- `writeup` builds the Word draft with pandoc and Microsoft Word.
+- `writeup` builds the Word document with pandoc and Microsoft Word. It won't overwrite a copy
+  edited since its last build.
+- `rag-bench` times the kit's BM25 index and queries on the machine it runs on.
 - New agent runs (`eval-run`, `kit-smoke`, `qa-smoke`) need the pinned Claude Code and an
   explicit OK; see [CLAUDE.md](CLAUDE.md).
 

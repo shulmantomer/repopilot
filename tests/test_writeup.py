@@ -101,6 +101,18 @@ def make_docx(path: Path, text: str, author: str = writeup.AUTHOR) -> Path:
     return path
 
 
+def test_a_document_edited_since_its_build_is_never_overwritten(tmp_path):
+    document, record = tmp_path / "RepoPilot-writeup.docx", tmp_path / "build.sha256"
+
+    assert not writeup.edited_since_build(document, record)  # nothing there yet
+    make_docx(document, "built")
+    assert writeup.edited_since_build(document, record)  # there, but no build recorded it
+    writeup.record_build(document, record)
+    assert not writeup.edited_since_build(document, record)
+    make_docx(document, "edited by hand")
+    assert writeup.edited_since_build(document, record)
+
+
 def test_the_drafts_authors_are_set_to_tomer_whatever_word_stamped(tmp_path):
     docx = make_docx(tmp_path / "draft.docx", "text", author="Someone Else")
 

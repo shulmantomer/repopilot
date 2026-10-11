@@ -1164,7 +1164,24 @@
       }
     },
     "chosen": "bm25",
-    "decided_in": "ADR-013"
+    "decided_in": "ADR-013",
+    "cost": {
+      "source": [
+        "eval/rag/results/bm25-benchmark.json",
+        "eval/rag/results/dense-embedding-cost.json"
+      ],
+      "chunks": 1759,
+      "bm25_index_s": 0.829,
+      "bm25_engine_s": 0.853,
+      "bm25_ready_s": 1.613,
+      "bm25_query_ms": 1.8,
+      "bm25_query_p95_ms": 3.57,
+      "bm25_queries": 125,
+      "dense_embed_s": 691,
+      "dense_embed_min": 11.5,
+      "dense_peak_memory_gb": 1.25,
+      "dense_over_bm25_build": 428
+    }
   },
   "smoke": {
     "source": [

@@ -36,6 +36,8 @@ RUN_SETS = {
     "pilot": Path("eval") / "runs" / "pilot-haiku",
 }
 RAG_RESULTS = Path("eval") / "rag" / "results" / "bm25-dense-hybrid-hybrid-mmr.json"
+BM25_BENCHMARK = Path("eval") / "rag" / "results" / "bm25-benchmark.json"
+DENSE_COST = Path("eval") / "rag" / "results" / "dense-embedding-cost.json"
 SMOKE_RESULTS = Path("eval") / "smoke" / "results"
 KIT_SMOKE_RESULTS = Path("eval") / "kitsmoke" / "results"
 QA_SMOKE_RESULTS = Path("eval") / "qa" / "smoke" / "results"
@@ -285,6 +287,26 @@ def retrieval_summary(root: Path) -> dict:
         },
         "chosen": "bm25",
         "decided_in": "ADR-013",
+        "cost": retrieval_cost(root),
+    }
+
+
+def retrieval_cost(root: Path) -> dict:
+    """What each retrieval path costs on the development laptop: BM25 measured, dense recorded."""
+    bm25, dense = _load(root / BM25_BENCHMARK), _load(root / DENSE_COST)
+    return {
+        "source": [BM25_BENCHMARK.as_posix(), DENSE_COST.as_posix()],
+        "chunks": bm25["chunks"],
+        "bm25_index_s": bm25["index_s"]["median"],
+        "bm25_engine_s": bm25["engine_s"]["median"],
+        "bm25_ready_s": bm25["ready_s"]["median"],
+        "bm25_query_ms": bm25["query_ms"]["median"],
+        "bm25_query_p95_ms": bm25["query_ms"]["p95"],
+        "bm25_queries": bm25["queries"],
+        "dense_embed_s": dense["embed_s"],
+        "dense_embed_min": round(dense["embed_s"] / 60, 1),
+        "dense_peak_memory_gb": dense["peak_memory_gb"],
+        "dense_over_bm25_build": round(dense["embed_s"] / bm25["ready_s"]["median"]),
     }
 
 

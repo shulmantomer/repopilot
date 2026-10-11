@@ -133,6 +133,15 @@ def test_the_results_restate_the_reports(results):
     assert results["bugfix"]["pilot"]["split"] == "dev"
 
 
+def test_the_retrieval_cost_compares_like_with_like(results):
+    cost = results["retrieval"]["cost"]
+
+    assert cost["chunks"] == sum(results["retrieval"]["index_chunks"].values())
+    assert cost["bm25_ready_s"] >= cost["bm25_index_s"] and cost["bm25_query_ms"] > 0
+    assert cost["dense_embed_s"] > 100 * cost["bm25_ready_s"]
+    assert cost["dense_over_bm25_build"] == round(cost["dense_embed_s"] / cost["bm25_ready_s"])
+
+
 def test_the_totals_add_up_from_each_runs_metrics(results):
     totals = results["bugfix"]["test"]["totals"]
 

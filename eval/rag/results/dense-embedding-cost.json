@@ -1,0 +1,11 @@
+{
+  "measured_on": "2026-10-10",
+  "commit": "d340feab548d948c5dc92cedcb05c69f57f9386e",
+  "model": "Qdrant/bge-small-en-v1.5-onnx-Q",
+  "model_revision": "aa8f8b06",
+  "batch_size": 32,
+  "chunks": 1759,
+  "embed_s": 691,
+  "peak_memory_gb": 1.25,
+  "provenance": "Measured during the Phase 2 dense retrieval run (rag-eval with dense, hybrid and hybrid-mmr) on the development laptop, and recorded in docs/DEVLOG.md (Phase 2, step 3) and ADR-013. Transcribed here on 2026-10-11 so that results.json can cite it; the run itself wasn't repeated."
+}

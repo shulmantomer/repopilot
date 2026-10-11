@@ -1,0 +1,35 @@
+{
+  "measured_on": "2026-10-11",
+  "commit": "d340feab548d948c5dc92cedcb05c69f57f9386e",
+  "machine": {
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "cpus": 4,
+    "system": "Windows 10",
+    "python": "3.12.10"
+  },
+  "method": "5 index and engine builds of an isolated checkout at the golden commit, then 5 rounds of the 25 golden questions (k = 10) after one warm-up query; peak heap from tracemalloc during one more index build",
+  "chunks": 1759,
+  "builds": 5,
+  "index_s": {
+    "median": 0.829,
+    "p95": 2.374,
+    "max": 2.374
+  },
+  "engine_s": {
+    "median": 0.853,
+    "p95": 0.944,
+    "max": 0.944
+  },
+  "ready_s": {
+    "median": 1.613,
+    "p95": 3.318,
+    "max": 3.318
+  },
+  "queries": 125,
+  "query_ms": {
+    "median": 1.8,
+    "p95": 3.57,
+    "max": 4.55
+  },
+  "index_peak_mb": 5.1
+}

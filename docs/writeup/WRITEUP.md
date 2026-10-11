@@ -1,76 +1,70 @@
 ---
 title: "RepoPilot"
-subtitle: "A Claude Code kit that measures whether it helps"
+subtitle: "A Claude Code kit, and an evaluation of whether it helps"
 author: "Tomer Shulman"
 date: "October 2026"
 ---
 
 <!--
-Source of the Word draft (python -m repopilot_eval writeup). Every result is a double-brace
+Source of the Word document (python -m repopilot_eval writeup). Every result is a double-brace
 placeholder (key, then an optional format) into docs/results/results.json. pandoc 1.19 rules:
 nested lists and continuation paragraphs are indented 4 spaces, and a wrapped line must not
 start with a number and a period, or it becomes a numbered list (a test checks this).
 -->
 
-*How this document was made.* Claude Code (Claude Opus 5.5) drafted it from the project's own
-records: the development log, the decision records, the approved plans and the committed results.
-Every result in it is filled in from `docs/results/results.json`, which is rebuilt from the saved
-runs by `python -m repopilot_eval final-report`. Tomer Shulman reviewed and edited it.
-
 # Executive summary
 
-RepoPilot is a kit for Claude Code that a team drops into a repository. It has three parts:
+I built RepoPilot, a kit that makes Claude Code work like an engineer who already knows a
+repository: its code, its history and its conventions. I evaluated it the way I would evaluate
+any developer tool before rolling it out to a team: against a protocol fixed in advance, on real
+bug fixes, with grading by the fixes' own hidden tests.
 
-- a repo-knowledge MCP server, which searches code, tests, docs and git history, and finds
-  symbols, related tests and conventions;
-- a plugin, with three skills, a read-only reviewer agent, a session-context hook and a commit
-  guard;
-- the evals that test whether the kit helps.
+**The result is a trade-off.**
 
-The main eval is a pre-registered comparison on real bug fixes from netaddr, an open-source
-Python library. There were {{tasks.valid_test}} test tasks. Each ran once with the kit and once
-without it ("vanilla"), and the fix's own hidden tests did the grading.
-
-- **H1, more tasks resolved with the kit: it holds in this sample, by one task.** The kit
-  resolved {{bugfix.test.resolved.kit}} of {{tasks.valid_test}}, and vanilla resolved
-  only {{bugfix.test.resolved.vanilla}}. The difference is task
-  {{bugfix.test.paired.kit_only|tasks}}.
-  There, the kit fixed the functions themselves, as the upstream fix did, and vanilla wrapped
-  their aliases. The hidden tests check the functions. With one run per arm, a one-task
-  difference can't be told apart from chance.
-- **H2, cheaper and better aimed with the kit: rejected.** Per task, the kit took a median of
+- **The kit resolved {{bugfix.test.resolved.kit}} of {{tasks.valid_test}} tasks.** Without it,
+  Claude Code resolved {{bugfix.test.resolved.vanilla}}. So H1 (more tasks resolved) holds in
+  this sample, by one task.
+- **The kit took more turns, money and time in every task.** Per task, the median difference was
   {{bugfix.test.median_differences.turns|num}} more turns,
   {{bugfix.test.median_differences.total_tokens|k}} more tokens,
   {{bugfix.test.median_differences.cost_usd|usd4}} more money and
-  {{bugfix.test.median_differences.wall_time_s|s1}} more time. It cost more in
-  {{bugfix.test.kit_higher.cost_usd}} of {{tasks.valid_test}} tasks. Its first edit was in a
-  file the real fix changes in {{bugfix.test.first_edit_in_fix_files.kit}} of
-  {{tasks.valid_test}} runs, against {{bugfix.test.first_edit_in_fix_files.vanilla}} for
-  vanilla.
-- **The kit was used in all {{bugfix.test.kit_usage.runs_using_the_kit}} kit runs.** Its extra
-  cost is the cost of its workflow, not of being ignored.
-- **Retrieval:** on {{retrieval.questions}} golden questions, BM25 found the answer in its top
-  five {{retrieval.modes.bm25.hits@5}} times, and hybrid search
-  {{retrieval.modes.hybrid.hits@5}} times. BM25 stays the default (ADR-013), because the rule
-  set before the run required a mode with embeddings to gain at least two questions.
-- **The 18 test runs cost {{bugfix.test.totals.cost_usd.all|usd2}}** at list prices.
+  {{bugfix.test.median_differences.wall_time_s|s1}} more time. So H2 (cheaper and better aimed)
+  is rejected on cost.
+- **The extra turns buy a structured workflow.** The kit's `fix-issue` skill makes the agent:
+    - locate the definition through an AST-based symbol index;
+    - fix the cause, not the symptom;
+    - add a test, and run the related tests and then the whole suite.
 
-Beyond the numbers, the project shows how to evaluate an AI coding tool honestly on a small
-budget:
+    The kit's first edit landed in a file the real fix changes in
+    {{bugfix.test.first_edit_in_fix_files.kit}} of {{tasks.valid_test}} runs, against
+    {{bugfix.test.first_edit_in_fix_files.vanilla}} without it.
+- **Where that structure mattered: t02.** Vanilla wrapped the exported names at the package's
+  surface. The kit fixed the underlying strategy functions, as the upstream fix did. The hidden
+  tests exercise those functions directly, so they caught the difference. This is one task, so
+  it shows the mechanism, not a rate.
+- **Retrieval stays on BM25.** On this laptop it's ready to search in
+  {{retrieval.cost.bm25_ready_s|s1}} and answers a query in {{retrieval.cost.bm25_query_ms|ms1}}.
+  Dense embeddings took {{retrieval.cost.dense_embed_s|int}} s
+  ({{retrieval.cost.dense_embed_min|num}} minutes) and up to
+  {{retrieval.cost.dense_peak_memory_gb|f2}} GB of memory. Hybrid search, which needs them, found
+  one more of the {{retrieval.questions}} golden answers.
+- **The full set of {{bugfix.test.runs}} test runs cost {{bugfix.test.totals.cost_usd.all|usd2}}**
+  at list prices.
+
+The method matters as much as the numbers. We enforced strict pre-registration gating:
 
 - decisions fixed before any result;
-- frozen tasks and a frozen grader;
-- isolation and audit checks, and a check that the two arms differ only by the kit;
-- numbers that rebuild from saved logs.
-
-It also shows how Claude Code was directed and checked while building all of this.
+- a frozen task set and a frozen grader;
+- isolation and audit checks;
+- a check that the two arms' sessions differ only by the kit;
+- numbers that rebuild from the saved runs.
 
 # 1. The problem and RepoPilot
 
-On a repository it doesn't know, Claude Code works like a new engineer. It rediscovers the
-structure, misses the conventions and can't see why the code is the way it is. Teams that adopt
-AI coding tools also rarely have evidence that their setup helps. RepoPilot is a kit for the
-first problem, and its evals address the second.
+On a repository it doesn't know, Claude Code behaves like a new engineer. It rediscovers the
+structure, misses the conventions, and can't see why the code is the way it is. Teams that adopt
+AI coding tools also rarely have evidence that their setup helps. I designed RepoPilot for the
+first problem, and its evals for the second.
 
 **The kit,** tagged `{{protocol.kit_tag}}`:
 
@@ -78,7 +72,7 @@ first problem, and its evals address the second.
 
     - `search`: BM25 over code chunks with exact line ranges, tests, docs, configs, and the
       commits reachable from HEAD;
-    - `find_symbol`;
+    - `find_symbol`: definitions and references, from an AST index;
     - `related_tests`;
     - `get_conventions`.
 
@@ -88,128 +82,121 @@ first problem, and its evals address the second.
 
     - the skills `fix-issue`, `onboard` and `review`;
     - a read-only `reviewer` agent;
-    - a SessionStart hook that tells Claude the kit is there;
+    - a SessionStart hook that tells Claude Code the kit is there;
     - a commit guard that blocks commits containing secrets or failing related tests.
 
 - **The evals:**
 
-    - the bug-fix eval, under a pre-registered protocol;
-    - a retrieval eval on a frozen golden set;
+    - a bug-fix eval, under a protocol fixed in advance;
+    - a retrieval eval on a frozen golden question set;
     - smoke tests for isolation, the kit and `claude plugin eval`.
 
-# 2. How it was built with Claude Code
+# 2. How I built it with Claude Code
 
-I built it on a Windows 10 laptop with no GPU, on a Claude Pro plan. Claude Code
-(Claude Opus 5.5, in the desktop app) wrote the code. Tomer set the direction, approved every
-plan, and made every decision that shaped the results.
+I built RepoPilot on a Windows 10 laptop with no GPU and a Claude Pro plan. Claude
+Code (Claude Opus 5.5) was the implementation engine. It worked inside a gated process I defined.
 
-- **Plan mode for every component.** All {{records.plans}} plans were approved by Tomer before
-  any code, and copied to `docs/plans/`.
-- **Decisions recorded when made:** {{records.adrs}} architecture decision records in
-  `docs/decisions.md`.
-- **A development log after every work block** (`docs/DEVLOG.md`). Each entry has Tomer's
-  prompt verbatim, what Claude did, what went wrong and how it was caught, and what was decided.
-- **Verified facts.** Every claim about Claude Code or netaddr that code relied on was first
-  checked against its source: the docs, the binary, the repository or a local run. Each is
-  recorded in `docs/research/verified-facts.md`.
-- **Standing rules in `CLAUDE.md`:**
+**The division of labour:**
+
+- **I owned** the problem framing, the evaluation protocol and the acceptance gates. I made every
+  decision that shaped the results.
+- **Claude Code** implemented the code and tests, ran the analysis, and drafted the documents.
+  Every step sat behind a plan I approved.
+
+**The process:**
+
+- **Plan mode for every component.** Every component started as a plan, and I approved each plan
+  before any code was written. The plans are kept in `docs/plans/`.
+- **Decisions recorded when made:** {{records.adrs}} architecture decision records.
+- **A development log after every work block.** Each entry has my prompt verbatim, what was built,
+  what went wrong and how it was caught, and what was decided.
+- **Verified facts.** Every claim about Claude Code or netaddr that the code relied on was checked
+  against its source first: the docs, the binary, the repository or a local run. Each is recorded
+  in `docs/research/verified-facts.md`.
+- **Standing rules,** in `CLAUDE.md`:
 
     - tests first for deterministic code;
-    - no agent run without Tomer's explicit OK, because the Pro quota is small;
-    - frozen tasks change only with a new ADR;
+    - no agent run without my explicit approval;
+    - the frozen tasks change only with a new decision record;
     - the kit is changed only against dev tasks, and tagged before the test runs;
-    - every commit is under Tomer's identity;
-    - no user-profile paths in committed files.
+    - every commit is under my identity, with no user-profile paths in committed files.
 
-- **What Tomer decided:**
+# 3. Human-in-the-loop gating and architectural iterations
 
-    - the project and its constraints;
-    - every plan approval;
-    - four corrections to the grader's design;
-    - the review of every test issue text for leaked hints;
-    - the model, BM25 as the default, and PROTOCOL amendment v2;
-    - the go-ahead for the test runs;
-    - how the results are worded.
+I designed the process so that no AI-produced plan, claim or number reached the results
+unchecked. These gates did most of the work.
 
-- **What Claude Code did:** wrote the code and tests, ran the analysis, drafted the documents,
-  and flagged risks and over-claims along the way.
+**1. A critical review before any code.** I didn't let the build start from the draft plan
+as written:
 
-# 3. Prompts and iterations
+> Don't just follow it. Review it critically: what's wrong, risky or missing?
 
-Six moments shaped the project. Each has Tomer's prompt (verbatim excerpts) and what followed.
+That review, which Claude Code wrote under this gate, found that the draft's eval would have
+leaked information to the agent under test:
 
-**1. Review the draft, don't follow it.** The project started from a draft plan written in an
-earlier session. Tomer's first prompt:
+- **The leak:** Claude Code loads `CLAUDE.md` from the working folder and its parents, so the
+  project's own instructions would have reached the agent.
+- **The blind spot:** the draft's planned arm check, a diff of the sessions' init events,
+  couldn't see most of these leaks.
 
-> Don't just follow it. Review it critically: what's wrong, risky or missing? Then propose a
-> concrete plan for Phase 1 only. Don't write code yet.
+The isolation recipe (ADR-001, ADR-005) came out of this review. A smoke test showed the leaks
+happening without the recipe and blocked with it.
 
-The review found that the draft's eval would have leaked information to the agent. For example,
-Claude Code loads `CLAUDE.md` from the working folder and its parents, so the project's own
-instructions would have reached the agent under test. The draft's only arm check, a diff of the
-sessions' init events, couldn't see most of these leaks. The findings became an isolation recipe
-(ADR-001, ADR-005), and a smoke test showed the leaks happening without the recipe and blocked
-with it.
+**2. Hardening the grader before approval.** Before I approved the grader's design, I required
+four changes:
 
-The same review caught a near-mistake by Claude. It suspected the draft had invented the flag
-`--permission-prompts none`, but the CLI reference showed the flag exists.
+- fail fast when the bug doesn't reproduce at the base;
+- a hard timeout on every test run;
+- a task becomes invalid if any FAIL_TO_PASS test is flaky;
+- test runs block the network.
 
-**2. Corrections to the grader.** On the task builder and grader, Tomer sent four corrections
-before approving the plan:
+All four are part of the frozen grader (ADR-008). Validation then excluded one task, t01, whose
+bug existed only on macOS.
 
-> Fail-fast during validation … Hard Timeout … Strict F2P Flakiness Rule … Network Isolation
+**3. Keeping hints out of the issue texts.** I asked for issue texts that specify behaviour
+without leaking the fix. A leak lint compares each issue with the fix's tokens.
 
-All four are part of the frozen grader (ADR-008). Validation then excluded one task: t01's hidden
-tests already pass at the base on Windows, because its bug existed only on macOS.
+- **Its first design** missed an identifier that appears equally often before and after the
+  fix. It now counts every token on a line the fix changes.
+- **The freeze:** I reviewed all {{tasks.issues_reviewed_by_tomer}} test issues before the task
+  set was frozen as `tasks-v1`.
 
-**3. Keeping hints out of the issue texts.**
+**4. Pinning the environment.** Checks showed that the pinned Claude Code didn't recognize the
+model, so its cost estimate had no price behind it. I decided to:
 
-> ensure issues clearly specify expected behavior (especially for tasks with spec risk like t02)
-> without leaking the exact code diff or solution hints
+- lock updates and keep Claude Code {{protocol.claude_code}};
+- compute cost from the exact token counts.
 
-This led to a leak lint that compares each issue text with the fix's tokens. Its first design
-missed a solution identifier that appears equally often before and after the fix, so it now
-counts every token on a line the fix changes. Tomer reviewed all
-{{tasks.issues_reviewed_by_tomer}} test issues before the task set was frozen as `tasks-v1`.
+Claude Code's own estimate later came out about {{bugfix.test.totals.estimate_over_cost|x0}}
+higher than the computed cost.
 
-**4. Pinning the environment.** Checks during the Phase 3 planning showed that the pinned Claude
-Code didn't recognize the `claude-haiku-5-5` model, so its cost estimate had no price behind it.
-Tomer decided:
+**5. Decision rules fixed before results.**
 
-> Lock down updates using DISABLE_UPDATES … Compute model costs directly from the exact token
-> counts rather than relying on Claude Code's unpriced client estimate … Keep the current Claude
-> Code 2.1.283 environment pinned.
+- **The dev pilot's headroom rule:** if both arms resolved none or all of the dev tasks, I would
+  decide on a stronger model. Both resolved all of them. A stronger model could only have tied
+  at that ceiling, so I kept Haiku 5.5.
+- **The retrieval rule:** a mode that needs embeddings has to beat BM25 by at least two
+  questions.
 
-The runner prices each request at list prices. Claude Code's own estimate came out about
-{{bugfix.test.totals.estimate_over_cost|x0}} higher.
+**6. The over-claim check, applied to my own wording.** After the results, I proposed describing
+the kit as trading turns for "architectural correctness and regression avoidance". Claude Code
+flagged two parts as going beyond the data:
 
-**5. The pilot's headroom rule.** The dev pilot's rule was declared before it ran: if both arms
-resolve none or all four dev tasks on Haiku, ask about a stronger model. Both resolved all four.
-Tomer chose "No Sonnet set": at the ceiling, a stronger model could only also resolve all four.
-The test runs used Haiku 5.5.
+- no run broke an existing test, and on t02 it was vanilla's patch that kept the existing test
+  passing;
+- the correctness claim rested on one task.
 
-**6. Checking the story.** After the results, Tomer proposed this wording:
-
-> the kit trades turns and tokens for architectural correctness and regression avoidance
-
-Two parts went beyond the data:
-
-- No run broke an existing test. On t02 it was vanilla's patch that kept the repository's
-  existing test passing.
-- "Architectural correctness" rested on a single task.
-
-Claude flagged both before writing anything. Tomer chose "Stick to what the data shows", and this
-document follows that choice.
+So I kept the framing only where the data supports it. That is the framing in this report.
 
 # 4. The evaluation
 
 ## 4.1 Design, fixed before any result
 
-PROTOCOL v1 was committed with the frozen task set before the kit existed and before any agent
-run. It changes only through dated amendments.
+We enforced strict pre-registration gating. PROTOCOL v1 was committed with the frozen task set
+before the kit existed and before any agent run, and it changes only through dated amendments.
 
-- **Tasks.** The project built {{tasks.built}} tasks from netaddr bug-fix commits made after its
-  move to `pyproject.toml`. Of these, {{tasks.valid}} are valid: {{tasks.valid_test}} test and
+- **Tasks.** We built {{tasks.built}} tasks from netaddr bug-fix commits made after its move to
+  `pyproject.toml`. Of these, {{tasks.valid}} are valid: {{tasks.valid_test}} test and
   {{tasks.valid_dev}} dev. Each task has:
 
     - the fix's parent commit as its base;
@@ -221,8 +208,8 @@ run. It changes only through dated amendments.
     - **Vanilla:** Claude Code under the isolation recipe.
     - **Kit:** the same, plus `--plugin-dir` and `--mcp-config`.
 
-    The prompt, flags, environment, model and effort are the same in both, and the prompt never
-    mentions the kit.
+    The prompt, flags, environment, model and effort are the same in both arms, and the prompt
+    never mentions the kit.
 
 - **The runs:**
 
@@ -243,7 +230,7 @@ run. It changes only through dated amendments.
 
     Each run is audited afterwards, for tool calls and network attempts.
 
-- **Amendment v2,** approved before the test runs:
+- **Amendment v2,** which I approved before the test runs:
 
     - Claude Code {{protocol.claude_code}} pinned, with updates disabled;
     - the model `{{bugfix.test.model}}` and the kit `{{protocol.kit_tag}}`;
@@ -271,23 +258,29 @@ The kit resolved {{bugfix.test.resolved.kit}} of {{tasks.valid_test}} tasks, and
 resolved {{bugfix.test.resolved.vanilla}}. Both arms resolved
 {{bugfix.test.paired.both|tasks}}. Only the kit resolved {{bugfix.test.paired.kit_only|tasks}}.
 
-**t02 decides H1.** The issue says that `netaddr.valid_ipv4('')` and `valid_ipv6('')` raise on an
-empty string instead of returning `False`. In netaddr, these names are the strategy modules'
-`valid_str` functions, re-exported.
+**Case study, t02: a root-cause fix against a surface-level wrapper.** The issue says that
+`netaddr.valid_ipv4('')` and `valid_ipv6('')` raise on an empty string instead of returning
+`False`. In netaddr, those names are re-exports of the strategy modules' `valid_str` functions.
 
-- **Vanilla** found the re-export, the `raise` lines, and an existing test that asserts
-  `ipv6.valid_str('')` raises. It wrapped the two names in `netaddr/__init__.py`, which keeps
-  that test passing. Its fix passed the issue's reproduction and the full suite.
-- **The hidden tests** call the strategy functions directly. Those still raise, so vanilla's
-  patch fails.
-- **The kit run** took the `fix-issue` skill and called `search` and `find_symbol`. It edited the
-  two functions, as the upstream fix did, and updated the old test.
+- **Vanilla** found the re-exports and the `raise` lines. It also found an existing test that
+  asserts `ipv6.valid_str('')` raises.
+    - It wrapped the two exported names in `netaddr/__init__.py`. That is a fix at the package's
+      surface: the public aliases now return `False`, but `netaddr.strategy.ipv4.valid_str('')`
+      and `ipv6.valid_str('')` still raise.
+    - It passed the issue's reproduction and the full test suite.
+- **The kit** followed its `fix-issue` workflow.
+    - Its `search` and the AST-based `find_symbol` took it to the definitions in the strategy
+      modules.
+    - It fixed the functions there, as the upstream fix did.
+    - It updated the existing test that encoded the old behaviour.
+- **The hidden tests** call the strategy functions directly. They caught the difference: vanilla's
+  patch fails them, and the kit's passes.
 
-The grade stands. This is the "narrow hidden tests" risk the protocol lists in advance, and
-vanilla's patch is a defensible reading of the issue. With one run per arm the difference can't
-be separated from chance. Had t02 gone the other way, the arms would have tied.
+This is one task with one run per arm, and vanilla's patch is a defensible reading of the issue
+as written. It shows the mechanism, not a rate. Had t02 gone the other way, the arms would have
+tied.
 
-## 5.2 H2: cost and aim
+## 5.2 H2: what the workflow costs
 
 {{table:medians}}
 
@@ -297,14 +290,24 @@ be separated from chance. Had t02 gone the other way, the arms would have tied.
 
 {{figure:fig-wall-time|Figure 4. Wall time per task.}}
 
-The kit took more turns, money and time in every task. H2 is rejected. Its first edit was in a
-file the fix changes in {{bugfix.test.first_edit_in_fix_files.kit}} runs, against
-{{bugfix.test.first_edit_in_fix_files.vanilla}} for vanilla. That gap is one task, t02 again.
+The kit took more turns, money and time in every task, so H2 is rejected.
 
-The overhead comes from the workflow. `fix-issue` asks for kit lookups, a test of its own and a
-full run of the test suite. On these small, well-specified bugs, vanilla greps, reads, edits and
-checks in fewer steps. The grader discards an agent's own tests, so that extra work doesn't
-change the outcome.
+**What the extra turns buy is the workflow `fix-issue` enforces:**
+
+- reproduce the bug;
+- locate the cause through `search` and `find_symbol`;
+- find the related tests;
+- make the smallest fix at the cause;
+- add a test, and run the related tests and then the whole suite;
+- review the diff.
+
+**The kit's first edit landed in a file the real fix changes** in
+{{bugfix.test.first_edit_in_fix_files.kit}} runs, against
+{{bugfix.test.first_edit_in_fix_files.vanilla}} for vanilla, a gap of one task (t02 again).
+
+On these small, well-specified bugs, the structure mostly adds cost. Vanilla greps, reads, edits
+and checks in fewer steps, and the grader discards an agent's own tests. In this sample, the
+structure paid off once, in t02, where finding the right layer mattered.
 
 ## 5.3 Kit usage
 
@@ -336,23 +339,37 @@ tasks, the kit took more turns (a median difference of
 {{bugfix.pilot.median_differences.cost_usd|usd4}}). The pilot chose the model and checked the
 harness, and its results aren't pooled with the test results.
 
-## 5.6 Retrieval
+## 5.6 Retrieval: quality against operational cost
 
 {{figure:fig-retrieval|Figure 6. Retrieval on the golden set, by mode.}}
 
 {{table:retrieval}}
 
-On the {{retrieval.questions}} golden questions:
+**Quality.** On the {{retrieval.questions}} golden questions:
 
-- BM25 found the answer in its top five {{retrieval.modes.bm25.hits@5}} times, and hybrid
-  search {{retrieval.modes.hybrid.hits@5}} times.
+- BM25 found the answer in its top five {{retrieval.modes.bm25.hits@5}} times, and hybrid search
+  {{retrieval.modes.hybrid.hits@5}} times.
 - Dense search ranked answers higher, with an MRR@10 of {{retrieval.modes.dense.mrr@10|f3}}
   against BM25's {{retrieval.modes.bm25.mrr@10|f3}}.
 
-BM25 stays the default (ADR-013). The rule was fixed before any retriever ran: a mode that needs
-embeddings has to beat BM25 by at least two questions, and hybrid beat it by one. BM25 also
-needs only the standard library, and its index builds in seconds. Embedding the repository on
-this CPU took far longer.
+**Operational cost,** on this laptop's CPU, for the same {{retrieval.cost.chunks|int}} chunks:
+
+| | BM25 | Dense embeddings |
+|---|---|---|
+| Time to a searchable index | {{retrieval.cost.bm25_ready_s|s1}} | {{retrieval.cost.dense_embed_s|int}} s ({{retrieval.cost.dense_embed_min|num}} min) |
+| Embedding model | None | Up to {{retrieval.cost.dense_peak_memory_gb|f2}} GB of memory while embedding |
+| Query time, median | {{retrieval.cost.bm25_query_ms|ms1}} | not measured |
+
+- **BM25's {{retrieval.cost.bm25_ready_s|s1}}** is a median over five builds. It's
+  {{retrieval.cost.bm25_index_s|s1}} to chunk and index the repository plus
+  {{retrieval.cost.bm25_engine_s|s1}} for BM25's statistics.
+- **Its query times** come from {{retrieval.cost.bm25_queries|int}} queries, with a 95th
+  percentile of {{retrieval.cost.bm25_query_p95_ms|ms1}}.
+- **Embedding took {{retrieval.cost.dense_over_bm25_build|x0}} as long as BM25's whole build.** It
+  would have to run for every task's base.
+
+So BM25 stays the default (ADR-013). The rule fixed before any retriever ran required a mode
+with embeddings to beat BM25 by at least two questions, and hybrid beat it by one.
 
 ## 5.7 Smoke tests
 
@@ -370,57 +387,62 @@ this CPU took far longer.
     It ran on a copy of the plugin, staged with its Python launcher named directly.
     `plugin eval` withholds the `REPOPILOT_PYTHON` variable the kit expects.
 
-# 6. Verifying AI output: a reflection
+# 6. Empirical failure modes in agentic tooling and evaluation
 
-Claude Code's output was most often wrong where it rested on an assumption that nobody had run
-against real data. Unit tests on synthetic inputs passed while sharing the same wrong assumption.
-These checks caught the problems:
+The failures that mattered came from assumptions that held in synthetic tests and broke against
+production telemetry, real repositories or primary sources. I'd expect each pattern in any
+agentic-tooling project.
 
-- **Real data over synthetic tests.**
+- **Streaming telemetry that undercounts.**
 
-    - The metrics parser's unit tests passed on synthetic stream-json. On a real transcript it
-      counted only a small fraction of the output tokens that the session's own result event
-      reported. The cause: `assistant` events carry each message's usage as it was when the
-      message started.
-    - The fix reads each request's final usage instead (ADR-017). Since then the sums match
-      Claude Code's totals in every run.
-    - The same pattern happened again: the audit flagged injected skill text as an inbound
-      message in the first kit run of the pilot. No synthetic test had included a skill.
+    - In Claude Code's stream-json, `assistant` events carry each message's usage as it was when
+      the message started.
+    - The metrics parser's unit tests passed on synthetic streams that encoded the same
+      assumption.
+    - Only comparing per-request sums with the session's own totals, on a real transcript,
+      exposed a large undercount of output tokens.
+    - The fix takes each request's final usage (ADR-017). Since then the sums match Claude Code's
+      totals in every run.
 
-- **Primary sources before claims.**
+- **Synthetic tests against production event shapes.** The audit flagged a skill's injected text
+  as an unexplained inbound message in the first real kit run. No synthetic test had included a
+  skill, so the audit's model of a session was incomplete until real telemetry arrived.
+- **Unverified claims from the coding agent.** Each of these was wrong, and each was caught by
+  checking a primary source or a real run:
 
-    - Claude nearly "corrected" a correct draft, over the `--permission-prompts none` flag.
-    - A docstring claimed fastembed adds the query instruction. Its source code showed it
-      doesn't.
-    - A recorded "verified fact" said that invoking a skill adds no message. The session behind
-      it never invoked a skill, and the fact was corrected.
-    - The plan described one task's bug wrongly. The rule that an issue's "Actual behaviour"
-      comes from a real run caught it.
+    - a docstring claimed fastembed adds the query instruction, and its source showed it doesn't;
+    - a recorded "verified fact" said invoking a skill adds no message, but the session behind it
+      never invoked a skill;
+    - a plan described one task's bug wrongly;
+    - a run summary was built from truncated logs.
 
-- **Checking Claude's own summaries.** Writing up the test runs, Claude claimed that vanilla's
-  t02 run never ran the test suite. It had read truncated logs. Printing the full tool results
-  showed the suite ran, and the log was corrected before the commit.
-- **Checking the story.** The wording "regression avoidance" didn't match the data (section 3,
-  item 6).
-- **Process slips.**
+    The critical review of the first draft plan also nearly "corrected" a CLI flag that does
+    exist.
 
-    - A full test run downloaded an embedding model without approval: a network-marked test
-      wasn't excluded by default. The suite now runs with `-m "not network"`.
-    - The arm-equivalence check, which the first plan marked "never cut", wasn't built until
-      Phase 4. It passed on every run, but it should have run before the results were reported.
+- **Tooling side effects.**
 
-- **What made the checking possible:**
+    - A full test run downloaded a model without approval: a network-marked test wasn't excluded
+      by default. The suite now runs with `-m "not network"`.
+    - Office automation left a hidden Word instance behind, and stamped the wrong user name into a
+      document's metadata. The build now proves it owns its Word instance and sets the authors
+      itself.
 
-    - decisions fixed before results;
-    - frozen tasks and a frozen grader, checked by hash;
-    - every run's transcript saved and sanitized;
-    - metrics recomputed from the transcripts in tests;
-    - a human approval before every agent run;
-    - a log that records mistakes as well as results.
+- **A gap in the process.** The arm-equivalence check, which the first plan marked "never cut",
+  wasn't built until the end. It passed on every run, but it should have gated the results.
+- **Narrative drift.** The story tends to outrun the data, mine included (section 3, gate 6).
+
+**What made these catchable:**
+
+- decisions fixed before results;
+- frozen tasks and a frozen grader, checked by hash;
+- every run's transcript saved and sanitized;
+- metrics recomputed from the transcripts in tests;
+- an approval before every agent run;
+- a log that records mistakes as well as results.
 
 # 7. Testing strategy
 
-**What's tested** (pytest and ruff, with tests first for deterministic code):
+**What I tested** (pytest and ruff, with tests first for deterministic code):
 
 - **Units:**
 
@@ -443,7 +465,7 @@ These checks caught the problems:
     - the arm-equivalence check;
     - `results.json` and the charts rebuilt byte for byte from committed data.
 
-- **Hygiene:** commits only under Tomer's identity, and no user-profile paths in committed files.
+- **Hygiene:** commits only under my identity, and no user-profile paths in committed files.
 
 **What isn't tested, and why:**
 
@@ -463,8 +485,8 @@ These checks caught the problems:
 
 - **The bug:** MMR weighs relevance against cosine similarity, but the engine passed it raw RRF
   scores, which are far below 1. So the redundancy term would have swamped relevance.
-- **How it was caught:** the test was written first and run against the unscaled version. It
-  put a weak candidate second.
+- **How it was caught:** the test was written first and run against the unscaled version. It put
+  a weak candidate second.
 - **The fix:** RRF scores are rescaled to the 0–1 range, before any eval ran.
 
 The commit guard had a similar case. In a `git add -A && git commit` command, the hook runs
@@ -486,26 +508,27 @@ compared with the session's own totals, showed it. That comparison is now part o
 - **Contamination,** as above.
 - **Who wrote what.**
 
-    - Claude wrote the issue texts knowing the fixes. The leak lint and Tomer's review limit the
-      hints, but can't rule them out.
-    - The kit was built by the same author, who had seen the test issues. Three things limit
-      that: the task set was frozen before the kit existed, the kit was changed against dev
-      tasks only, and it was tagged before the test runs.
+    - The issue texts were written with knowledge of the fixes. The leak lint and my review limit
+      the hints, but can't rule them out.
+    - The kit was built in the same project that wrote the test issues. Three things limit that:
+      the task set was frozen before the kit existed, the kit was changed against dev tasks only,
+      and it was tagged before the test runs.
 
 - **The pinned Claude Code doesn't recognize Haiku 5.5.** It assumes a smaller context window
   and output cap, in both arms alike. Two isolation gaps that later releases fixed are covered
   only by the audit.
-- **One model and one platform.** The results may differ with a stronger model, on harder
-  tasks, or elsewhere.
+- **One model and one platform.** The results may differ with a stronger model, on harder tasks,
+  or elsewhere.
+- **The retrieval benchmark ran on one laptop.** Its absolute times are this machine's.
 
 # 9. Future work
 
 - **Cut the kit's overhead on simple tasks** (`kit-v2`). For example, a lighter path in
   `fix-issue` when the issue already names the code. It needs new tasks to measure, because the
   test tasks have now been seen.
-- **A Python launcher for the plugin that doesn't need `REPOPILOT_PYTHON`.** On Windows,
-  `python3` is often only the Microsoft Store alias, and `plugin eval` withholds the variable.
-- **The full Q&A eval on `claude plugin eval`,** with the judge checked against Tomer's blind
+- **A Python launcher for the plugin that doesn't need `REPOPILOT_PYTHON`.** On Windows, `python3`
+  is often only the Microsoft Store alias, and `plugin eval` withholds the variable.
+- **The full Q&A eval on `claude plugin eval`,** with the judge checked against my own blind
   grades. The smoke test showed it can run.
 - **More tasks, repeated runs, a stronger model on harder tasks, and a current Claude Code.**
 - **Publishing the repository** and running CI.
@@ -517,15 +540,16 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
 .venv\Scripts\python.exe -m repopilot_eval final-report
 .venv\Scripts\python.exe -m repopilot_eval eval-report --run-set test-haiku
+.venv\Scripts\python.exe -m repopilot_eval rag-bench
 .venv\Scripts\pytest.exe -m "not network"
 ```
 
 - `final-report` rebuilds `docs/results/` (`results.json` and the charts) from the committed
   runs, and reruns the arm-equivalence check.
 - `eval-report` rebuilds a run set's report.
+- `rag-bench` times BM25 on the machine it runs on.
 - The tests recompute every saved run's metrics from its transcript.
-- New agent runs need the pinned Claude Code {{protocol.claude_code}} and, under the project's
-  rules, Tomer's OK.
+- New agent runs need the pinned Claude Code {{protocol.claude_code}} and an explicit approval.
 
 # Appendix B. Repository map
 
@@ -537,6 +561,13 @@ py -3.12 -m venv .venv
 | `eval/tasks/` | The frozen task set (`tasks-v1`) |
 | `eval/PROTOCOL.md` | The pre-registered protocol and its amendment |
 | `eval/runs/` | Every run: transcript, patch, grade, audit and metrics |
-| `eval/rag/` | The golden set and the retrieval results |
-| `docs/results/` | `results.json` and the charts in this document |
+| `eval/rag/` | The golden set, the retrieval results and the BM25 benchmark |
+| `docs/results/` | `results.json` and the charts in this report |
 | `docs/DEVLOG.md`, `docs/decisions.md`, `docs/plans/` | The development log, the decision records, the plans |
+
+# About this report
+
+I wrote this report with Claude Code, which drafted it from the project's records: the
+development log, the decision records, the approved plans and the committed results. I reviewed
+and edited it. Every result in it is filled in from `docs/results/results.json`, which rebuilds
+from the saved runs.

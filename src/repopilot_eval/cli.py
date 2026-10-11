@@ -41,6 +41,7 @@ from repopilot_eval.kitlint import kit_texts, leak_problems, static_problems
 from repopilot_eval.leaklint import blocking, load_material
 from repopilot_eval.protocol import KIT_TAG, PROTOCOL_FILE, problems_for_test_runs
 from repopilot_eval.rag import (
+    bm25_benchmark,
     check_golden,
     golden_index,
     golden_review_sheet,
@@ -331,6 +332,42 @@ def cmd_rag_eval(args, root: Path, cands: Candidates) -> int:
     text = render_rag_report(report)
     (out / f"{name}.md").write_bytes(text.encode("utf-8"))
     print(text)
+    return 0
+
+
+def cmd_rag_bench(args, root: Path, cands: Candidates) -> int:
+    """Time the kit's BM25 path on this machine, at the golden commit, over the golden questions."""
+    import platform
+
+    from repopilot_eval.checkout import make_isolated_checkout
+
+    golden = load_golden(_under(root, args.golden))
+    commit = git_text(["rev-parse", golden.commit], cwd=cands.mirror).strip()
+    checkout = _under(root, args.work_dir) / "rag" / f"checkout-{commit[:12]}"
+    if not checkout.exists():
+        make_isolated_checkout(cands.mirror, commit, checkout)
+    questions = [question.question for question in golden.questions]
+    result = bm25_benchmark(checkout, questions, builds=args.builds, repeats=args.repeats)
+    record = {
+        "measured_on": time.strftime("%Y-%m-%d"),
+        "commit": commit,
+        "machine": {
+            "processor": platform.processor(),
+            "cpus": os.cpu_count(),
+            "system": f"{platform.system()} {platform.release()}",
+            "python": platform.python_version(),
+        },
+        "method": (
+            f"{args.builds} index and engine builds of an isolated checkout at the golden commit, "
+            f"then {args.repeats} rounds of the {len(questions)} golden questions (k = 10) after "
+            "one warm-up query; peak heap from tracemalloc during one more index build"
+        ),
+        **result,
+    }
+    out = _under(root, Path("eval/rag/results")) / "bm25-benchmark.json"
+    out.write_bytes((json.dumps(record, indent=2) + "\n").encode("utf-8"))
+    print(json.dumps(result, indent=2))
+    print(f"wrote {out.relative_to(root)}")
     return 0
 
 
@@ -807,7 +844,14 @@ def cmd_final_report(args, root: Path, cands: Candidates) -> int:
 
 
 def cmd_writeup(args, root: Path, cands: Candidates) -> int:
-    """The Word draft: WRITEUP.md filled from results.json, pandoc, then a Word pass."""
+    """The Word document: WRITEUP.md filled from results.json, pandoc, then a Word pass."""
+    document, record = root / writeup.DOCUMENT, root / writeup.BUILD_RECORD
+    if writeup.edited_since_build(document, record) and not args.force:
+        print(
+            f"{document.relative_to(root)} has changed since it was built (edited?), so it isn't "
+            "overwritten. Save the edits under another name, or pass --force."
+        )
+        return 1
     results_path = root / analysis.RESULTS_DIR / analysis.RESULTS_FILE
     results = json.loads(results_path.read_text(encoding="utf-8"))
     work = root / writeup.WORK
@@ -818,16 +862,18 @@ def cmd_writeup(args, root: Path, cands: Candidates) -> int:
     filled.write_bytes(writeup.fill(source, results, figures=Path("png")).encode("utf-8"))
     raw = work / "raw.docx"
     writeup.run_pandoc(filled, raw)
-    draft = root / writeup.DRAFT
-    print(f"Word pass: {writeup.run_word_pass(raw, draft, work / 'check.pdf')}")
-    writeup.set_authors(draft)
-    problems = writeup.docx_problems(draft, home=Path.home())
+    built = work / writeup.DOCUMENT.name
+    print(f"Word pass: {writeup.run_word_pass(raw, built, work / 'check.pdf')}")
+    writeup.set_authors(built)
+    problems = writeup.docx_problems(built, home=Path.home())
     for problem in problems:
         print(f"problem: {problem}")
-    print(
-        f"wrote {draft.relative_to(root)}; layout check: {(work / 'check.pdf').relative_to(root)}"
-    )
-    return 1 if problems else 0
+    if problems:
+        return 1
+    writeup.publish(built, document, record)
+    check = (work / "check.pdf").relative_to(root)
+    print(f"wrote {document.relative_to(root)}; layout check: {check}")
+    return 0
 
 
 def _print_smoke_report(root: Path, report: dict) -> int:
@@ -855,6 +901,7 @@ COMMANDS = {
     "smoke": cmd_smoke,
     "golden-check": cmd_golden_check,
     "rag-eval": cmd_rag_eval,
+    "rag-bench": cmd_rag_bench,
     "kit-lint": cmd_kit_lint,
     "kit-smoke": cmd_kit_smoke,
     "qa-smoke": cmd_qa_smoke,
@@ -928,6 +975,10 @@ def build_parser() -> argparse.ArgumentParser:
         "golden-check", help="check the retrieval golden set and write its review sheet"
     )
     golden.add_argument("--golden", type=Path, default=Path("eval/rag/golden-v1.yaml"))
+    bench = commands.add_parser("rag-bench", help="time the kit's BM25 index and queries")
+    bench.add_argument("--golden", type=Path, default=Path("eval/rag/golden-v1.yaml"))
+    bench.add_argument("--builds", type=int, default=5)
+    bench.add_argument("--repeats", type=int, default=5)
     rag = commands.add_parser("rag-eval", help="score retrieval modes on the golden set")
     rag.add_argument("--golden", type=Path, default=Path("eval/rag/golden-v1.yaml"))
     rag.add_argument(
@@ -966,7 +1017,10 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "final-report", help="rebuild docs/results (results.json, charts) from committed data"
     )
-    commands.add_parser("writeup", help="build the Word draft of the write-up (pandoc and Word)")
+    writeup_cmd = commands.add_parser("writeup", help="build the write-up's Word document")
+    writeup_cmd.add_argument(
+        "--force", action="store_true", help="overwrite the document even if it was edited"
+    )
 
     kit_smoke = commands.add_parser("kit-smoke", help="the kit smoke test (one agent run)")
     kit_smoke.add_argument("--task", default="netaddr-d01", help="dev task whose base to use")
