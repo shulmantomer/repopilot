@@ -331,8 +331,11 @@ def rounds_summary(root: Path, rounds: dict[int, Path]) -> dict:
                 "arm": arm,
                 "round": number,
                 "resolved": run["resolved"],
+                "grade_resolved": run["grade_resolved"],
+                "audit_ok": run["audit_ok"],
                 FIRST_EDIT: run[FIRST_EDIT],
                 **{name: run[name] for name in METRICS},
+                "claude_code_estimate_usd": run["claude_code_estimate_usd"],
                 "kit": run["kit"],
             }
             for (task, arm, number), run in ordered

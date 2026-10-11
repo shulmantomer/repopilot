@@ -22,18 +22,20 @@
 .rp-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .rp-swatch { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-inline-end: var(--cds-gap-xs); vertical-align: baseline; }
 .rp-chart { min-height: 15rem; position: relative; }
-.rp-chart.rp-short { min-height: 7rem; }
+.rp-chart.rp-short { min-height: 7rem; overflow-x: auto; }
 .rp-chart svg { display: block; }
-.rp-outcomes { display: grid; gap: var(--cds-gap-xs); align-items: center; font-size: var(--cds-font-size-caption); }
-.rp-outcomes .rp-label { color: var(--color-fg-muted); white-space: nowrap; }
+.rp-outcomes { display: grid; gap: var(--cds-gap-xs); align-items: center; font-size: var(--cds-font-size-caption); min-width: 34rem; }
+.rp-outcomes .rp-label { color: var(--color-fg-muted); white-space: nowrap; padding-inline-end: var(--cds-gap-xs); }
 .rp-outcomes .rp-col { color: var(--color-fg-muted); text-align: center; }
-.rp-cell { height: 1.75rem; border-radius: var(--cds-radius); display: flex; align-items: center; justify-content: center; color: var(--color-bg); font-weight: var(--cds-font-weight-medium); }
+.rp-runs { display: flex; gap: 2px; }
+.rp-cell { flex: 1; height: 1.5rem; border-radius: var(--cds-radius); display: flex; align-items: center; justify-content: center; color: var(--color-bg); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
 .rp-cell.rp-miss { background: transparent; border: 2px solid var(--cds-chart-status-critical); color: var(--cds-chart-status-critical); }
 .rp-table-box { overflow-x: auto; }
 .rp-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
 .rp-table th, .rp-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
 .rp-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
 .rp-table td.rp-num, .rp-table th.rp-num { text-align: right; }
+.rp-table td.rp-wrap { white-space: normal; }
 .rp-heat-0 { color: var(--color-fg-muted); }
 .rp-heat-1 { background: color-mix(in srgb, var(--rp-kit) 22%, transparent); }
 .rp-heat-2 { background: color-mix(in srgb, var(--rp-kit) 40%, transparent); }
@@ -51,105 +53,149 @@
   <header class="rp-head" id="top">
     <h1 class="rp-title">RepoPilot eval results</h1>
     <p class="rp-takeaway">
-      On real netaddr bug fixes graded by hidden tests, Claude Code with the RepoPilot kit resolved
-      <span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="resolved" data-where="arm=kit" data-fmt="int">—</span>
+      Nine real netaddr bug fixes, each run three times per arm and graded by the fix's own hidden tests.
+      With the RepoPilot kit, Claude Code resolved
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="kit" data-where="measure=resolved" data-fmt="int">—</span>
       of
-      <span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="tasks" data-where="arm=kit" data-fmt="int">—</span>
-      tasks, and without it
-      <span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="resolved" data-where="arm=vanilla" data-fmt="int">—</span>.
-      The difference is one task,
-      <span class="rp-mark dash-skeleton" data-source="paired" data-field="kit_only" data-row="0" data-fmt="text">—</span>,
-      and the kit took a median of
-      <span class="rp-mark dash-skeleton" data-source="differences" data-field="median_difference" data-where="metric=turns" data-fmt="num">—</span>
-      more turns per task. More tasks resolved: holds in this sample, by one task. Cheaper and better aimed: rejected.
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="out_of" data-where="measure=resolved" data-fmt="int">—</span>
+      runs, and without it
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="vanilla" data-where="measure=resolved" data-fmt="int">—</span>:
+      a gap the test can't tell from chance (p =
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="p" data-where="measure=resolved" data-fmt="p">—</span>).
+      What the runs do show is the cost: the kit took more turns, tokens and money in
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="kit_higher" data-where="measure=turns" data-fmt="int">—</span>
+      of
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="tasks" data-where="measure=turns" data-fmt="int">—</span>
+      tasks (p =
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="p_holm" data-where="measure=turns" data-fmt="p">—</span>
+      after adjusting for five tests).
     </p>
   </header>
 
   <div class="rp-tiles">
     <div class="rp-tile">
-      <span class="rp-tile-label">Tasks resolved, kit vs vanilla</span>
-      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="resolved" data-where="arm=kit" data-fmt="int">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="resolved" data-where="arm=vanilla" data-fmt="int">—</span></span>
-      <span class="rp-tile-note">One run per arm; one task decides it.</span>
+      <span class="rp-tile-label">Runs resolved, kit vs vanilla</span>
+      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="tests" data-field="kit" data-where="measure=resolved" data-fmt="int">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="tests" data-field="vanilla" data-where="measure=resolved" data-fmt="int">—</span></span>
+      <span class="rp-tile-note">Out of <span class="rp-mark" data-source="tests" data-field="out_of" data-where="measure=resolved" data-fmt="int">—</span> runs each. Not separable: p = <span class="rp-mark" data-source="tests" data-field="p" data-where="measure=resolved" data-fmt="p">—</span>.</span>
     </div>
     <div class="rp-tile">
-      <span class="rp-tile-label">Median turns per task</span>
-      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_turns" data-where="arm=kit" data-fmt="num">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_turns" data-where="arm=vanilla" data-fmt="num">—</span></span>
-      <span class="rp-tile-note">Higher with the kit in <span class="rp-mark" data-source="differences" data-field="kit_higher" data-where="metric=turns" data-fmt="int">—</span> tasks.</span>
+      <span class="rp-tile-label">Median turns per run</span>
+      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="tests" data-field="kit" data-where="measure=turns" data-fmt="num">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="tests" data-field="vanilla" data-where="measure=turns" data-fmt="num">—</span></span>
+      <span class="rp-tile-note">Higher with the kit in <span class="rp-mark" data-source="tests" data-field="kit_higher" data-where="measure=turns" data-fmt="int">—</span> of <span class="rp-mark" data-source="tests" data-field="tasks" data-where="measure=turns" data-fmt="int">—</span> tasks; p = <span class="rp-mark" data-source="tests" data-field="p_holm" data-where="measure=turns" data-fmt="p">—</span>, adjusted.</span>
     </div>
     <div class="rp-tile">
-      <span class="rp-tile-label">Median cost per task, list prices</span>
-      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_cost_usd" data-where="arm=kit" data-fmt="usd4">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_cost_usd" data-where="arm=vanilla" data-fmt="usd4">—</span></span>
-      <span class="rp-tile-note">Higher with the kit in <span class="rp-mark" data-source="differences" data-field="kit_higher" data-where="metric=cost_usd" data-fmt="int">—</span> tasks.</span>
+      <span class="rp-tile-label">Median cost per run, list prices</span>
+      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="tests" data-field="kit" data-where="measure=cost_usd" data-fmt="usd4">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="tests" data-field="vanilla" data-where="measure=cost_usd" data-fmt="usd4">—</span></span>
+      <span class="rp-tile-note">Higher with the kit in <span class="rp-mark" data-source="tests" data-field="kit_higher" data-where="measure=cost_usd" data-fmt="int">—</span> of <span class="rp-mark" data-source="tests" data-field="tasks" data-where="measure=cost_usd" data-fmt="int">—</span> tasks; p = <span class="rp-mark" data-source="tests" data-field="p_holm" data-where="measure=cost_usd" data-fmt="p">—</span>, adjusted.</span>
     </div>
     <div class="rp-tile">
-      <span class="rp-tile-label">Median wall time per task</span>
-      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_wall_s" data-where="arm=kit" data-fmt="sec">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_wall_s" data-where="arm=vanilla" data-fmt="sec">—</span></span>
-      <span class="rp-tile-note">Higher with the kit in <span class="rp-mark" data-source="differences" data-field="kit_higher" data-where="metric=wall_s" data-fmt="int">—</span> tasks.</span>
+      <span class="rp-tile-label">Median wall time per run</span>
+      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="tests" data-field="kit" data-where="measure=wall_time_s" data-fmt="sec">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="tests" data-field="vanilla" data-where="measure=wall_time_s" data-fmt="sec">—</span></span>
+      <span class="rp-tile-note">Longer with the kit in <span class="rp-mark" data-source="tests" data-field="kit_higher" data-where="measure=wall_time_s" data-fmt="int">—</span> of <span class="rp-mark" data-source="tests" data-field="tasks" data-where="measure=wall_time_s" data-fmt="int">—</span> tasks; described, not tested.</span>
     </div>
   </div>
 
   <section class="rp-section" id="resolved">
-    <h2>Which tasks each arm resolved</h2>
+    <h2>Which runs each arm resolved</h2>
     <div class="rp-card">
-      <h3>Resolved per task</h3>
-      <p class="rp-note">The fix's own hidden tests decide. Filled: they pass. Outlined: they don't.</p>
+      <h3>Resolved per run</h3>
+      <p class="rp-note">One box per run, in round order. Filled: resolved. Outlined: unresolved, by the hidden tests or by the audit.</p>
       <div class="rp-legend"><span><span class="rp-swatch rp-kit-swatch"></span>with the kit</span><span><span class="rp-swatch rp-vanilla-swatch"></span>vanilla</span></div>
-      <div class="rp-chart rp-short dash-skeleton" id="chart-outcomes" data-source="test_runs" role="img" aria-label="Resolved per task and arm"></div>
+      <div class="rp-chart rp-short dash-skeleton" id="chart-outcomes" data-source="test_runs" role="img" aria-label="Resolved per run, task and arm"></div>
     </div>
-    <p>
-      <strong>t02 decides it.</strong> The issue: <code>netaddr.valid_ipv4('')</code> and <code>valid_ipv6('')</code> raise on an
-      empty string instead of returning False. Vanilla wrapped the two names in <code>netaddr/__init__.py</code>, which keeps the
-      repository's existing test (it asserts the raise) passing. The hidden tests call the underlying
-      <code>strategy</code> functions, which still raise. The kit run found the definitions with <code>find_symbol</code> and fixed
-      them, as the upstream fix did. The grade stands, but vanilla's patch is a defensible reading of the issue, and with one run per
-      arm a one-task difference can't be told apart from chance.
-    </p>
-  </section>
-
-  <section class="rp-section" id="cost">
-    <h2>What the kit cost per task</h2>
-    <div class="rp-grid">
-      <div class="rp-card">
-        <h3>Turns</h3>
-        <p class="rp-note">Each task's two runs, joined by a line.</p>
-        <div class="rp-chart dash-skeleton" id="chart-turns" data-source="test_runs" role="img" aria-label="Turns per task, kit and vanilla"></div>
-      </div>
-      <div class="rp-card">
-        <h3>Cost at list prices</h3>
-        <p class="rp-note">Computed from each request's tokens.</p>
-        <div class="rp-chart dash-skeleton" id="chart-cost" data-source="test_runs" role="img" aria-label="Cost per task, kit and vanilla"></div>
-      </div>
-      <div class="rp-card">
-        <h3>Wall time</h3>
-        <p class="rp-note">The agent's session, in seconds.</p>
-        <div class="rp-chart dash-skeleton" id="chart-wall" data-source="test_runs" role="img" aria-label="Wall time per task, kit and vanilla"></div>
-      </div>
-    </div>
-    <div class="rp-legend"><span><span class="rp-swatch rp-kit-swatch"></span>with the kit</span><span><span class="rp-swatch rp-vanilla-swatch"></span>vanilla</span></div>
     <div class="rp-card">
-      <h3>Kit minus vanilla, per task</h3>
-      <p class="rp-note">The median of the per-task differences, and how many tasks the kit was higher in.</p>
+      <h3>Round by round</h3>
       <div class="rp-table-box">
-        <table class="rp-table" id="table-differences" data-source="differences" data-row-key="metric">
-          <thead><tr><th data-field="metric">Metric</th><th class="rp-num" data-field="median_difference">Median difference</th><th class="rp-num" data-field="kit_higher">Kit higher in</th><th class="rp-num" data-field="tasks">Tasks</th></tr></thead>
+        <table class="rp-table" id="table-rounds" data-source="by_round" data-row-key="round">
+          <thead><tr><th data-field="round">Round</th><th class="rp-num" data-field="kit">With the kit</th><th class="rp-num" data-field="vanilla">Vanilla</th><th data-field="vanilla_missed">Vanilla's unresolved runs, and what failed them</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
     </div>
     <p>
-      The test runs cost <span class="rp-mark dash-skeleton" data-source="costs" data-field="cost_usd" data-row="0" data-fmt="usd2">—</span>
+      <strong>Two of vanilla's three unresolved runs passed the hidden tests.</strong> In t05, rounds 2 and 3, the agent's own
+      check script ran past Bash's 120-second timeout. Claude Code moved it to the background and told the agent to read its
+      output file, which sits outside the checkout, and the audit counts any such read as an escape. That rule was fixed before
+      the runs, so it stands. By the hidden tests alone, a view chosen after the fact, the kit resolved
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="kit" data-where="measure=resolved_grader_only" data-fmt="int">—</span>
+      runs and vanilla
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="vanilla" data-where="measure=resolved_grader_only" data-fmt="int">—</span>
+      (p =
+      <span class="rp-mark dash-skeleton" data-source="tests" data-field="p" data-where="measure=resolved_grader_only" data-fmt="p">—</span>).
+    </p>
+    <p>
+      <strong>t02 didn't recur.</strong> The issue: <code>netaddr.valid_ipv4('')</code> and <code>valid_ipv6('')</code> raise on an
+      empty string instead of returning False. In round 1, vanilla wrapped the two names in <code>netaddr/__init__.py</code>,
+      and the hidden tests, which call the underlying <code>strategy</code> functions, failed. The kit fixed those functions
+      in every round, as the upstream fix did. In rounds 2 and 3, vanilla fixed them too.
+    </p>
+  </section>
+
+  <section class="rp-section" id="cost">
+    <h2>What the kit cost</h2>
+    <div class="rp-grid">
+      <div class="rp-card">
+        <h3>Turns</h3>
+        <p class="rp-note">Large dots: each arm's median per task. Small dots: its runs, kit above, vanilla below.</p>
+        <div class="rp-chart dash-skeleton" id="chart-turns" data-source="test_runs per_task" role="img" aria-label="Turns per task, kit and vanilla"></div>
+      </div>
+      <div class="rp-card">
+        <h3>Cost at list prices</h3>
+        <p class="rp-note">Computed from each request's tokens.</p>
+        <div class="rp-chart dash-skeleton" id="chart-cost" data-source="test_runs per_task" role="img" aria-label="Cost per task, kit and vanilla"></div>
+      </div>
+      <div class="rp-card">
+        <h3>Wall time</h3>
+        <p class="rp-note">The agent's session, in seconds.</p>
+        <div class="rp-chart dash-skeleton" id="chart-wall" data-source="test_runs per_task" role="img" aria-label="Wall time per task, kit and vanilla"></div>
+      </div>
+    </div>
+    <div class="rp-legend"><span><span class="rp-swatch rp-kit-swatch"></span>with the kit</span><span><span class="rp-swatch rp-vanilla-swatch"></span>vanilla</span></div>
+    <div class="rp-card">
+      <h3>Kit and vanilla, measure by measure</h3>
+      <p class="rp-note">Medians over each arm's runs. Differences are per task, between the arms' medians. p is an exact sign-flip test over the tasks, adjusted by Holm's method across the five pre-registered measures.</p>
+      <div class="rp-table-box">
+        <table class="rp-table" id="table-tests" data-source="tests" data-row-key="measure">
+          <thead><tr><th data-field="measure">Measure</th><th class="rp-num" data-field="kit">Kit</th><th class="rp-num" data-field="vanilla">Vanilla</th><th class="rp-num" data-field="median_difference">Median difference</th><th class="rp-num" data-field="kit_higher">Kit higher in</th><th class="rp-num" data-field="p_holm">p, adjusted</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <p>
+      The <span class="rp-mark dash-skeleton" data-source="costs" data-field="runs" data-row="0" data-fmt="int">—</span> test runs
+      cost <span class="rp-mark dash-skeleton" data-source="costs" data-field="cost_usd" data-row="0" data-fmt="usd2">—</span>
       at list prices. Claude Code's own estimate, which had no price for this model, came to
       <span class="rp-mark dash-skeleton" data-source="costs" data-field="cc_estimate_usd" data-row="0" data-fmt="usd2">—</span>.
-      The overhead comes from the kit's fix-issue workflow: kit lookups, a test of its own and a full suite run. On these small,
-      well-specified bugs, vanilla greps, reads, edits and checks in fewer steps.
+      The overhead is the kit's fix-issue workflow: kit lookups, a test of its own and a full suite run. On these small,
+      well-specified bugs, it bought no measured gain: first edits landed in a file the real fix changes about equally often,
+      and the files read before the first edit showed no difference task by task.
+    </p>
+  </section>
+
+  <section class="rp-section" id="variation">
+    <h2>How much single runs vary</h2>
+    <div class="rp-card">
+      <h3>Spread within a task, and single runs compared</h3>
+      <p class="rp-note">Spread: a task's largest run minus its smallest, over its median, and the median of that over the tasks. The last column compares the two arms' runs round by round.</p>
+      <div class="rp-table-box">
+        <table class="rp-table" id="table-variation" data-source="variation" data-row-key="metric">
+          <thead><tr><th data-field="metric">Measure</th><th class="rp-num" data-field="kit_spread">Kit runs' spread</th><th class="rp-num" data-field="vanilla_spread">Vanilla runs' spread</th><th class="rp-num" data-field="kit_higher_pairs">Kit's run higher</th><th class="rp-num" data-field="pairs">Task-round pairs</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <p>
+      Each round alone gave the same resolved counts, from different tasks and for different reasons (above). Costs moved
+      within a task, but rarely across the gap between the arms. One run per task shows the cost gap; it can't settle which
+      tasks an arm resolves.
     </p>
   </section>
 
   <section class="rp-section" id="usage">
     <h2>How the kit was used</h2>
     <div class="rp-card">
-      <h3>Calls per kit run</h3>
-      <p class="rp-note">Every kit run used the kit, so its cost is its workflow's, not a sign it was ignored.</p>
+      <h3>Kit calls per task</h3>
+      <p class="rp-note">Summed over the task's kit runs. Every kit run used the kit, so its cost is its workflow's, not a sign it was ignored.</p>
       <div class="rp-table-box">
         <table class="rp-table" id="table-usage" data-source="kit_runs" data-row-key="task">
           <thead><tr><th data-field="task">Task</th><th class="rp-num" data-field="fix_issue_skill">fix-issue skill</th><th class="rp-num" data-field="search">search</th><th class="rp-num" data-field="find_symbol">find_symbol</th><th class="rp-num" data-field="related_tests">related_tests</th><th class="rp-num" data-field="get_conventions">get_conventions</th><th class="rp-num" data-field="reviewer">reviewer agent</th></tr></thead>
@@ -163,9 +209,10 @@
     <h2>Every task, side by side</h2>
     <div class="rp-card">
       <h3>Kit / vanilla</h3>
+      <p class="rp-note">Resolved runs per arm, then each arm's median of the task's runs.</p>
       <div class="rp-table-box">
         <table class="rp-table" id="table-tasks" data-source="per_task" data-row-key="task">
-          <thead><tr><th data-field="task">Task</th><th data-field="kit_resolved">Kit resolved</th><th data-field="vanilla_resolved">Vanilla resolved</th><th class="rp-num" data-field="kit_turns">Kit turns</th><th class="rp-num" data-field="vanilla_turns">Vanilla turns</th><th class="rp-num" data-field="kit_cost_usd">Kit cost</th><th class="rp-num" data-field="vanilla_cost_usd">Vanilla cost</th><th class="rp-num" data-field="kit_wall_s">Kit wall time</th><th class="rp-num" data-field="vanilla_wall_s">Vanilla wall time</th></tr></thead>
+          <thead><tr><th data-field="task">Task</th><th class="rp-num" data-field="kit_resolved">Kit resolved</th><th class="rp-num" data-field="vanilla_resolved">Vanilla resolved</th><th class="rp-num" data-field="kit_turns">Kit turns</th><th class="rp-num" data-field="vanilla_turns">Vanilla turns</th><th class="rp-num" data-field="kit_cost_usd">Kit cost</th><th class="rp-num" data-field="vanilla_cost_usd">Vanilla cost</th><th class="rp-num" data-field="kit_wall_s">Kit wall time</th><th class="rp-num" data-field="vanilla_wall_s">Vanilla wall time</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -185,6 +232,7 @@
   <section class="rp-section" id="checks">
     <h2>Checks behind the numbers</h2>
     <div class="rp-card">
+      <p class="rp-note">The two audits that failed are vanilla's t05 runs in rounds 2 and 3, above.</p>
       <div class="rp-table-box">
         <table class="rp-table" id="table-checks" data-source="checks" data-row-key="check">
           <thead><tr><th data-field="check">Check</th><th class="rp-num" data-field="passed">Passed</th><th class="rp-num" data-field="total">Of</th></tr></thead>
@@ -197,10 +245,11 @@
   <section class="rp-section" id="method">
     <h2>How the eval was run</h2>
     <ul class="rp-list">
-      <li>A protocol fixed the tasks, arms, limits, grader and analysis before the kit existed and before any agent run.</li>
-      <li>Tasks are real netaddr bug-fix commits, checked out at the fix's parent, with an issue text that describes symptoms. The fix's own tests stay hidden and do the grading.</li>
+      <li>A protocol fixed the tasks, arms, limits, grader and analysis before the kit existed and before any agent run. The two extra rounds came under a follow-up protocol, committed before they ran.</li>
+      <li>Tasks are real netaddr bug-fix commits, checked out at the fix's parent, with an issue text that describes symptoms. The fix's own tests stay hidden and do the grading, and an audit of every tool call can overrule them.</li>
       <li>Both arms ran Claude Code 2.1.283 with claude-haiku-5-5 under the same isolation recipe and prompt. The kit arm added the plugin and its MCP server; the prompt never mentions the kit.</li>
-      <li>One run per arm per task, a 15-minute clock and a 50-turn cap, in a counterbalanced order.</li>
+      <li>Three runs per arm per task, in three rounds: a 15-minute clock and a 50-turn cap, the two arms of a task back to back, and the order of the arms counterbalanced.</li>
+      <li>Tasks are the units of analysis: an exact sign-flip test over the tasks, with Holm's adjustment across the five pre-registered cost and aim measures.</li>
       <li>Cost is computed from each request's tokens at list prices. Each run's transcript is saved, and its metrics are recomputed from it in tests.</li>
     </ul>
   </section>
@@ -208,10 +257,11 @@
   <section class="rp-section" id="limits">
     <h2>Limits and next steps</h2>
     <ul class="rp-list">
-      <li>A small sample with one run per arm: a single task changing its outcome would change the first result, and almost every run resolved its task.</li>
-      <li>Narrow hidden tests: on t02, a reasonable fix in another place fails them.</li>
+      <li>A proof of concept: one repository and nine bugs. The tests speak only about these tasks.</li>
+      <li>Almost every run resolved its task, which leaves outcomes little room to separate the arms.</li>
+      <li>The audit rule decided two runs; by the hidden tests alone, the counts are closer still.</li>
       <li>netaddr's fixes are probably in the model's training data; both arms are affected.</li>
-      <li>Next: cut the kit's overhead on simple tasks and measure it on new tasks, run the onboarding Q&amp;A eval with a validated judge, and repeat runs on more tasks.</li>
+      <li>Next: netaddr's older bugs, then more repositories of different sizes and architectures, each under its own protocol.</li>
     </ul>
   </section>
 
@@ -237,6 +287,8 @@ window.rp = (() => {
     k: (v) => Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 0}).format(num(v)),
     f2: (v) => num(v).toFixed(2),
     f3: (v) => num(v).toFixed(3),
+    p: (v) => num(v).toFixed(3).replace(/0+$/, '').replace(/\.$/, ''),
+    pct: (v) => Math.round(num(v) * 100) + '%',
     text: (v) => String(v),
   };
   const signed = (f) => (v) => (num(v) > 0 ? '+' : '') + f(v);
@@ -257,11 +309,12 @@ window.rp = (() => {
     el.append(line);
   };
 
-  // Show a state on a chart box: true when the data is ready to draw.
-  const ready = (el, data) => {
-    el.classList.toggle('dash-skeleton', data.status === 'loading');
-    if (data.status === 'ok') return true;
-    if (data.status === 'loading') el.replaceChildren();
+  // Show a state on a chart box: true when every source it needs is ready to draw.
+  const ready = (el, ...sources) => {
+    const loading = sources.some((d) => d.status === 'loading');
+    el.classList.toggle('dash-skeleton', loading);
+    if (sources.every((d) => d.status === 'ok')) return true;
+    if (loading) el.replaceChildren();
     else failed(el);
     return false;
   };
@@ -276,13 +329,16 @@ window.rp = (() => {
     });
   };
 
-  const fillTable = (table, columns) => {
+  // Rows of a table's source, filtered; each row's key goes on its <tr>.
+  const fillTable = (table, columns, keep = () => true) => {
     const data = dash.data(table.dataset.source);
     const body = table.tBodies[0];
     body.replaceChildren();
     if (data.status !== 'ok') return;
-    for (const row of data.data || []) {
+    const key = table.dataset.rowKey;
+    for (const row of (data.data || []).filter(keep)) {
       const tr = document.createElement('tr');
+      tr.dataset.key = String(row[key]);
       for (const [field, format, cls] of columns) {
         const td = document.createElement('td');
         td.textContent = format ? format(row[field], row) : String(row[field]);
@@ -344,72 +400,91 @@ window.rp = (() => {
 
 <script>
 // Calculations: every derived number, worked out from the runs.
-dash.calc('arm_summary', {
+dash.calc('by_round', {
   inputs: ['test_runs'],
-  title: 'Results by arm',
-  description: 'For each arm: tasks resolved, and the median turns, cost and wall time per task.',
-  fn: (test_runs) => ['kit', 'vanilla'].map((arm) => {
-    const runs = test_runs.filter((r) => r.arm === arm);
-    const median = (key) => {
-      const s = runs.map((r) => Number(r[key])).sort((a, b) => a - b);
+  title: 'Resolved runs by round',
+  description: 'For each round: the runs each arm resolved, and vanilla\'s unresolved runs with what failed them.',
+  fn: (test_runs) => {
+    const yes = (v) => v === true || v === 'true';
+    const rounds = [...new Set(test_runs.map((r) => Number(r.round)))].sort((a, b) => a - b);
+    return rounds.map((round) => {
+      const runs = test_runs.filter((r) => Number(r.round) === round);
+      const resolved = (arm) => runs.filter((r) => r.arm === arm && yes(r.resolved)).length;
+      const missed = runs.filter((r) => r.arm === 'vanilla' && !yes(r.resolved))
+        .map((r) => `${r.task}: ${yes(r.graded_resolved) ? 'the audit' : 'the hidden tests'}`);
+      return {round, kit: resolved('kit'), vanilla: resolved('vanilla'), vanilla_missed: missed.join(', ') || 'none'};
+    });
+  },
+});
+
+dash.calc('per_task', {
+  inputs: ['test_runs'],
+  title: 'Per task, over the rounds',
+  description: 'Each task\'s runs per arm: how many resolved, and the median turns, cost and wall time.',
+  fn: (test_runs) => {
+    const yes = (v) => v === true || v === 'true';
+    const median = (values) => {
+      const s = values.map(Number).sort((a, b) => a - b);
       const m = s.length >> 1;
       return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
     };
-    return {
-      arm,
-      resolved: runs.filter((r) => r.resolved === true || r.resolved === 'true').length,
-      tasks: runs.length,
-      median_turns: median('turns'),
-      median_cost_usd: median('cost_usd'),
-      median_wall_s: median('wall_s'),
-    };
-  }),
-});
-
-dash.calc('differences', {
-  inputs: ['test_runs'],
-  title: 'Kit minus vanilla',
-  description: 'For each metric: the median of the per-task differences (kit minus vanilla), and in how many tasks the kit was higher.',
-  fn: (test_runs) => {
-    const tasks = [...new Set(test_runs.map((r) => r.task))];
-    const value = (task, arm, key) => Number(test_runs.find((r) => r.task === task && r.arm === arm)[key]);
-    return ['turns', 'tokens', 'cost_usd', 'wall_s'].map((metric) => {
-      const diffs = tasks.map((t) => value(t, 'kit', metric) - value(t, 'vanilla', metric)).sort((a, b) => a - b);
-      const m = diffs.length >> 1;
+    return [...new Set(test_runs.map((r) => r.task))].map((task) => {
+      const k = test_runs.filter((r) => r.task === task && r.arm === 'kit');
+      const v = test_runs.filter((r) => r.task === task && r.arm === 'vanilla');
+      const mid = (runs, key) => median(runs.map((r) => r[key]));
       return {
-        metric,
-        median_difference: diffs.length % 2 ? diffs[m] : (diffs[m - 1] + diffs[m]) / 2,
-        kit_higher: diffs.filter((d) => d > 0).length,
-        tasks: tasks.length,
+        task,
+        runs: k.length,
+        kit_resolved: k.filter((r) => yes(r.resolved)).length,
+        vanilla_resolved: v.filter((r) => yes(r.resolved)).length,
+        kit_turns: mid(k, 'turns'),
+        vanilla_turns: mid(v, 'turns'),
+        kit_cost_usd: mid(k, 'cost_usd'),
+        vanilla_cost_usd: mid(v, 'cost_usd'),
+        kit_wall_s: mid(k, 'wall_s'),
+        vanilla_wall_s: mid(v, 'wall_s'),
       };
     });
   },
 });
 
-dash.calc('paired', {
+dash.calc('variation', {
   inputs: ['test_runs'],
-  title: 'Who resolved which task',
-  description: 'The tasks only the kit resolved, only vanilla resolved, and the counts both and neither resolved.',
+  title: 'How much single runs vary',
+  description: 'Per measure: how widely a task\'s runs spread around their median in each arm, and in how many task-round pairs the kit\'s run was higher.',
   fn: (test_runs) => {
-    const tasks = [...new Set(test_runs.map((r) => r.task))];
-    const ok = (task, arm) => {
-      const v = test_runs.find((r) => r.task === task && r.arm === arm).resolved;
-      return v === true || v === 'true';
+    const median = (values) => {
+      const s = values.map(Number).sort((a, b) => a - b);
+      const m = s.length >> 1;
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
     };
-    return [{
-      kit_only: tasks.filter((t) => ok(t, 'kit') && !ok(t, 'vanilla')).join(', '),
-      vanilla_only: tasks.filter((t) => !ok(t, 'kit') && ok(t, 'vanilla')).join(', '),
-      both: tasks.filter((t) => ok(t, 'kit') && ok(t, 'vanilla')).length,
-      neither: tasks.filter((t) => !ok(t, 'kit') && !ok(t, 'vanilla')).length,
-    }];
+    const tasks = [...new Set(test_runs.map((r) => r.task))];
+    const rounds = [...new Set(test_runs.map((r) => Number(r.round)))];
+    const run = (task, arm, round) => test_runs.find((r) => r.task === task && r.arm === arm && Number(r.round) === round);
+    return ['turns', 'tokens', 'cost_usd', 'wall_s'].map((metric) => {
+      const spread = (arm) => median(tasks.map((task) => {
+        const values = rounds.map((round) => Number(run(task, arm, round)[metric]));
+        return (Math.max(...values) - Math.min(...values)) / median(values);
+      }));
+      const gaps = tasks.flatMap((task) => rounds.map((round) =>
+        Number(run(task, 'kit', round)[metric]) - Number(run(task, 'vanilla', round)[metric])));
+      return {
+        metric,
+        kit_spread: spread('kit'),
+        vanilla_spread: spread('vanilla'),
+        kit_higher_pairs: gaps.filter((d) => d > 0).length,
+        pairs: gaps.length,
+      };
+    });
   },
 });
 
 dash.calc('costs', {
   inputs: ['test_runs'],
   title: 'Total cost of the runs',
-  description: 'All runs: the cost at list prices, and Claude Code\'s own unpriced estimate.',
+  description: 'All runs: how many, the cost at list prices, and Claude Code\'s own unpriced estimate.',
   fn: (test_runs) => [{
+    runs: test_runs.length,
     cost_usd: test_runs.reduce((sum, r) => sum + Number(r.cost_usd), 0),
     cc_estimate_usd: test_runs.reduce((sum, r) => sum + Number(r.cc_estimate_usd), 0),
   }],
@@ -417,37 +492,20 @@ dash.calc('costs', {
 
 dash.calc('kit_runs', {
   inputs: ['test_runs'],
-  title: 'Kit runs',
-  description: 'The kit arm\'s runs: how many times each part of the kit was called.',
-  fn: (test_runs) => test_runs.filter((r) => r.arm === 'kit').map((r) => ({
-    task: r.task,
-    fix_issue_skill: Number(r.fix_issue_skill),
-    search: Number(r.search),
-    find_symbol: Number(r.find_symbol),
-    related_tests: Number(r.related_tests),
-    get_conventions: Number(r.get_conventions),
-    reviewer: Number(r.reviewer),
-  })),
-});
-
-dash.calc('per_task', {
-  inputs: ['test_runs'],
-  title: 'Per task, side by side',
-  description: 'Each task\'s kit and vanilla runs on one row.',
+  title: 'Kit calls per task',
+  description: 'For each task, how many times each part of the kit was called, summed over its kit runs.',
   fn: (test_runs) => [...new Set(test_runs.map((r) => r.task))].map((task) => {
-    const k = test_runs.find((r) => r.task === task && r.arm === 'kit');
-    const v = test_runs.find((r) => r.task === task && r.arm === 'vanilla');
-    const said = (x) => (x === true || x === 'true' ? 'yes' : 'no');
+    const runs = test_runs.filter((r) => r.task === task && r.arm === 'kit');
+    const sum = (key) => runs.reduce((total, r) => total + Number(r[key]), 0);
     return {
       task,
-      kit_resolved: said(k.resolved),
-      vanilla_resolved: said(v.resolved),
-      kit_turns: Number(k.turns),
-      vanilla_turns: Number(v.turns),
-      kit_cost_usd: Number(k.cost_usd),
-      vanilla_cost_usd: Number(v.cost_usd),
-      kit_wall_s: Number(k.wall_s),
-      vanilla_wall_s: Number(v.wall_s),
+      runs: runs.length,
+      fix_issue_skill: sum('fix_issue_skill'),
+      search: sum('search'),
+      find_symbol: sum('find_symbol'),
+      related_tests: sum('related_tests'),
+      get_conventions: sum('get_conventions'),
+      reviewer: sum('reviewer'),
     };
   }),
 });
@@ -456,7 +514,7 @@ dash.calc('per_task', {
 <script>
 // Charts and tables, redrawn on every data or width change.
 (() => {
-  const {fmt, signed, kit, vanilla, ready, tooltip, textWidth} = window.rp;
+  const {fmt, signed, kit, vanilla, ready, tooltip, textWidth, yes} = window.rp;
 
   const outcomes = () => {
     const el = document.getElementById('chart-outcomes');
@@ -464,10 +522,11 @@ dash.calc('per_task', {
     if (!ready(el, data)) return;
     const rows = data.data;
     const tasks = [...new Set(rows.map((r) => r.task))];
+    const rounds = [...new Set(rows.map((r) => Number(r.round)))].sort((a, b) => a - b);
     el.replaceChildren();
     const grid = document.createElement('div');
     grid.className = 'rp-outcomes';
-    grid.style.gridTemplateColumns = `max-content repeat(${tasks.length}, minmax(1.75rem, 1fr))`;
+    grid.style.gridTemplateColumns = `max-content repeat(${tasks.length}, minmax(2.6rem, 1fr))`;
     grid.append(document.createElement('span'));
     for (const task of tasks) {
       const head = document.createElement('span');
@@ -481,29 +540,37 @@ dash.calc('per_task', {
       name.textContent = label;
       grid.append(name);
       for (const task of tasks) {
-        const run = rows.find((r) => r.task === task && r.arm === arm);
-        const ok = window.rp.yes(run.resolved);
-        const cell = document.createElement('span');
-        cell.className = ok ? 'rp-cell' : 'rp-cell rp-miss';
-        if (ok) cell.style.background = color;
-        cell.textContent = ok ? '✓' : '✗';
-        cell.setAttribute('aria-label', `${task}, ${label}: ${ok ? 'resolved' : 'not resolved'}`);
-        grid.append(cell);
+        const box = document.createElement('span');
+        box.className = 'rp-runs';
+        for (const round of rounds) {
+          const run = rows.find((r) => r.task === task && r.arm === arm && Number(r.round) === round);
+          const ok = yes(run.resolved);
+          const cell = document.createElement('span');
+          cell.className = ok ? 'rp-cell' : 'rp-cell rp-miss';
+          if (ok) cell.style.background = color;
+          cell.textContent = ok ? '✓' : '✗';
+          const why = ok ? 'resolved' : yes(run.graded_resolved) ? 'unresolved by the audit' : 'unresolved by the hidden tests';
+          cell.setAttribute('aria-label', `${task}, ${label}, round ${round}: ${why}`);
+          box.append(cell);
+        }
+        grid.append(box);
       }
     }
     el.append(grid);
   };
 
+  // Per task: each run as a small dot (kit above, vanilla below), and each arm's median as a large one.
   const dumbbell = (id, key, format) => {
     const el = document.getElementById(id);
-    const data = dash.data('test_runs');
-    if (!ready(el, data)) return;
+    const data = dash.data('test_runs'), perTask = dash.data('per_task');
+    if (!ready(el, data, perTask)) return;
     const rows = data.data;
-    const tasks = [...new Set(rows.map((r) => r.task))];
-    const value = (task, arm) => Number(rows.find((r) => r.task === task && r.arm === arm)[key]);
+    const medians = perTask.data;
+    const tasks = medians.map((r) => r.task);
+    const values = (task, arm) => rows.filter((r) => r.task === task && r.arm === arm).map((r) => Number(r[key]));
     el.replaceChildren();
     const width = Math.max(240, el.clientWidth);
-    const rowH = 24, top = 6, axisH = 24;
+    const rowH = 30, top = 6, axisH = 24;
     const height = top + tasks.length * rowH + axisH;
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${width} ${height}`);
     const x0 = d3.scaleLinear([0, d3.max(rows, (r) => Number(r[key]))], [0, 1]).nice();
@@ -521,16 +588,26 @@ dash.calc('per_task', {
       .attr('fill', 'var(--color-fg-muted)').text((d) => format(d));
     const tip = tooltip(el);
     tasks.forEach((task, i) => {
-      const k = value(task, 'kit'), v = value(task, 'vanilla');
+      const k = Number(medians[i]['kit_' + key]), v = Number(medians[i]['vanilla_' + key]);
       const g = svg.append('g');
       g.append('text').attr('x', 0).attr('y', y(i) + 4).attr('font-size', 12).attr('fill', 'var(--color-fg-muted)').text(task);
       g.append('line').attr('x1', x(v)).attr('x2', x(k)).attr('y1', y(i)).attr('y2', y(i))
         .attr('stroke', 'var(--cds-chart-muted)').attr('stroke-width', 2).attr('stroke-linecap', 'round');
+      for (const [arm, color, dy] of [['kit', kit(), -8], ['vanilla', vanilla(), 8]]) {
+        for (const value of values(task, arm)) {
+          g.append('circle').attr('cx', x(value)).attr('cy', y(i) + dy).attr('r', 2.5)
+            .attr('fill', color).attr('fill-opacity', 0.6);
+        }
+      }
       g.append('circle').attr('cx', x(v)).attr('cy', y(i)).attr('r', 5).attr('fill', vanilla());
       g.append('circle').attr('cx', x(k)).attr('cy', y(i)).attr('r', 5).attr('fill', kit());
+      const runs = (arm) => values(task, arm).map(format).join(', ');
       g.append('rect').attr('x', 0).attr('y', y(i) - rowH / 2).attr('width', width).attr('height', rowH)
         .attr('fill', 'transparent')
-        .on('mousemove', (event) => tip.show(event, task, [[kit(), `with the kit ${format(k)}`], [vanilla(), `vanilla ${format(v)}`]]))
+        .on('mousemove', (event) => tip.show(event, task, [
+          [kit(), `with the kit: median ${format(k)} (runs ${runs('kit')})`],
+          [vanilla(), `vanilla: median ${format(v)} (runs ${runs('vanilla')})`],
+        ]))
         .on('mouseleave', () => tip.hide());
     });
   };
@@ -566,7 +643,7 @@ dash.calc('per_task', {
           .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--color-fg)')
           .text(key === 'recall_at_5' ? fmt.f2(v) : fmt.f3(v));
       }
-      const chosen = window.rp.yes(row.chosen);
+      const chosen = yes(row.chosen);
       g.append('text').attr('x', x.bandwidth() / 2).attr('y', height - bottom + 16).attr('text-anchor', 'middle')
         .attr('font-size', 12).attr('font-weight', chosen ? 600 : 400).attr('fill', 'var(--color-fg)').text(row.mode);
       if (chosen) {
@@ -583,22 +660,42 @@ dash.calc('per_task', {
     }
   };
 
-  const LABELS = {turns: 'Turns', tokens: 'Tokens', cost_usd: 'Cost at list prices', wall_s: 'Wall time'};
-  const DIFF = {turns: signed(fmt.num), tokens: signed(fmt.k), cost_usd: signed(fmt.usd4), wall_s: signed(fmt.sec)};
+  // The measures the cost table shows, in order, with how each is written.
+  const MEASURES = {
+    turns: ['Turns', fmt.num],
+    total_tokens: ['Tokens', fmt.k],
+    cost_usd: ['Cost at list prices', fmt.usd4],
+    wall_time_s: ['Wall time', fmt.sec],
+    api_requests: ['API requests', fmt.num],
+    files_read_before_first_edit: ['Files read before the first edit', fmt.num],
+    first_edit_in_fix_files: ['First edit in a fix file (runs)', fmt.int],
+  };
+  const SPREAD = {turns: 'Turns', tokens: 'Tokens', cost_usd: 'Cost', wall_s: 'Wall time'};
 
   const tables = () => {
-    const differences = document.getElementById('table-differences');
-    window.rp.fillTable(differences, [
-      ['metric', (v) => LABELS[v] || v],
-      ['median_difference', (v, row) => DIFF[row.metric](v), 'rp-num'],
-      ['kit_higher', fmt.int, 'rp-num'],
-      ['tasks', fmt.int, 'rp-num'],
+    const formatOf = (row) => (MEASURES[row.measure] || [row.measure, fmt.text])[1];
+    window.rp.fillTable(document.getElementById('table-tests'), [
+      ['measure', (v) => (MEASURES[v] || [v])[0]],
+      ['kit', (v, row) => formatOf(row)(v) + (row.out_of ? ` of ${fmt.int(row.out_of)}` : ''), 'rp-num'],
+      ['vanilla', (v, row) => formatOf(row)(v) + (row.out_of ? ` of ${fmt.int(row.out_of)}` : ''), 'rp-num'],
+      ['median_difference', (v, row) => signed(formatOf(row))(v), 'rp-num'],
+      ['kit_higher', (v, row) => `${fmt.int(v)} of ${fmt.int(row.tasks)} tasks`, 'rp-num'],
+      ['p_holm', (v) => (v === null || v === undefined ? 'not tested' : fmt.p(v)), 'rp-num'],
+    ], (row) => row.measure in MEASURES);
+    window.rp.fillTable(document.getElementById('table-rounds'), [
+      ['round', fmt.int],
+      ['kit', fmt.int, 'rp-num'],
+      ['vanilla', fmt.int, 'rp-num'],
+      ['vanilla_missed', null, 'rp-wrap'],
     ]);
-    differences.querySelectorAll('tbody tr').forEach((tr, i) => {
-      const rows = dash.data('differences').data || [];
-      if (rows[i]) tr.dataset.key = rows[i].metric;
-    });
-    const heat = (v) => `rp-num rp-heat-${Math.min(Number(v), 3)}`;
+    window.rp.fillTable(document.getElementById('table-variation'), [
+      ['metric', (v) => SPREAD[v] || v],
+      ['kit_spread', fmt.pct, 'rp-num'],
+      ['vanilla_spread', fmt.pct, 'rp-num'],
+      ['kit_higher_pairs', fmt.int, 'rp-num'],
+      ['pairs', fmt.int, 'rp-num'],
+    ]);
+    const heat = (v, row) => `rp-num rp-heat-${Math.min(Math.round(Number(v) / Number(row.runs)), 3)}`;
     const count = (v) => (Number(v) ? fmt.int(v) : '–');
     window.rp.fillTable(document.getElementById('table-usage'), [
       ['task', null],
@@ -611,10 +708,10 @@ dash.calc('per_task', {
     ]);
     window.rp.fillTable(document.getElementById('table-tasks'), [
       ['task', null],
-      ['kit_resolved', null],
-      ['vanilla_resolved', null],
-      ['kit_turns', fmt.int, 'rp-num'],
-      ['vanilla_turns', fmt.int, 'rp-num'],
+      ['kit_resolved', (v, row) => `${fmt.int(v)} of ${fmt.int(row.runs)}`, 'rp-num'],
+      ['vanilla_resolved', (v, row) => `${fmt.int(v)} of ${fmt.int(row.runs)}`, 'rp-num'],
+      ['kit_turns', fmt.num, 'rp-num'],
+      ['vanilla_turns', fmt.num, 'rp-num'],
       ['kit_cost_usd', fmt.usd4, 'rp-num'],
       ['vanilla_cost_usd', fmt.usd4, 'rp-num'],
       ['kit_wall_s', fmt.sec, 'rp-num'],

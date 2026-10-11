@@ -181,14 +181,35 @@ def test_every_section_names_its_source(results):
 
 def test_the_share_datasets_are_plain_rows_from_the_results(results):
     data = analysis.share_datasets(results)
+    block = results["bugfix"]["rounds"]
 
     runs = data["test_runs"]
-    assert len(runs) == 18 and {r["arm"] for r in runs} == {"kit", "vanilla"}
-    assert sum(r["resolved"] for r in runs) == results["bugfix"]["test"]["resolved_runs"]
-    assert {r["task"] for r in runs if not r["resolved"]} == {"t02"}
+    assert len(runs) == block["runs"] and {r["arm"] for r in runs} == {"kit", "vanilla"}
+    assert sorted({r["round"] for r in runs}) == block["rounds"]
+    assert sum(r["resolved"] for r in runs) == sum(block["h1"]["totals"].values())
+    assert {(r["task"], r["round"]) for r in runs if not r["resolved"]} == {
+        ("t02", 1),
+        ("t05", 2),
+        ("t05", 3),
+    }
+    assert all(r["graded_resolved"] for r in runs if r["resolved"])
+    assert {(r["task"], r["round"]) for r in runs if not r["audit_clean"]} == {
+        ("t05", 2),
+        ("t05", 3),
+    }
     assert all(r["cc_estimate_usd"] > r["cost_usd"] for r in runs)
+
+    tests = {row["measure"]: row for row in data["tests"]}
+    assert tests["resolved"]["p"] == block["h1"]["p"] and tests["resolved"]["pre_registered"]
+    assert tests["resolved_grader_only"]["pre_registered"] is False
+    assert tests["turns"]["p_holm"] == block["h2"]["turns"]["p_holm"]
+    assert tests["wall_time_s"]["p"] is None  # descriptive only
+    assert len({tuple(sorted(row)) for row in data["tests"]}) == 1  # one schema for every row
+
     assert [r["mode"] for r in data["retrieval"] if r["chosen"]] == ["bm25"]
-    assert all(c["passed"] == c["total"] > 0 for c in data["checks"])
+    audit = next(c for c in data["checks"] if "audit" in c["check"])
+    assert (audit["passed"], audit["total"]) == (block["audits"]["clean"], block["audits"]["runs"])
+    assert all(c["passed"] == c["total"] > 0 for c in data["checks"] if c is not audit)
 
 
 def test_the_committed_share_datasets_are_current(results, tmp_path):

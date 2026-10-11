@@ -2277,6 +2277,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 18,
           "api_requests": 10,
@@ -2284,6 +2286,7 @@
           "cost_usd": 0.008281,
           "wall_time_s": 40.7,
           "files_read_before_first_edit": 3,
+          "claude_code_estimate_usd": 0.2764818,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -2301,6 +2304,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 22,
           "api_requests": 15,
@@ -2308,6 +2313,7 @@
           "cost_usd": 0.014512,
           "wall_time_s": 43.3,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.491746,
           "kit": {
             "mcp_calls": {
               "find_symbol": 2,
@@ -2326,6 +2332,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 14,
           "api_requests": 8,
@@ -2333,6 +2341,7 @@
           "cost_usd": 0.006257,
           "wall_time_s": 43.0,
           "files_read_before_first_edit": 3,
+          "claude_code_estimate_usd": 0.2077446,
           "kit": {
             "mcp_calls": {
               "search": 1
@@ -2349,6 +2358,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": false,
+          "grade_resolved": false,
+          "audit_ok": true,
           "first_edit_in_fix_files": false,
           "turns": 10,
           "api_requests": 9,
@@ -2356,6 +2367,7 @@
           "cost_usd": 0.006676,
           "wall_time_s": 32.6,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.2232146,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2368,6 +2380,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 13,
           "api_requests": 8,
@@ -2375,6 +2389,7 @@
           "cost_usd": 0.009034,
           "wall_time_s": 36.2,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.3275315999999999,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2387,6 +2402,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 13,
           "api_requests": 9,
@@ -2394,6 +2411,7 @@
           "cost_usd": 0.006564,
           "wall_time_s": 37.5,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.2177498,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2406,6 +2424,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 9,
           "api_requests": 7,
@@ -2413,6 +2433,7 @@
           "cost_usd": 0.004676,
           "wall_time_s": 24.6,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.15221379999999998,
           "kit": {
             "mcp_calls": {
               "find_symbol": 1,
@@ -2428,6 +2449,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 10,
           "api_requests": 8,
@@ -2435,6 +2458,7 @@
           "cost_usd": 0.004862,
           "wall_time_s": 28.3,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1547924,
           "kit": {
             "mcp_calls": {
               "find_symbol": 1,
@@ -2452,6 +2476,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 13,
           "api_requests": 10,
@@ -2459,6 +2485,7 @@
           "cost_usd": 0.006383,
           "wall_time_s": 31.4,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.20142560000000004,
           "kit": {
             "mcp_calls": {
               "find_symbol": 1,
@@ -2477,6 +2504,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 6,
           "api_requests": 4,
@@ -2484,6 +2513,7 @@
           "cost_usd": 0.002863,
           "wall_time_s": 18.7,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.0977024,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2496,6 +2526,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 5,
           "api_requests": 4,
@@ -2503,6 +2535,7 @@
           "cost_usd": 0.002729,
           "wall_time_s": 20.4,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.0922478,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2515,6 +2548,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 5,
           "api_requests": 4,
@@ -2522,6 +2557,7 @@
           "cost_usd": 0.002549,
           "wall_time_s": 17.8,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.0848308,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2534,6 +2570,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 12,
           "api_requests": 9,
@@ -2541,6 +2579,7 @@
           "cost_usd": 0.006223,
           "wall_time_s": 31.5,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.203543,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -2558,6 +2597,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 14,
           "api_requests": 10,
@@ -2565,6 +2606,7 @@
           "cost_usd": 0.007132,
           "wall_time_s": 36.5,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.23219139999999996,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -2583,6 +2625,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 15,
           "api_requests": 9,
@@ -2590,6 +2634,7 @@
           "cost_usd": 0.006686,
           "wall_time_s": 34.5,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.219251,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -2608,6 +2653,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 6,
           "api_requests": 5,
@@ -2615,6 +2662,7 @@
           "cost_usd": 0.003124,
           "wall_time_s": 21.6,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.10367420000000001,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2627,6 +2675,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 5,
           "api_requests": 5,
@@ -2634,6 +2684,7 @@
           "cost_usd": 0.003662,
           "wall_time_s": 17.9,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1237486,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2646,6 +2697,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 4,
           "api_requests": 4,
@@ -2653,6 +2706,7 @@
           "cost_usd": 0.00304,
           "wall_time_s": 22.3,
           "files_read_before_first_edit": 0,
+          "claude_code_estimate_usd": 0.1038212,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2665,6 +2719,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 13,
           "api_requests": 9,
@@ -2672,6 +2728,7 @@
           "cost_usd": 0.008003,
           "wall_time_s": 42.4,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.2710956,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -2689,6 +2746,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 12,
           "api_requests": 8,
@@ -2696,6 +2755,7 @@
           "cost_usd": 0.006421,
           "wall_time_s": 28.8,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.2156454,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -2713,6 +2773,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 14,
           "api_requests": 10,
@@ -2720,6 +2782,7 @@
           "cost_usd": 0.007278,
           "wall_time_s": 36.7,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.23726160000000002,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -2737,6 +2800,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 5,
           "api_requests": 5,
@@ -2744,6 +2809,7 @@
           "cost_usd": 0.003631,
           "wall_time_s": 24.4,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1236918,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2756,6 +2822,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": false,
+          "grade_resolved": true,
+          "audit_ok": false,
           "first_edit_in_fix_files": true,
           "turns": 9,
           "api_requests": 9,
@@ -2763,6 +2831,7 @@
           "cost_usd": 0.005525,
           "wall_time_s": 156.6,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1793986,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2775,6 +2844,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": false,
+          "grade_resolved": true,
+          "audit_ok": false,
           "first_edit_in_fix_files": true,
           "turns": 10,
           "api_requests": 9,
@@ -2782,6 +2853,7 @@
           "cost_usd": 0.005724,
           "wall_time_s": 161.1,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1859726,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2794,6 +2866,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 12,
           "api_requests": 6,
@@ -2801,6 +2875,7 @@
           "cost_usd": 0.008813,
           "wall_time_s": 44.8,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.3200242,
           "kit": {
             "mcp_calls": {
               "find_symbol": 1,
@@ -2816,6 +2891,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 16,
           "api_requests": 9,
@@ -2823,6 +2900,7 @@
           "cost_usd": 0.008011,
           "wall_time_s": 32.2,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.2709334,
           "kit": {
             "mcp_calls": {
               "find_symbol": 1,
@@ -2841,6 +2919,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 12,
           "api_requests": 7,
@@ -2848,6 +2928,7 @@
           "cost_usd": 0.00692,
           "wall_time_s": 34.7,
           "files_read_before_first_edit": 3,
+          "claude_code_estimate_usd": 0.2400582,
           "kit": {
             "mcp_calls": {
               "find_symbol": 1
@@ -2862,6 +2943,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 8,
           "api_requests": 7,
@@ -2869,6 +2952,7 @@
           "cost_usd": 0.00772,
           "wall_time_s": 39.2,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.2727894,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2881,6 +2965,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 13,
           "api_requests": 9,
@@ -2888,6 +2974,7 @@
           "cost_usd": 0.007715,
           "wall_time_s": 37.0,
           "files_read_before_first_edit": 3,
+          "claude_code_estimate_usd": 0.2622392,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2900,6 +2987,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 10,
           "api_requests": 6,
@@ -2907,6 +2996,7 @@
           "cost_usd": 0.006872,
           "wall_time_s": 27.4,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.243468,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -2919,6 +3009,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 16,
           "api_requests": 11,
@@ -2926,6 +3018,7 @@
           "cost_usd": 0.007795,
           "wall_time_s": 46.9,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.2533214,
           "kit": {
             "mcp_calls": {
               "find_symbol": 3
@@ -2942,6 +3035,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 14,
           "api_requests": 11,
@@ -2949,6 +3044,7 @@
           "cost_usd": 0.008585,
           "wall_time_s": 45.3,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.2795202,
           "kit": {
             "mcp_calls": {
               "find_symbol": 2,
@@ -2966,6 +3062,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 14,
           "api_requests": 10,
@@ -2973,6 +3071,7 @@
           "cost_usd": 0.007562,
           "wall_time_s": 33.9,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.24629420000000002,
           "kit": {
             "mcp_calls": {
               "find_symbol": 2,
@@ -2990,6 +3089,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 11,
           "api_requests": 9,
@@ -2997,6 +3098,7 @@
           "cost_usd": 0.00605,
           "wall_time_s": 33.6,
           "files_read_before_first_edit": 3,
+          "claude_code_estimate_usd": 0.19986379999999998,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3009,6 +3111,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 8,
           "api_requests": 6,
@@ -3016,6 +3120,7 @@
           "cost_usd": 0.005298,
           "wall_time_s": 23.3,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.1840262,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3028,6 +3133,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 7,
           "api_requests": 6,
@@ -3035,6 +3142,7 @@
           "cost_usd": 0.00481,
           "wall_time_s": 22.8,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1643388,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3047,6 +3155,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 16,
           "api_requests": 11,
@@ -3054,6 +3164,7 @@
           "cost_usd": 0.008355,
           "wall_time_s": 38.9,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.269206,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -3072,6 +3183,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 16,
           "api_requests": 13,
@@ -3079,6 +3192,7 @@
           "cost_usd": 0.00918,
           "wall_time_s": 36.5,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.2904202,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -3097,6 +3211,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 15,
           "api_requests": 11,
@@ -3104,6 +3220,7 @@
           "cost_usd": 0.007963,
           "wall_time_s": 32.2,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.25640159999999995,
           "kit": {
             "mcp_calls": {
               "search": 2,
@@ -3122,6 +3239,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 7,
           "api_requests": 7,
@@ -3129,6 +3248,7 @@
           "cost_usd": 0.003779,
           "wall_time_s": 24.9,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1202152,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3141,6 +3261,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 5,
           "api_requests": 5,
@@ -3148,6 +3270,7 @@
           "cost_usd": 0.003473,
           "wall_time_s": 19.4,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1171184,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3160,6 +3283,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 6,
           "api_requests": 6,
@@ -3167,6 +3292,7 @@
           "cost_usd": 0.003486,
           "wall_time_s": 20.7,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.1128088,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3179,6 +3305,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 14,
           "api_requests": 10,
@@ -3186,6 +3314,7 @@
           "cost_usd": 0.007959,
           "wall_time_s": 35.2,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.26144080000000003,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -3204,6 +3333,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 13,
           "api_requests": 10,
@@ -3211,6 +3342,7 @@
           "cost_usd": 0.00797,
           "wall_time_s": 34.8,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.2611954,
           "kit": {
             "mcp_calls": {
               "search": 1,
@@ -3229,6 +3361,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 13,
           "api_requests": 9,
@@ -3236,6 +3370,7 @@
           "cost_usd": 0.006921,
           "wall_time_s": 30.3,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.22729200000000002,
           "kit": {
             "mcp_calls": {
               "find_symbol": 1,
@@ -3253,6 +3388,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 7,
           "api_requests": 5,
@@ -3260,6 +3397,7 @@
           "cost_usd": 0.004188,
           "wall_time_s": 23.4,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.1443296,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3272,6 +3410,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 8,
           "api_requests": 5,
@@ -3279,6 +3419,7 @@
           "cost_usd": 0.004312,
           "wall_time_s": 21.0,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.1497766,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3291,6 +3432,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 6,
           "api_requests": 4,
@@ -3298,6 +3441,7 @@
           "cost_usd": 0.00438,
           "wall_time_s": 20.0,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.1559552,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3310,6 +3454,8 @@
           "arm": "kit",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 25,
           "api_requests": 14,
@@ -3317,6 +3463,7 @@
           "cost_usd": 0.01393,
           "wall_time_s": 69.1,
           "files_read_before_first_edit": 3,
+          "claude_code_estimate_usd": 0.4581776,
           "kit": {
             "mcp_calls": {
               "find_symbol": 3,
@@ -3335,6 +3482,8 @@
           "arm": "kit",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 15,
           "api_requests": 11,
@@ -3342,6 +3491,7 @@
           "cost_usd": 0.010715,
           "wall_time_s": 47.9,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.36095,
           "kit": {
             "mcp_calls": {
               "find_symbol": 1,
@@ -3360,6 +3510,8 @@
           "arm": "kit",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 28,
           "api_requests": 17,
@@ -3367,6 +3519,7 @@
           "cost_usd": 0.014999,
           "wall_time_s": 58.8,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.4850708,
           "kit": {
             "mcp_calls": {
               "find_symbol": 3,
@@ -3386,6 +3539,8 @@
           "arm": "vanilla",
           "round": 1,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 11,
           "api_requests": 6,
@@ -3393,6 +3548,7 @@
           "cost_usd": 0.007402,
           "wall_time_s": 37.9,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.2639924,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3405,6 +3561,8 @@
           "arm": "vanilla",
           "round": 2,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 11,
           "api_requests": 9,
@@ -3412,6 +3570,7 @@
           "cost_usd": 0.007583,
           "wall_time_s": 34.1,
           "files_read_before_first_edit": 1,
+          "claude_code_estimate_usd": 0.257943,
           "kit": {
             "mcp_calls": {},
             "skills": {},
@@ -3424,6 +3583,8 @@
           "arm": "vanilla",
           "round": 3,
           "resolved": true,
+          "grade_resolved": true,
+          "audit_ok": true,
           "first_edit_in_fix_files": true,
           "turns": 14,
           "api_requests": 10,
@@ -3431,6 +3592,7 @@
           "cost_usd": 0.008292,
           "wall_time_s": 35.2,
           "files_read_before_first_edit": 2,
+          "claude_code_estimate_usd": 0.27860860000000004,
           "kit": {
             "mcp_calls": {},
             "skills": {},

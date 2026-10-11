@@ -1966,7 +1966,11 @@ Please:
 ```text
 3 in all: 2 new rounds
 ```
-He approved the plan (`docs/plans/09-repeated-rounds.md`) before any code or run.
+He approved the plan (`docs/plans/09-repeated-rounds.md`) before any code or run. After the
+results, asked what to do with the share page, he chose:
+```text
+Update it to three rounds (Recommended)
+```
 
 ### My answer on more bugs (the numbers section 9 now uses)
 - **netaddr's recent history is used up.** `master` hasn't changed since May 2024 (verified on
@@ -2029,8 +2033,18 @@ He approved the plan (`docs/plans/09-repeated-rounds.md`) before any code or run
   - the appendices.
 - **`README.md`** too.
 - **The document:** 17 pages, 9 tables and 6 figures, checked page by page in the PDF export.
-- **Not done:** the share page still shows round 1. Its calculations assume one run per task and
-  arm, so updating it is more than a data change; that's Tomer's call.
+- **The share page,** after Tomer chose "Update it to three rounds":
+  - its calculations had assumed one run per task and arm, so they were rewritten. They now give
+    per-round counts, per-task medians, the spread of runs within a task, and kit calls per task.
+  - **its datasets:** `test_runs` gains all 54 runs, with their round, the grader's verdict and
+    the audit. A new `tests` dataset carries the follow-up's results, with p and Holm. Both come
+    from `results.json`, and a test checks them.
+  - **its text** matches the write-up.
+  - **Checked:** the page's calculations, run against the new data, reproduce `results.json`.
+    The stored page matches `docs/results/share/index.html` byte for byte.
+  - **Not rendered,** because the Dashboard type's rules say to render only when asked.
+  - **The old data files** are still in the page's file store, now unused. Deleting them would be
+    permanent, so they stay.
 
 ### What went wrong, and how it was caught
 - **An audit violation in round 2, from Claude Code's own behaviour.** Vanilla's t05 run

@@ -1,18 +1,18 @@
 [
   {
     "check": "Test runs that ended normally",
-    "passed": 18,
-    "total": 18
+    "passed": 54,
+    "total": 54
   },
   {
     "check": "Test runs with a clean audit",
-    "passed": 18,
-    "total": 18
+    "passed": 52,
+    "total": 54
   },
   {
-    "check": "Test task pairs whose sessions differ only by the kit",
-    "passed": 9,
-    "total": 9
+    "check": "Test task pairs whose sessions differ only by the kit, in every round",
+    "passed": 27,
+    "total": 27
   },
   {
     "check": "Pilot task pairs whose sessions differ only by the kit",

@@ -449,18 +449,76 @@ def build_results(root: Path) -> dict:
     }
 
 
+def _test_rows(block: dict) -> list[dict]:
+    """The follow-up's tests as rows, one schema for all: a pre-registered H1 and H2, the
+    descriptive metrics, and the post-hoc grader-only count."""
+
+    def row(measure, kit, vanilla, out_of, result, *, tested, pre_registered=True) -> dict:
+        return {
+            "measure": measure,
+            "kit": kit,
+            "vanilla": vanilla,
+            "out_of": out_of,
+            "median_difference": result["median_difference"],
+            "kit_higher": result["kit_higher"],
+            "kit_lower": result["kit_lower"],
+            "tasks": len(block["tasks"]),
+            "p": result["p"] if tested else None,
+            "p_holm": result.get("p_holm") if tested else None,
+            "pre_registered": pre_registered,
+        }
+
+    h1, h2, medians = block["h1"], block["h2"], block["medians"]
+    grader = block["post_hoc"]["grader_only"]
+    rows = [
+        row(
+            "resolved", h1["totals"]["kit"], h1["totals"]["vanilla"], h1["out_of"], h1, tested=True
+        ),
+        row(
+            "resolved_grader_only",
+            grader["totals"]["kit"],
+            grader["totals"]["vanilla"],
+            grader["out_of"],
+            grader,
+            tested=True,
+            pre_registered=False,
+        ),
+    ]
+    for name in (*rounds.H2_METRICS, *rounds.DESCRIPTIVE):
+        result = h2[name]
+        tested = name in rounds.H2_METRICS
+        rows.append(
+            row(name, medians["kit"][name], medians["vanilla"][name], None, result, tested=tested)
+        )
+    first = h2[rounds.FIRST_EDIT]
+    rows.append(
+        row(
+            rounds.FIRST_EDIT,
+            first["totals"]["kit"],
+            first["totals"]["vanilla"],
+            first["out_of"],
+            first,
+            tested=True,
+        )
+    )
+    return rows
+
+
 def share_datasets(results: dict) -> dict[str, list[dict]]:
     """The share page's datasets: plain rows, every value taken from ``results.json``."""
-    test = results["bugfix"]["test"]
+    block = results["bugfix"]["rounds"]
     runs = []
-    for row in test["rows"]:
+    for row in block["rows"]:
         kit = row["kit"]
         mcp, skills = kit.get("mcp_calls") or {}, kit.get("skills") or {}
         runs.append(
             {
                 "task": row["task"].rsplit("-", 1)[-1],
                 "arm": row["arm"],
+                "round": row["round"],
                 "resolved": row["resolved"],
+                "graded_resolved": row["grade_resolved"],
+                "audit_clean": row["audit_ok"],
                 "turns": row["turns"],
                 "api_requests": row["api_requests"],
                 "tokens": row["total_tokens"],
@@ -473,7 +531,6 @@ def share_datasets(results: dict) -> dict[str, list[dict]]:
                 **{tool: mcp.get(tool, 0) for tool in KIT_TOOLS},
                 "reviewer": kit.get("reviewer_calls") or 0,
                 "session_context": bool(kit.get("session_context")),
-                "audit_clean": row["audit_ok"],
             }
         )
     rag = results["retrieval"]
@@ -494,12 +551,12 @@ def share_datasets(results: dict) -> dict[str, list[dict]]:
     }
     smoke = results["smoke"]
     checks = [
-        ("Test runs that ended normally", test["end_states"].get("completed", 0), test["runs"]),
-        ("Test runs with a clean audit", test["audits"]["clean"], test["audits"]["runs"]),
+        ("Test runs that ended normally", block["end_states"].get("completed", 0), block["runs"]),
+        ("Test runs with a clean audit", block["audits"]["clean"], block["audits"]["runs"]),
         (
-            "Test task pairs whose sessions differ only by the kit",
-            equivalent["test"],
-            results["equivalence"]["test"]["pairs"],
+            "Test task pairs whose sessions differ only by the kit, in every round",
+            equivalent["rounds"],
+            results["equivalence"]["rounds"]["pairs"],
         ),
         (
             "Pilot task pairs whose sessions differ only by the kit",
@@ -524,6 +581,7 @@ def share_datasets(results: dict) -> dict[str, list[dict]]:
     ]
     return {
         "test_runs": runs,
+        "tests": _test_rows(block),
         "retrieval": retrieval,
         "checks": [{"check": c, "passed": p, "total": t} for c, p, t in checks],
     }
