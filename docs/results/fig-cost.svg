@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="740" height="438" viewBox="0 0 740 438" font-family="Segoe UI, Arial, Helvetica, sans-serif">
-<title>Cost at list prices (USD) per task, kit and vanilla, over 2 rounds (test-haiku)</title>
+<title>Cost at list prices (USD) per task, kit and vanilla, over 3 rounds (test-haiku)</title>
 <rect x="0" y="0" width="740" height="438" fill="#ffffff"/>
 <circle cx="70" cy="18" r="5" fill="#1f5f99"/>
 <text x="80" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">with the kit</text>
@@ -14,77 +14,95 @@
 <path d="M700.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
 <text x="700.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">$0.015</text>
 <text x="16" y="66.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t02</text>
-<path d="M399.91 62.0 H548.67" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M350.39 62.0 H417.8" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="417.8" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="679.5" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="332.79" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="350.39" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="449.43" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="399.91" cy="62.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="548.67" cy="62.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="345.69" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="350.39" cy="62.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="417.8" cy="62.0" r="6" fill="#1f5f99"/>
 <text x="16" y="102.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t03</text>
-<path d="M187.43 98.0 H270.3" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M184.62 98.0 H274.2" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="266.39" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="274.2" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="338.09" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="190.25" cy="107.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="184.62" cy="107.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="187.43" cy="98.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="270.3" cy="98.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="177.06" cy="107.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="184.62" cy="98.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="274.2" cy="98.0" r="6" fill="#1f5f99"/>
 <text x="16" y="138.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t04</text>
-<path d="M212.51 134.0 H350.48" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M201.21 134.0 H350.81" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="331.37" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="369.54" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="350.81" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="201.21" cy="143.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="223.8" cy="143.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="212.51" cy="134.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="350.48" cy="134.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="197.68" cy="143.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="201.21" cy="134.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="350.81" cy="134.0" r="6" fill="#1f5f99"/>
 <text x="16" y="174.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t05</text>
-<path d="M262.28 170.0 H372.9" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M302.05 170.0 H375.68" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="406.13" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="339.68" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="375.68" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="222.5" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="302.05" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="262.28" cy="170.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="372.9" cy="170.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="310.41" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="302.05" cy="170.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="375.68" cy="170.0" r="6" fill="#1f5f99"/>
 <text x="16" y="210.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t06</text>
-<path d="M394.16 206.0 H423.3" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M394.03 206.0 H406.46" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="440.15" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="406.46" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="360.64" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="394.24" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="394.03" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="394.16" cy="206.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="423.3" cy="206.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="358.62" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="394.03" cy="206.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="406.46" cy="206.0" r="6" fill="#1f5f99"/>
 <text x="16" y="246.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t07</text>
-<path d="M308.31 242.0 H413.98" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M292.52 242.0 H397.39" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="397.39" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="430.57" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="387.6" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="324.1" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="292.52" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="308.31" cy="242.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="413.98" cy="242.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="272.02" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="292.52" cy="242.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="397.39" cy="242.0" r="6" fill="#1f5f99"/>
 <text x="16" y="282.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t08</text>
-<path d="M222.29 278.0 H438.26" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M216.41 278.0 H420.91" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="420.91" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="455.56" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="404.45" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="228.72" cy="287.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="215.87" cy="287.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="222.29" cy="278.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="438.26" cy="278.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="216.41" cy="287.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="216.41" cy="278.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="420.91" cy="278.0" r="6" fill="#1f5f99"/>
 <text x="16" y="318.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t09</text>
-<path d="M248.5 314.0 H404.49" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M251.1 314.0 H404.28" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="404.28" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="404.74" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="360.68" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="245.9" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="251.1" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="248.5" cy="314.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="404.49" cy="314.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="253.96" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="251.1" cy="314.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="404.28" cy="314.0" r="6" fill="#1f5f99"/>
 <text x="16" y="354.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t10</text>
-<path d="M384.71 350.0 H587.57" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<path d="M388.49 350.0 H655.06" fill="none" stroke="#6b7a90" stroke-width="2"/>
 <circle class="kit-run" cx="655.06" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="kit-run" cx="520.03" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="699.96" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="380.88" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="388.49" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="384.71" cy="350.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="587.57" cy="350.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="418.26" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="388.49" cy="350.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="655.06" cy="350.0" r="6" fill="#1f5f99"/>
 <text x="70" y="408" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">Cost at list prices (USD)</text>
 <text x="70" y="426" font-size="11" text-anchor="start" fill="#5b6472" font-weight="normal">Large dots: each arm&#x27;s median per task. Small dots: runs, kit above, vanilla below.</text>
 </svg>

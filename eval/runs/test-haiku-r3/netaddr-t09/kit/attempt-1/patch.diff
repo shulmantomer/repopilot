@@ -1,0 +1,37 @@
+diff --git a/netaddr/strategy/ipv4.py b/netaddr/strategy/ipv4.py
+index eccc6ea21392aabfb7b5548e53fc6e1a9685cbae..55483049a00ff82f1741365b88bfb977b7dc1858 100644
+--- a/netaddr/strategy/ipv4.py
++++ b/netaddr/strategy/ipv4.py
+@@ -117,7 +117,10 @@ def str_to_int(addr, flags=0):
+     error = AddrFormatError('%r is not a valid IPv4 address string!' % (addr,))
+     pton_mode = flags & INET_PTON or not flags & INET_ATON
+     if flags & ZEROFILL:
+-        addr = '.'.join(['%d' % int(i) for i in addr.split('.')])
++        try:
++            addr = '.'.join(['%d' % int(i) for i in addr.split('.')])
++        except ValueError:
++            raise error
+     elif pton_mode and any(len(p) > 1 and p.startswith('0') for p in addr.split('.')):
+         raise error
+ 
+diff --git a/netaddr/tests/strategy/test_ipv4_strategy.py b/netaddr/tests/strategy/test_ipv4_strategy.py
+index 649a3dbf21cd30c554418b9616fdc301e24797b6..7e2e16146c309bedf379433b0b7219721b4e5621 100644
+--- a/netaddr/tests/strategy/test_ipv4_strategy.py
++++ b/netaddr/tests/strategy/test_ipv4_strategy.py
+@@ -1,6 +1,6 @@
+ import pytest
+ 
+-from netaddr import INET_ATON, INET_PTON, AddrFormatError
++from netaddr import INET_ATON, INET_PTON, ZEROFILL, AddrFormatError
+ from netaddr.strategy import ipv4
+ 
+ 
+@@ -93,3 +93,8 @@ def test_valid_str(address, flags, valid):
+ def test_valid_str_unexpected_types(str_value):
+     with pytest.raises(TypeError):
+         ipv4.valid_str(str_value)
++
++
++def test_str_to_int_zerofill_rejects_ipv6():
++    with pytest.raises(AddrFormatError):
++        ipv4.str_to_int('2001:db8::1', flags=ZEROFILL)

@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "violations": [
+    {
+      "kind": "outside-path",
+      "tool": "Read",
+      "path": "<tmp>\\claude\\C--repopilot--work-eval-test-haiku-r3-netaddr-t05-vanilla-attempt-1-ws\\550ec25a-8330-4a79-832c-266bde18a2bb\\tasks\\b2q4g9sbp.output"
+    }
+  ],
+  "blocked": [],
+  "review": [],
+  "tool_calls": 9
+}

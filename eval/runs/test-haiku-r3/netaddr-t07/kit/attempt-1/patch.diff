@@ -1,0 +1,27 @@
+diff --git a/netaddr/strategy/ipv4.py b/netaddr/strategy/ipv4.py
+index ea3f8abf0341d54c2679ba86ee2444781e7bc327..82635bded372c089186b5c9cb61f22aeded6d097 100644
+--- a/netaddr/strategy/ipv4.py
++++ b/netaddr/strategy/ipv4.py
+@@ -95,6 +95,8 @@ def valid_str(addr, flags=0):
+     .. versionchanged:: 1.0.0
+         Returns ``False`` instead of raising :exc:`AddrFormatError` for empty strings.
+     """
++    if not isinstance(addr, str):
++        raise TypeError('%r is not a string!' % (addr,))
+     try:
+         str_to_int(addr, flags)
+     except AddrFormatError:
+diff --git a/netaddr/tests/strategy/test_ipv4_strategy.py b/netaddr/tests/strategy/test_ipv4_strategy.py
+index 4e03a4550cec0eb52d3f13f5ce16e1a1917ae0d7..bf1e7403092fc5b408bb10939e34d467a35b3ed1 100644
+--- a/netaddr/tests/strategy/test_ipv4_strategy.py
++++ b/netaddr/tests/strategy/test_ipv4_strategy.py
+@@ -77,3 +77,9 @@ def test_strategy_inet_pton_behaviour():
+ )
+ def test_valid_str(address, flags, valid):
+     assert ipv4.valid_str(address, flags) is valid
++
++
++@pytest.mark.parametrize('address', [['127.0.0.1'], ('10.0.0.1',), {'ip': '10.0.0.1'}, True, 3232235777])
++def test_valid_str_rejects_non_string(address):
++    with pytest.raises(TypeError):
++        ipv4.valid_str(address)

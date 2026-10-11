@@ -1,0 +1,48 @@
+diff --git a/netaddr/fbsocket.py b/netaddr/fbsocket.py
+index e3b1b867ebaeb6a3ec82d8002a5ff2884153a24a..d60981e0758e0b4ab689873d86d6ec8a529270ab 100644
+--- a/netaddr/fbsocket.py
++++ b/netaddr/fbsocket.py
+@@ -112,7 +112,7 @@ def _inet_pton_af_inet(ip_string):
+     """
+     # TODO: optimise this ... use inet_aton with mods if available ...
+     if isinstance(ip_string, str):
+-        invalid_addr = ValueError('illegal IP address string %r' % ip_string)
++        invalid_addr = OSError('illegal IP address string %r' % ip_string)
+         #   Support for hexadecimal and octal octets.
+         tokens = ip_string.split('.')
+ 
+@@ -134,7 +134,7 @@ def _inet_pton_af_inet(ip_string):
+         else:
+             raise invalid_addr
+ 
+-    raise ValueError('argument should be a string, not %s' % type(ip_string))
++    raise TypeError('argument should be a string, not %s' % type(ip_string))
+ 
+ 
+ def inet_pton(af, ip_string):
+@@ -146,12 +146,12 @@ def inet_pton(af, ip_string):
+         #   IPv4.
+         return _inet_pton_af_inet(ip_string)
+     elif af == AF_INET6:
+-        invalid_addr = ValueError('illegal IP address string %r' % ip_string)
++        invalid_addr = OSError('illegal IP address string %r' % ip_string)
+         #   IPv6.
+         values = []
+ 
+         if not isinstance(ip_string, str):
+-            raise invalid_addr
++            raise TypeError('argument should be a string, not %s' % type(ip_string))
+ 
+         if 'x' in ip_string:
+             #   Don't accept hextets with the 0x prefix.
+diff --git a/netaddr/tests/ip/test_socket_module_fallback.py b/netaddr/tests/ip/test_socket_module_fallback.py
+index 566cbc0a552f4bbd07f2fab8109e9005b0e3db49..11bbc085bdd81d16cd2f8ae09dfad5e361a543e0 100644
+--- a/netaddr/tests/ip/test_socket_module_fallback.py
++++ b/netaddr/tests/ip/test_socket_module_fallback.py
+@@ -36,5 +36,5 @@ def test_inet_ntoa_ipv4_exceptions():
+ 
+ 
+ def test_inet_pton_ipv6_exceptions():
+-    with pytest.raises(ValueError):
++    with pytest.raises(OSError):
+         inet_pton(AF_INET6, '::0x07f')

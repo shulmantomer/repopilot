@@ -1,0 +1,38 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 947d98ac7fa4e5443e75235f99c4405a8e0b20ec..741a6e3dbe319779a3807a3a72800f330938f0b0 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -1494,10 +1494,9 @@ class IPRange(BaseIP, IPListMixin):
+             if isinstance(other, IPNetwork):
+                 shiftwidth = other._module.width - other._prefixlen
+                 other_start = (other._value >> shiftwidth) << shiftwidth
+-                # Start of the next network after other
+-                other_next_start = other_start + (1 << shiftwidth)
++                other_last = other_start + (1 << shiftwidth) - 1
+ 
+-                return self._start._value <= other_start and self._end._value > other_next_start
++                return self._start._value <= other_start and self._end._value >= other_last
+ 
+         # Whatever it is, try to interpret it as IPAddress.
+         return IPAddress(other) in self
+diff --git a/netaddr/tests/ip/test_ip_ranges.py b/netaddr/tests/ip/test_ip_ranges.py
+index f7f188deb8a25db6f068949c511467626c88e478..c3877a787bb251d28985bf5a3aeda16d069fd5cb 100644
+--- a/netaddr/tests/ip/test_ip_ranges.py
++++ b/netaddr/tests/ip/test_ip_ranges.py
+@@ -244,6 +244,16 @@ def test_iprange_cidr_interoperability():
+     assert IPRange('fe80::', 'fe80::ffff:ffff:ffff:ffff').cidrs() == [IPNetwork('fe80::/64')]
+ 
+ 
++def test_ipnetwork_in_iprange_ending_at_network_last():
++    net = IPNetwork('192.0.2.0/28')
++    covering = IPRange(net.first, net.last)
++    assert net in covering
++    assert IPNetwork('192.0.2.0/29') in covering
++    assert IPNetwork('192.0.2.0/27') not in covering
++    assert IPNetwork('fe80::/64') not in IPRange('fe80::', 'fe80::ffff:ffff:ffff:fffe')
++    assert IPNetwork('fe80::/64') in IPRange('fe80::', 'fe80::ffff:ffff:ffff:ffff')
++
++
+ def test_iprange_info_and_properties():
+     iprange = IPRange('192.0.2.1', '192.0.2.254')
+ 

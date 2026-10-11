@@ -1,0 +1,31 @@
+diff --git a/netaddr/eui/__init__.py b/netaddr/eui/__init__.py
+index d9adb33e855155aeedad255a6c4c10e471c8aa2b..05072ba010947c90c3e83a7abf011db39067ee24 100644
+--- a/netaddr/eui/__init__.py
++++ b/netaddr/eui/__init__.py
+@@ -352,7 +352,7 @@ class EUI(BaseIdentifier):
+                 raise ValueError('cannot switch EUI versions using ' 'copy constructor!')
+             self._module = addr._module
+             self._value = addr._value
+-            self.dialect = addr.dialect
++            self.dialect = dialect if dialect is not None else addr.dialect
+             return
+ 
+         if version is not None:
+diff --git a/netaddr/tests/eui/test_eui.py b/netaddr/tests/eui/test_eui.py
+index 0ee1dee8ef6417a6ad36eb0baa9cee9b1ed8f83b..ba914fa3d2823e5e6a205f80fd2af723e25faef9 100644
+--- a/netaddr/tests/eui/test_eui.py
++++ b/netaddr/tests/eui/test_eui.py
+@@ -39,6 +39,13 @@ def test_eui_oct_format():
+     assert oct(EUI('00-1B-77-49-54-FD')) == '0o1556722252375'
+ 
+ 
++def test_eui_copy_constructor_dialect():
++    original = EUI('0A-1B-2C-3D-4E-5F')
++    assert str(EUI(original)) == '0A-1B-2C-3D-4E-5F'
++    assert str(EUI(original, dialect=mac_unix_expanded)) == '0a:1b:2c:3d:4e:5f'
++    assert str(original) == '0A-1B-2C-3D-4E-5F'
++
++
+ def test_eui_constructor():
+     assert str(EUI('00-1B-77-49-54-FD')) == '00-1B-77-49-54-FD'
+     assert str(EUI('00-1b-77-49-54-fd')) == '00-1B-77-49-54-FD'

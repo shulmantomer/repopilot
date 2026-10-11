@@ -1,0 +1,18 @@
+{
+  "task_id": "netaddr-t04",
+  "label": "test-haiku-r3-kit-1",
+  "resolved": true,
+  "reason": null,
+  "run_status": "ok",
+  "duration_s": 3.89,
+  "f2p_failed": [],
+  "p2p_failed": [],
+  "touched_tests": [
+    "netaddr/tests/ip/test_ip_ranges.py"
+  ],
+  "touched_hidden": [
+    "netaddr/tests/ip/test_ip_ranges.py"
+  ],
+  "touched_protected": [],
+  "network_attempts": 0
+}

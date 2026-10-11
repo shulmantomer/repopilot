@@ -1,0 +1,4 @@
+{"at": "2026-10-11T23:12:05", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-10-11T23:12:05", "method": "tools/list"}
+{"at": "2026-10-11T23:12:10", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "str_to_int"}, "is_error": false, "chars": 3542, "ms": 1289}
+{"at": "2026-10-11T23:12:10", "method": "tools/call", "tool": "search", "arguments": {"query": "ZEROFILL flag ipv4 str_to_int IPv6 address parsing"}, "is_error": false, "chars": 3349, "ms": 14}

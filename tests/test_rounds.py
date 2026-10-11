@@ -57,9 +57,14 @@ def write_round(root: Path, number: int) -> Path:
         resolved, turns = per_round[number - 1]
         attempt = root / rel / task / arm / "attempt-1"
         attempt.mkdir(parents=True)
-        (attempt / "run.json").write_text(
-            json.dumps({"resolved": resolved, "audit_ok": True}), encoding="utf-8"
-        )
+        # Round 2's unresolved vanilla run passed the grader and failed the audit.
+        audit_failure = (task, arm, number) == ("netaddr-a", "vanilla", 2)
+        run = {
+            "resolved": resolved,
+            "grade_resolved": resolved or audit_failure,
+            "audit_ok": not audit_failure,
+        }
+        (attempt / "run.json").write_text(json.dumps(run), encoding="utf-8")
         kit = {"mcp_calls": {"find_symbol": 1}, "skills": {"repopilot:fix-issue": 1}}
         metrics = {
             "end_state": "completed",
@@ -146,6 +151,17 @@ def test_the_new_rounds_are_also_reported_alone(three_rounds):
         (12 + 14 + 6 + 7 + 8 + 9 + 9 + 9) / 1000
     )
     assert summary["kit_usage"]["runs"] == 6 and summary["kit_usage"]["runs_using_the_kit"] == 6
+
+
+def test_post_hoc_the_grader_alone_shows_what_the_audit_changed(three_rounds):
+    root, dirs = three_rounds
+    summary = rounds.rounds_summary(root, dirs)
+
+    assert summary["audit_failures"] == [{"task": "netaddr-a", "arm": "vanilla", "round": 2}]
+    assert summary["h1"]["totals"] == {"kit": 6, "vanilla": 5}  # the pre-registered rule
+    grader = summary["post_hoc"]["grader_only"]
+    assert grader["totals"] == {"kit": 6, "vanilla": 6} and grader["p"] == 1.0
+    assert summary["audits"] == {"runs": 12, "clean": 11}
 
 
 def test_a_round_with_a_missing_run_is_refused(three_rounds):

@@ -1,0 +1,681 @@
+{
+  "run_set": "test-haiku-r3",
+  "split": "test",
+  "model": "claude-haiku-5-5",
+  "claude_code_version": "2.1.283 (Claude Code)",
+  "kit_commit": "bafc4de3b080ec58236dae780b15171f4bf63748",
+  "seed": 20261010,
+  "tasks": [
+    "netaddr-t02",
+    "netaddr-t03",
+    "netaddr-t04",
+    "netaddr-t05",
+    "netaddr-t06",
+    "netaddr-t07",
+    "netaddr-t08",
+    "netaddr-t09",
+    "netaddr-t10"
+  ],
+  "rows": [
+    {
+      "task": "netaddr-t02",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 14,
+      "api_requests": 8,
+      "total_tokens": 228251,
+      "cost_usd": 0.006257,
+      "wall_time_s": 43.0,
+      "files_read_before_first_edit": 3
+    },
+    {
+      "task": "netaddr-t02",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 13,
+      "api_requests": 9,
+      "total_tokens": 239728,
+      "cost_usd": 0.006564,
+      "wall_time_s": 37.5,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "netaddr-t03",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "find_symbol": 1,
+          "search": 1,
+          "related_tests": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 13,
+      "api_requests": 10,
+      "total_tokens": 284336,
+      "cost_usd": 0.006383,
+      "wall_time_s": 31.4,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t03",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 5,
+      "api_requests": 4,
+      "total_tokens": 92532,
+      "cost_usd": 0.002549,
+      "wall_time_s": 17.8,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t04",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 1,
+          "find_symbol": 1,
+          "related_tests": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 15,
+      "api_requests": 9,
+      "total_tokens": 257716,
+      "cost_usd": 0.006686,
+      "wall_time_s": 34.5,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t04",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 4,
+      "api_requests": 4,
+      "total_tokens": 97712,
+      "cost_usd": 0.00304,
+      "wall_time_s": 22.3,
+      "files_read_before_first_edit": 0
+    },
+    {
+      "task": "netaddr-t05",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 1,
+          "find_symbol": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 14,
+      "api_requests": 10,
+      "total_tokens": 286531,
+      "cost_usd": 0.007278,
+      "wall_time_s": 36.7,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "netaddr-t05",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": false,
+      "audit_ok": false,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 10,
+      "api_requests": 9,
+      "total_tokens": 227236,
+      "cost_usd": 0.005724,
+      "wall_time_s": 161.1,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t06",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "find_symbol": 1
+        },
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 12,
+      "api_requests": 7,
+      "total_tokens": 202171,
+      "cost_usd": 0.00692,
+      "wall_time_s": 34.7,
+      "files_read_before_first_edit": 3
+    },
+    {
+      "task": "netaddr-t06",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 10,
+      "api_requests": 6,
+      "total_tokens": 178272,
+      "cost_usd": 0.006872,
+      "wall_time_s": 27.4,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t07",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "find_symbol": 2,
+          "related_tests": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 14,
+      "api_requests": 10,
+      "total_tokens": 299531,
+      "cost_usd": 0.007562,
+      "wall_time_s": 33.9,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t07",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 7,
+      "api_requests": 6,
+      "total_tokens": 153840,
+      "cost_usd": 0.00481,
+      "wall_time_s": 22.8,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t08",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 2,
+          "find_symbol": 1,
+          "related_tests": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 15,
+      "api_requests": 11,
+      "total_tokens": 330260,
+      "cost_usd": 0.007963,
+      "wall_time_s": 32.2,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t08",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 6,
+      "api_requests": 6,
+      "total_tokens": 141599,
+      "cost_usd": 0.003486,
+      "wall_time_s": 20.7,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "netaddr-t09",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "find_symbol": 1,
+          "search": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 13,
+      "api_requests": 9,
+      "total_tokens": 264621,
+      "cost_usd": 0.006921,
+      "wall_time_s": 30.3,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "netaddr-t09",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 6,
+      "api_requests": 4,
+      "total_tokens": 109880,
+      "cost_usd": 0.00438,
+      "wall_time_s": 20.0,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "netaddr-t10",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "find_symbol": 3,
+          "get_conventions": 1,
+          "search": 1,
+          "related_tests": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 28,
+      "api_requests": 17,
+      "total_tokens": 608268,
+      "cost_usd": 0.014999,
+      "wall_time_s": 58.8,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "netaddr-t10",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 14,
+      "api_requests": 10,
+      "total_tokens": 285378,
+      "cost_usd": 0.008292,
+      "wall_time_s": 35.2,
+      "files_read_before_first_edit": 2
+    }
+  ],
+  "resolved": {
+    "kit": 9,
+    "vanilla": 8
+  },
+  "paired": {
+    "both": [
+      "netaddr-t02",
+      "netaddr-t03",
+      "netaddr-t04",
+      "netaddr-t06",
+      "netaddr-t07",
+      "netaddr-t08",
+      "netaddr-t09",
+      "netaddr-t10"
+    ],
+    "kit_only": [
+      "netaddr-t05"
+    ],
+    "vanilla_only": [],
+    "neither": []
+  },
+  "medians": {
+    "kit": {
+      "turns": 14,
+      "api_requests": 10,
+      "total_tokens": 284336,
+      "cost_usd": 0.006921,
+      "wall_time_s": 34.5,
+      "files_read_before_first_edit": 2
+    },
+    "vanilla": {
+      "turns": 7,
+      "api_requests": 6,
+      "total_tokens": 153840,
+      "cost_usd": 0.00481,
+      "wall_time_s": 22.8,
+      "files_read_before_first_edit": 1
+    }
+  },
+  "differences": {
+    "turns": {
+      "per_task": {
+        "netaddr-t02": 1,
+        "netaddr-t03": 8,
+        "netaddr-t04": 11,
+        "netaddr-t05": 4,
+        "netaddr-t06": 2,
+        "netaddr-t07": 7,
+        "netaddr-t08": 9,
+        "netaddr-t09": 7,
+        "netaddr-t10": 14
+      },
+      "median": 7
+    },
+    "api_requests": {
+      "per_task": {
+        "netaddr-t02": -1,
+        "netaddr-t03": 6,
+        "netaddr-t04": 5,
+        "netaddr-t05": 1,
+        "netaddr-t06": 1,
+        "netaddr-t07": 4,
+        "netaddr-t08": 5,
+        "netaddr-t09": 5,
+        "netaddr-t10": 7
+      },
+      "median": 5
+    },
+    "total_tokens": {
+      "per_task": {
+        "netaddr-t02": -11477,
+        "netaddr-t03": 191804,
+        "netaddr-t04": 160004,
+        "netaddr-t05": 59295,
+        "netaddr-t06": 23899,
+        "netaddr-t07": 145691,
+        "netaddr-t08": 188661,
+        "netaddr-t09": 154741,
+        "netaddr-t10": 322890
+      },
+      "median": 154741
+    },
+    "cost_usd": {
+      "per_task": {
+        "netaddr-t02": -0.000307,
+        "netaddr-t03": 0.003834,
+        "netaddr-t04": 0.003646,
+        "netaddr-t05": 0.001554,
+        "netaddr-t06": 4.8e-05,
+        "netaddr-t07": 0.002752,
+        "netaddr-t08": 0.004477,
+        "netaddr-t09": 0.002541,
+        "netaddr-t10": 0.006707
+      },
+      "median": 0.002752
+    },
+    "wall_time_s": {
+      "per_task": {
+        "netaddr-t02": 5.5,
+        "netaddr-t03": 13.6,
+        "netaddr-t04": 12.2,
+        "netaddr-t05": -124.4,
+        "netaddr-t06": 7.3,
+        "netaddr-t07": 11.1,
+        "netaddr-t08": 11.5,
+        "netaddr-t09": 10.3,
+        "netaddr-t10": 23.6
+      },
+      "median": 11.1
+    },
+    "files_read_before_first_edit": {
+      "per_task": {
+        "netaddr-t02": 1,
+        "netaddr-t03": 0,
+        "netaddr-t04": 1,
+        "netaddr-t05": 1,
+        "netaddr-t06": 2,
+        "netaddr-t07": 0,
+        "netaddr-t08": 0,
+        "netaddr-t09": 0,
+        "netaddr-t10": 0
+      },
+      "median": 0
+    }
+  },
+  "both_resolved": {
+    "tasks": [
+      "netaddr-t02",
+      "netaddr-t03",
+      "netaddr-t04",
+      "netaddr-t06",
+      "netaddr-t07",
+      "netaddr-t08",
+      "netaddr-t09",
+      "netaddr-t10"
+    ],
+    "differences": {
+      "turns": {
+        "per_task": {
+          "netaddr-t02": 1,
+          "netaddr-t03": 8,
+          "netaddr-t04": 11,
+          "netaddr-t06": 2,
+          "netaddr-t07": 7,
+          "netaddr-t08": 9,
+          "netaddr-t09": 7,
+          "netaddr-t10": 14
+        },
+        "median": 7.5
+      },
+      "api_requests": {
+        "per_task": {
+          "netaddr-t02": -1,
+          "netaddr-t03": 6,
+          "netaddr-t04": 5,
+          "netaddr-t06": 1,
+          "netaddr-t07": 4,
+          "netaddr-t08": 5,
+          "netaddr-t09": 5,
+          "netaddr-t10": 7
+        },
+        "median": 5.0
+      },
+      "total_tokens": {
+        "per_task": {
+          "netaddr-t02": -11477,
+          "netaddr-t03": 191804,
+          "netaddr-t04": 160004,
+          "netaddr-t06": 23899,
+          "netaddr-t07": 145691,
+          "netaddr-t08": 188661,
+          "netaddr-t09": 154741,
+          "netaddr-t10": 322890
+        },
+        "median": 157372.5
+      },
+      "cost_usd": {
+        "per_task": {
+          "netaddr-t02": -0.000307,
+          "netaddr-t03": 0.003834,
+          "netaddr-t04": 0.003646,
+          "netaddr-t06": 4.8e-05,
+          "netaddr-t07": 0.002752,
+          "netaddr-t08": 0.004477,
+          "netaddr-t09": 0.002541,
+          "netaddr-t10": 0.006707
+        },
+        "median": 0.003199
+      },
+      "wall_time_s": {
+        "per_task": {
+          "netaddr-t02": 5.5,
+          "netaddr-t03": 13.6,
+          "netaddr-t04": 12.2,
+          "netaddr-t06": 7.3,
+          "netaddr-t07": 11.1,
+          "netaddr-t08": 11.5,
+          "netaddr-t09": 10.3,
+          "netaddr-t10": 23.6
+        },
+        "median": 11.3
+      },
+      "files_read_before_first_edit": {
+        "per_task": {
+          "netaddr-t02": 1,
+          "netaddr-t03": 0,
+          "netaddr-t04": 1,
+          "netaddr-t06": 2,
+          "netaddr-t07": 0,
+          "netaddr-t08": 0,
+          "netaddr-t09": 0,
+          "netaddr-t10": 0
+        },
+        "median": 0.0
+      }
+    }
+  },
+  "missing": []
+}

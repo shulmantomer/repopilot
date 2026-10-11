@@ -1,0 +1,5 @@
+{"at": "2026-10-11T23:01:58", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-10-11T23:01:58", "method": "tools/list"}
+{"at": "2026-10-11T23:02:04", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "EUI.__init__"}, "is_error": false, "chars": 1058, "ms": 1330}
+{"at": "2026-10-11T23:02:04", "method": "tools/call", "tool": "search", "arguments": {"query": "EUI constructor copy from another EUI dialect argument ignored"}, "is_error": false, "chars": 2712, "ms": 14}
+{"at": "2026-10-11T23:02:09", "method": "tools/call", "tool": "related_tests", "arguments": {"target": "netaddr/eui/__init__.py"}, "is_error": false, "chars": 3096, "ms": 186}

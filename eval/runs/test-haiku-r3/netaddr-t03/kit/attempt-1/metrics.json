@@ -1,0 +1,60 @@
+{
+  "end_state": "completed",
+  "end_reason": null,
+  "exit_code": 0,
+  "turns": 13,
+  "api_requests": 10,
+  "subagent_requests": 0,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "tokens": {
+    "input": 20,
+    "output": 2376,
+    "cache_read": 269448,
+    "cache_write_5m": 0,
+    "cache_write_1h": 12492
+  },
+  "inexact_output_requests": 0,
+  "cost_usd": 0.006383,
+  "unpriced_requests": 0,
+  "prices_read_on": "2026-10-10",
+  "claude_code_estimate_usd": 0.20142560000000004,
+  "claude_code_cost_basis": {
+    "claude-haiku-5-5": "unknown"
+  },
+  "claude_code_tokens": {
+    "claude-haiku-5-5": {
+      "input": 20,
+      "output": 2376,
+      "cache_read": 269448,
+      "cache_write": 12492
+    }
+  },
+  "wall_time_s": 31.4,
+  "tool_calls": {
+    "Skill": 1,
+    "mcp__repo-knowledge__find_symbol": 1,
+    "mcp__repo-knowledge__search": 1,
+    "Read": 2,
+    "Edit": 2,
+    "mcp__repo-knowledge__related_tests": 1,
+    "Grep": 2,
+    "Bash": 1
+  },
+  "files_read_before_first_edit": 1,
+  "first_edit": "netaddr/eui/__init__.py",
+  "first_edit_in_fix_files": true,
+  "kit": {
+    "mcp_calls": {
+      "find_symbol": 1,
+      "search": 1,
+      "related_tests": 1
+    },
+    "skills": {
+      "repopilot:fix-issue": 1
+    },
+    "reviewer_calls": 0,
+    "session_context": true
+  }
+}

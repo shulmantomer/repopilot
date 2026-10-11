@@ -1,0 +1,27 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 56e98731ebdbbc918b3ea2b47245250560a18499..29005cc223c8c46b664e225012ba09ed35d287ca 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -1000,6 +1000,8 @@ class IPNetwork(BaseIP, IPListMixin):
+             value = addr._value
+             module = addr._module
+             prefixlen = addr._prefixlen
++            if flags & NOHOST:
++                value = value & module.prefix_to_netmask[prefixlen]
+         elif hasattr(addr, '_value'):
+             #   IPAddress object copy constructor
+             value = addr._value
+diff --git a/netaddr/tests/ip/test_ip.py b/netaddr/tests/ip/test_ip.py
+index 9f3ef4058c81c5ce134d0f3479a2689e4325d695..a012f28f788012f3346bb99c00fe2f7df9123591 100644
+--- a/netaddr/tests/ip/test_ip.py
++++ b/netaddr/tests/ip/test_ip.py
+@@ -20,3 +20,9 @@ def test_invalid_ipaddress_flags_are_rejected(flags):
+ def test_invalid_ipnetwork_flags_are_rejected():
+     with pytest.raises(ValueError):
+         IPNetwork('1.2.0.0/16', flags=INET_PTON)
++
++
++def test_ipnetwork_copy_constructor_honours_nohost():
++    copy = IPNetwork(IPNetwork('10.20.30.40/16'), flags=NOHOST)
++    assert copy == IPNetwork('10.20.0.0/16')
++    assert copy.ip == IPAddress('10.20.0.0')

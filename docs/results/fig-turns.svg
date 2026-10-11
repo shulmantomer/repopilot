@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="740" height="438" viewBox="0 0 740 438" font-family="Segoe UI, Arial, Helvetica, sans-serif">
-<title>Turns per task, kit and vanilla, over 2 rounds (test-haiku)</title>
+<title>Turns per task, kit and vanilla, over 3 rounds (test-haiku)</title>
 <rect x="0" y="0" width="740" height="438" fill="#ffffff"/>
 <circle cx="70" cy="18" r="5" fill="#1f5f99"/>
 <text x="80" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">with the kit</text>
@@ -7,88 +7,102 @@
 <text x="190" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">vanilla</text>
 <path d="M70.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
 <text x="70.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">0</text>
-<path d="M196.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="196.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">5</text>
-<path d="M322.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="322.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">10</text>
-<path d="M448.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="448.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">15</text>
-<path d="M574.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="574.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">20</text>
+<path d="M280.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="280.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">10</text>
+<path d="M490.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="490.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">20</text>
 <path d="M700.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="700.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">25</text>
+<text x="700.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">30</text>
 <text x="16" y="66.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t02</text>
-<path d="M359.8 62.0 H574.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="523.6" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="624.4" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="322.0" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="397.6" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="359.8" cy="62.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="574.0" cy="62.0" r="6" fill="#1f5f99"/>
+<path d="M343.0 62.0 H448.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="448.0" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="532.0" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="364.0" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="280.0" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="343.0" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="343.0" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="343.0" cy="62.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="448.0" cy="62.0" r="6" fill="#1f5f99"/>
 <text x="16" y="102.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t03</text>
-<path d="M208.6 98.0 H309.4" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="296.8" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="322.0" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="221.2" cy="107.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<path d="M175.0 98.0 H280.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="259.0" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="280.0" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="343.0" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="196.0" cy="107.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="208.6" cy="98.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="309.4" cy="98.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="175.0" cy="107.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="175.0" cy="107.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="175.0" cy="98.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="280.0" cy="98.0" r="6" fill="#1f5f99"/>
 <text x="16" y="138.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t04</text>
-<path d="M208.6 134.0 H397.6" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="372.4" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="422.8" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="221.2" cy="143.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<path d="M175.0 134.0 H364.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="322.0" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="364.0" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="385.0" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="196.0" cy="143.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="208.6" cy="134.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="397.6" cy="134.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla-run" cx="175.0" cy="143.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="154.0" cy="143.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="175.0" cy="134.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="364.0" cy="134.0" r="6" fill="#1f5f99"/>
 <text x="16" y="174.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t05</text>
-<path d="M246.4 170.0 H385.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="397.6" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="372.4" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="196.0" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="296.8" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="246.4" cy="170.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="385.0" cy="170.0" r="6" fill="#1f5f99"/>
+<path d="M259.0 170.0 H343.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="343.0" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="322.0" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="364.0" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="175.0" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="259.0" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="280.0" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="259.0" cy="170.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="343.0" cy="170.0" r="6" fill="#1f5f99"/>
 <text x="16" y="210.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t06</text>
-<path d="M334.6 206.0 H422.8" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="372.4" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="473.2" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="271.6" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="397.6" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="334.6" cy="206.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="422.8" cy="206.0" r="6" fill="#1f5f99"/>
+<path d="M280.0 206.0 H322.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="322.0" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="406.0" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="322.0" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="238.0" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="343.0" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="280.0" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="280.0" cy="206.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="322.0" cy="206.0" r="6" fill="#1f5f99"/>
 <text x="16" y="246.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t07</text>
-<path d="M309.4 242.0 H448.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="473.2" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="422.8" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="347.2" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="271.6" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="309.4" cy="242.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="448.0" cy="242.0" r="6" fill="#1f5f99"/>
+<path d="M238.0 242.0 H364.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="406.0" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="364.0" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="364.0" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="301.0" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="238.0" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="217.0" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="238.0" cy="242.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="364.0" cy="242.0" r="6" fill="#1f5f99"/>
 <text x="16" y="282.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t08</text>
-<path d="M221.2 278.0 H473.2" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="473.2" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="473.2" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="246.4" cy="287.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<path d="M196.0 278.0 H406.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="406.0" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="406.0" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="385.0" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="217.0" cy="287.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="175.0" cy="287.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
 <circle class="vanilla-run" cx="196.0" cy="287.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="221.2" cy="278.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="473.2" cy="278.0" r="6" fill="#1f5f99"/>
+<circle class="vanilla" cx="196.0" cy="278.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="406.0" cy="278.0" r="6" fill="#1f5f99"/>
 <text x="16" y="318.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t09</text>
-<path d="M259.0 314.0 H410.2" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="422.8" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="397.6" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="246.4" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="271.6" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="259.0" cy="314.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="410.2" cy="314.0" r="6" fill="#1f5f99"/>
+<path d="M217.0 314.0 H343.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="364.0" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="343.0" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="343.0" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="217.0" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="238.0" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="196.0" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="217.0" cy="314.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="343.0" cy="314.0" r="6" fill="#1f5f99"/>
 <text x="16" y="354.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t10</text>
-<path d="M347.2 350.0 H574.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="kit-run" cx="700.0" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="kit-run" cx="448.0" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="347.2" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla-run" cx="347.2" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
-<circle class="vanilla" cx="347.2" cy="350.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="574.0" cy="350.0" r="6" fill="#1f5f99"/>
+<path d="M301.0 350.0 H595.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="595.0" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="385.0" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="kit-run" cx="658.0" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="301.0" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="301.0" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="364.0" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="301.0" cy="350.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="595.0" cy="350.0" r="6" fill="#1f5f99"/>
 <text x="70" y="408" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">Turns</text>
 <text x="70" y="426" font-size="11" text-anchor="start" fill="#5b6472" font-weight="normal">Large dots: each arm&#x27;s median per task. Small dots: runs, kit above, vanilla below.</text>
 </svg>

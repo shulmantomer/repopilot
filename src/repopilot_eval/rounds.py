@@ -93,6 +93,7 @@ def _record(run: dict) -> dict:
     return {
         "resolved": bool(run["run"].get("resolved")),
         "audit_ok": run["run"].get("audit_ok"),
+        "grade_resolved": bool(run["run"].get("grade_resolved")),
         "end_state": metrics.get("end_state"),
         FIRST_EDIT: bool(metrics.get(FIRST_EDIT)),
         "claude_code_estimate_usd": metrics.get("claude_code_estimate_usd"),
@@ -123,29 +124,33 @@ def _signs(differences: dict) -> dict:
     }
 
 
+def counted(tasks: list[str], runs: dict, rounds: list[int], name: str) -> dict:
+    """Per task, how many runs of each arm have ``name`` true, and the sign-flip test."""
+    per_task = {
+        task: {
+            arm: sum(1 for number in rounds if runs[(task, arm, number)][name]) for arm in ARM_ORDER
+        }
+        for task in tasks
+    }
+    differences = {task: c["kit"] - c["vanilla"] for task, c in per_task.items()}
+    return {
+        "per_task": per_task,
+        "totals": {arm: sum(c[arm] for c in per_task.values()) for arm in ARM_ORDER},
+        "out_of": len(tasks) * len(rounds),
+        "differences": differences,
+        "median_difference": _median(list(differences.values())),
+        **_signs(differences),
+        "p": sign_flip_p(differences.values()),
+    }
+
+
 def compare(tasks: list[str], runs: dict, rounds: list[int]) -> dict:
     """H1 and H2 over ``rounds`` (the follow-up, section 4, items 1 and 2)."""
 
     def values(task: str, arm: str, name: str) -> list:
         return [runs[(task, arm, number)][name] for number in rounds]
 
-    def counted(name: str) -> dict:
-        per_task = {
-            task: {arm: sum(1 for v in values(task, arm, name) if v) for arm in ARM_ORDER}
-            for task in tasks
-        }
-        differences = {task: c["kit"] - c["vanilla"] for task, c in per_task.items()}
-        return {
-            "per_task": per_task,
-            "totals": {arm: sum(c[arm] for c in per_task.values()) for arm in ARM_ORDER},
-            "out_of": len(tasks) * len(rounds),
-            "differences": differences,
-            "median_difference": _median(list(differences.values())),
-            **_signs(differences),
-            "p": sign_flip_p(differences.values()),
-        }
-
-    h1 = counted("resolved")
+    h1 = counted(tasks, runs, rounds, "resolved")
     h1["p"] = round(h1["p"], 6)
     h2 = {}
     for name in (*H2_METRICS, *DESCRIPTIVE):
@@ -166,7 +171,7 @@ def compare(tasks: list[str], runs: dict, rounds: list[int]) -> dict:
         }
         if name in H2_METRICS:
             h2[name]["p"] = sign_flip_p(differences.values())
-    h2[FIRST_EDIT] = counted(FIRST_EDIT)
+    h2[FIRST_EDIT] = counted(tasks, runs, rounds, FIRST_EDIT)
     tested = (*H2_METRICS, FIRST_EDIT)
     for name, adjusted in holm({name: h2[name]["p"] for name in tested}).items():
         h2[name]["p"] = round(h2[name]["p"], 6)
@@ -262,6 +267,7 @@ def rounds_summary(root: Path, rounds: dict[int, Path]) -> dict:
 
     cost, estimate = total("cost_usd"), total("claude_code_estimate_usd")
     ordered = sorted(runs.items())
+    grader = counted(tasks, runs, numbers, "grade_resolved")
     return {
         "source": [
             FOLLOW_UP_FILE.as_posix(),
@@ -273,6 +279,19 @@ def rounds_summary(root: Path, rounds: dict[int, Path]) -> dict:
         "runs": len(runs),
         **compare(tasks, runs, numbers),
         "new_rounds_only": compare(tasks, runs, new) if new else None,
+        # Not pre-registered: H1 by the grader alone, to show what the audit rule changed.
+        "post_hoc": {
+            "grader_only": {
+                **grader,
+                "p": round(grader["p"], 6),
+                "note": "post hoc: resolved by the grader alone, ignoring audit violations",
+            }
+        },
+        "audit_failures": [
+            {"task": task, "arm": arm, "round": number}
+            for (task, arm, number), run in ordered
+            if not run["audit_ok"]
+        ],
         "variation": variation(tasks, runs, numbers),
         "medians": {
             arm: {

@@ -1,0 +1,13 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 56e98731ebdbbc918b3ea2b47245250560a18499..29005cc223c8c46b664e225012ba09ed35d287ca 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -1000,6 +1000,8 @@ class IPNetwork(BaseIP, IPListMixin):
+             value = addr._value
+             module = addr._module
+             prefixlen = addr._prefixlen
++            if flags & NOHOST:
++                value = value & module.prefix_to_netmask[prefixlen]
+         elif hasattr(addr, '_value'):
+             #   IPAddress object copy constructor
+             value = addr._value

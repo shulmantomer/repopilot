@@ -1,0 +1,23 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 42f937401fd5d15e7d8811e3c6ee5c4bf089da99..724ff0a98bb4f4570853d8e43765d90c48a6c47d 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -823,14 +823,10 @@ class IPListMixin(object):
+                 raise TypeError('IPv6 slices are not supported!')
+ 
+             (start, stop, step) = index.indices(self.size)
+-
+-            if (start + step < 0) or (step > stop):
+-                #   step value exceeds start and stop boundaries.
+-                item = iter([IPAddress(self.first, self._module.version)])
+-            else:
+-                start_ip = IPAddress(self.first + start, self._module.version)
+-                end_ip = IPAddress(self.first + stop - step, self._module.version)
+-                item = iter_iprange(start_ip, end_ip, step)
++            item = (
++                IPAddress(self.first + i, self._module.version)
++                for i in range(start, stop, step)
++            )
+         else:
+             try:
+                 index = int(index)
