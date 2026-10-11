@@ -4,7 +4,10 @@ A Claude Code kit that a team drops into a repository so Claude Code works like 
 already knows the codebase, its history and the team's conventions. It comes with the evals
 that test whether it actually helps.
 
-> **Status:** evaluated under a pre-registered protocol. The write-up is
+> **Status:** a proof of concept, evaluated under a pre-registered
+> protocol on one repository (netaddr), 9 bug fixes and one run per task in each arm. It shows
+> the mechanism and the evaluation method; measuring the effect needs repeated runs, more bugs
+> and other benchmarks. The write-up is
 > [docs/writeup/RepoPilot-writeup.docx](docs/writeup/RepoPilot-writeup.docx), built from
 > `WRITEUP.md`; every number in it comes from
 > [docs/results/results.json](docs/results/results.json).

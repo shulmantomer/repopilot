@@ -1,6 +1,6 @@
 ---
 title: "RepoPilot"
-subtitle: "A Claude Code kit, and an evaluation of whether it helps"
+subtitle: "A proof-of-concept Claude Code kit, and an evaluation of whether it helps"
 author: "Tomer Shulman"
 date: "October 2026"
 ---
@@ -26,6 +26,17 @@ ships with the evals that test whether any of it helps.
 **How I evaluated it.** I compared Claude Code with and without the kit on
 {{tasks.valid_test}} real bug fixes from netaddr, an open-source Python library. Each fix's own
 hidden tests did the grading, and the protocol was fixed before the kit existed (section 4).
+
+**What this is: a proof of concept.** The evaluation covers one repository and
+{{tasks.valid_test}} bug fixes, with a single run per task in each arm.
+
+- **What it shows:** the kit works end to end, what it costs, and one mechanism by which it can
+  help. It also runs the full evaluation method, from frozen tasks to rebuildable results.
+- **What it doesn't measure:** how much the kit helps.
+    - I didn't test other benchmarks or repositories, nor many bugs.
+    - A single run per task can't separate a real difference from run-to-run variation.
+
+    Section 9 describes the follow-up that would turn it into a measurement.
 
 **The result is a trade-off.** With the kit, Claude Code resolved {{bugfix.test.resolved.kit}}
 of {{tasks.valid_test}} tasks; without it, {{bugfix.test.resolved.vanilla}}.
@@ -547,6 +558,10 @@ checks.
 
 # 8. Threats to validity and limitations
 
+**Scope: a proof of concept.** Everything here comes from one repository (netaddr) and
+{{tasks.valid_test}} test tasks, each run once per arm. No other benchmark or codebase was
+tested, so nothing in this report generalizes beyond that setting.
+
 **Stochasticity and a single run per arm (N = 1).** Agent runs are stochastic: the same model,
 prompt and checkout can take a different path on a rerun, so any single task's outcome could
 flip.
@@ -581,6 +596,16 @@ isn't a deterministic or statistical result about how often the kit finds the ro
   machine's.
 
 # 9. Future work
+
+**From a proof of concept to a measurement.** Three steps, each under a protocol fixed in advance
+(an amendment for repeats on the same tasks, or a new protocol for new tasks):
+
+- repeat each task 3–5 times per arm, to measure run-to-run variation and turn single outcomes
+  into rates;
+- run on many more bugs;
+- add other repositories and benchmarks.
+
+**After that:**
 
 - **Cut the kit's overhead on simple tasks** (`kit-v2`), for example with a lighter path in
   `fix-issue` when the issue already names the code. It needs new tasks to measure, because the

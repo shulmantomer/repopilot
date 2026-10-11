@@ -1887,7 +1887,7 @@ Tomer's answer (verbatim): "Yes, mine: proceed (Recommended)".
 - **The build won't publish over a document that's open in Word.** It finds Word's `~$` owner
   file, builds and checks in `.work`, and waits until the document is closed. Tested.
 - **The document:** 14 pages, 8 tables and 6 figures. I checked the layout page by page in the
-  PDF export. It's waiting to be published: Tomer has `RepoPilot-writeup.docx` open in Word.
+  PDF export. It was published once the document was closed in Word.
 
 **What went wrong, and how it was caught:**
 - **Four claims in my draft were looser than the data,** caught by checking them before the
@@ -1901,4 +1901,39 @@ Tomer's answer (verbatim): "Yes, mine: proceed (Recommended)".
   shortened.
 - **Tomer had the document open in Word.** Its lock file showed it before the build would have
   overwritten it. The new guard handles that.
+- **The full suite took 2 h 14 min** instead of about 8. The system log shows the laptop asleep
+  from 6:45 to 8:50 PM. The tests passed.
+
+---
+
+## 2026-10-11 · Phase 4: framing RepoPilot as a proof of concept
+
+### Prompt (Tomer, verbatim)
+His first line answered a point about repeating each task 3–5 times per arm:
+```text
+לזה התכוונתי עשינו הרצה בודדת וזה לא מדיד כל כך
+
+חוץ מזה אני רוצה להוסיף על הפרויקט שהוא poc  כי לא בדקנו בנצמארקים שונים ולא הרצנו על הרבה באגים
+```
+In English: a single run per task isn't very measurable, and the project should be described as a
+proof of concept, because it wasn't tested on other benchmarks or on many bugs.
+
+### What changed
+- **The write-up's subtitle** now calls it a proof of concept.
+- **The executive summary** says what that means: one repository, 9 bug fixes, one run per task
+  in each arm. That shows the mechanism and exercises the evaluation method end to end, but
+  doesn't measure the kit's effect.
+- **Section 8** opens with the scope.
+- **Section 9** opens with the path from a proof of concept to a measurement: repeated runs,
+  many more bugs, and other repositories and benchmarks, under a protocol fixed in advance.
+- **The README** describes the project the same way.
+- **No runs and no new numbers.** Every figure still comes from `results.json`.
+- **The document:** 15 pages, 8 tables and 6 figures. I checked the changed pages in the PDF
+  export: the title page, the executive summary, and sections 8 and 9.
+
+**What went wrong, and how it was caught:**
+- **The document was open in Word again.** The build checked it in `.work` and refused to
+  publish (exit 2), as the guard is meant to. It published once Word was closed.
+- **The previous entry said the document was still waiting to be published.** It was published
+  before that commit; the entry now says so.
 
