@@ -96,13 +96,19 @@ def discard_changes_under(checkout: Path, base_sha: str, prefixes: Sequence[str]
     return changed
 
 
-def capture_diff(checkout: Path, base_sha: str) -> bytes:
+def capture_diff(checkout: Path, base_sha: str, exclude: Sequence[str] = ()) -> bytes:
     """Everything that differs from ``base_sha``: commits, edits and new files.
 
     Uses a temporary index, so the checkout's own index and staging area stay as they were.
+    ``exclude`` names paths from the top of the checkout to leave out, such as ``.coverage``.
     """
+    pathspec = (
+        ["--", ".", *(f":(top,exclude,literal){path}" for path in exclude)] if exclude else []
+    )
     with tempfile.TemporaryDirectory() as tmp:
         index = {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
         git(["read-tree", base_sha], cwd=checkout, env_extra=index)
         git(["add", "--all"], cwd=checkout, env_extra=index)
-        return git(["diff", "--cached", *DIFF_OPTIONS, base_sha], cwd=checkout, env_extra=index)
+        return git(
+            ["diff", "--cached", *DIFF_OPTIONS, base_sha, *pathspec], cwd=checkout, env_extra=index
+        )

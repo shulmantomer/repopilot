@@ -11,6 +11,7 @@ names the target repository, its local mirror, and the fix commits to turn into 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import shutil
@@ -35,6 +36,7 @@ from repopilot_eval.agentenv import (
 from repopilot_eval.build import build_task
 from repopilot_eval.fixsplit import RepoSpec
 from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
+from repopilot_eval.gitenv import force_rmtree, git_text
 from repopilot_eval.kitlint import kit_texts, leak_problems, static_problems
 from repopilot_eval.leaklint import blocking, load_material
 from repopilot_eval.rag import (
@@ -45,6 +47,7 @@ from repopilot_eval.rag import (
     render_rag_report,
     run_rag_eval,
 )
+from repopilot_eval.report import build_report, render_report
 from repopilot_eval.repro import check_repro
 from repopilot_eval.review import (
     ReviewError,
@@ -54,7 +57,10 @@ from repopilot_eval.review import (
     record_review,
     write_review_sheet,
 )
-from repopilot_eval.task import GOLD_PATCH, TASK_FILE, load_task
+from repopilot_eval.runner import CLAUDE_VERSION, EvalConfig, check_version, prepare_run, run_one
+from repopilot_eval.runset import create_runset, load_runset, next_runs
+from repopilot_eval.sanitize import default_replacements, sanitize_obj
+from repopilot_eval.task import GOLD_PATCH, SPLIT_FOR_KIND, TASK_FILE, TASK_ID, load_task
 from repopilot_eval.testrun import DEFAULT_TIMEOUT_S
 from repopilot_eval.validate import (
     EvalSettings,
@@ -476,6 +482,130 @@ def cmd_kit_smoke(args, root: Path, cands: Candidates) -> int:
     return _print_kit_smoke_report(root, report)
 
 
+RUNS_DIR = Path("eval") / "runs"
+KIT_PATHS = ("plugin", "src/repopilot")
+
+
+def split_of(tasks: list[str]) -> str:
+    """A run set's split. It never mixes dev and test tasks."""
+    splits = set()
+    for task in tasks:
+        match = TASK_ID.match(task)
+        if not match:
+            raise ValueError(f"not a task id: {task}")
+        splits.add(SPLIT_FOR_KIND[match["kind"]])
+    if len(splits) != 1:
+        raise ValueError(f"a run set never mixes dev and test tasks: {', '.join(tasks)}")
+    return splits.pop()
+
+
+def kit_commit(root: Path) -> str:
+    """HEAD, after checking that the kit (``plugin/``, ``src/repopilot/``) is all committed."""
+    status = git_text(["status", "--porcelain", "--", *KIT_PATHS], cwd=root)
+    if status.strip():
+        raise ValueError(f"the kit has uncommitted changes; commit them first:\n{status}")
+    return git_text(["rev-parse", "HEAD"], cwd=root).strip()
+
+
+def kit_trees(root: Path) -> dict[str, str]:
+    """The git tree of each kit folder at HEAD: the same kit gives the same trees."""
+    return {path: git_text(["rev-parse", f"HEAD:{path}"], cwd=root).strip() for path in KIT_PATHS}
+
+
+def _eval_config(root: Path, cands: Candidates, args, model: str) -> EvalConfig:
+    claude, git = shutil.which("claude"), shutil.which("git")
+    if not claude or not git:
+        raise FileNotFoundError("claude and git must both be on PATH")
+    _info, problems = _agent_env_report(root)
+    if problems:
+        raise ValueError(f"{AGENT_VENV} isn't ready: " + "; ".join(problems))
+    grade_python = default_python(root, cands.spec.name)
+    if not grade_python.exists():
+        raise FileNotFoundError(f"the grader's environment is missing: {grade_python}")
+    return EvalConfig(
+        root=root,
+        claude_command=(claude,),
+        git=git_layout(Path(git)),
+        agent_python=venv_python(root / AGENT_VENV),
+        repo_python=Path(sys.executable),
+        grade_python=grade_python,
+        mirror=cands.mirror,
+        spec=cands.spec,
+        tasks_dir=_under(root, args.tasks_dir),
+        model=model,
+    )
+
+
+def cmd_eval_run(args, root: Path, cands: Candidates) -> int:
+    path = _under(root, RUNS_DIR) / args.run_set / "run-set.json"
+    if path.exists():
+        runset = load_runset(path)
+        if args.model and args.model != runset.model:
+            raise ValueError(f"run set {runset.name} uses {runset.model}, not {args.model}")
+    else:
+        if not args.tasks or not args.model:
+            raise ValueError("a new run set needs --tasks and --model")
+        split = split_of(args.tasks)
+        if split == "test":
+            raise ValueError("test-task runs wait for PROTOCOL amendment v2 and Tomer's OK")
+        runset = create_runset(
+            path,
+            name=args.run_set,
+            split=split,
+            model=args.model,
+            tasks=args.tasks,
+            seed=args.seed if args.seed is not None else int(time.strftime("%Y%m%d")),
+            claude_code_version=CLAUDE_VERSION,
+            kit_commit=kit_commit(root),
+            kit_trees=kit_trees(root),
+        )
+        print(f"created run set {runset.name}: seed {runset.seed}, order {runset.order}")
+    if runset.split == "test":
+        raise ValueError("test-task runs wait for PROTOCOL amendment v2 and Tomer's OK")
+    kit_commit(root)  # refuses uncommitted kit changes
+    if kit_trees(root) != runset.kit_trees:
+        raise ValueError(f"the kit changed since run set {runset.name} began; start a new one")
+    config = _eval_config(root, cands, args, runset.model)
+    check_version(config)
+    todo = next_runs(runset, rerun=tuple(args.rerun) if args.rerun else None)
+    if args.limit is not None:
+        todo = todo[: args.limit]
+    print(f"{runset.name}: {len(todo)} run(s) to make: " + ", ".join(f"{t}/{a}" for t, a in todo))
+    if args.dry_run:
+        dry = dataclasses.replace(config, work_dir=Path(".work") / "eval-dry")
+        replacements = default_replacements(root)
+        for task, arm in todo:
+            target = root / dry.work_dir / runset.name / task / arm
+            if target.exists():
+                force_rmtree(target)
+            attempt = runset.runs[f"{task}/{arm}"].get("attempts", 0) + 1
+            prepared = prepare_run(dry, runset.name, task, arm, attempt)
+            print(f"--- {task}/{arm}, attempt {attempt}")
+            print(json.dumps(sanitize_obj(prepared.command, replacements)))
+            print(
+                f"prompt: {len(prepared.prompt)} characters; env: {', '.join(sorted(prepared.env))}"
+            )
+        return 0
+    if not args.allow_agent_runs:
+        print("refusing to start Claude Code: each run is an agent run. Pass --allow-agent-runs.")
+        return 2
+    for task, arm in todo:
+        print(f"{task}/{arm}: running", flush=True)
+        summary = run_one(config, path, task, arm)
+        print(f"{task}/{arm}: {summary}", flush=True)
+    return 0
+
+
+def cmd_eval_report(args, root: Path, cands: Candidates) -> int:
+    runset_dir = _under(root, RUNS_DIR) / args.run_set
+    report = build_report(runset_dir)
+    (runset_dir / "report.json").write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
+    text = render_report(report)
+    (runset_dir / "REPORT.md").write_bytes(text.encode("utf-8"))
+    print(text)
+    return 0
+
+
 def _print_kit_smoke_report(root: Path, report: dict) -> int:
     json_path, md_path = kitsmoke.write_results(root, report, key=report["key"])
     for name, check in report["checks"].items():
@@ -511,6 +641,8 @@ COMMANDS = {
     "rag-eval": cmd_rag_eval,
     "kit-lint": cmd_kit_lint,
     "kit-smoke": cmd_kit_smoke,
+    "eval-run": cmd_eval_run,
+    "eval-report": cmd_eval_report,
 }
 
 
@@ -590,6 +722,25 @@ def build_parser() -> argparse.ArgumentParser:
         "kit-lint", help="check every kit text for leaks of the test tasks and for its rules"
     )
     kit_lint.add_argument("--plugin", type=Path, default=Path("plugin"))
+
+    eval_run = commands.add_parser(
+        "eval-run", help="make the runs of a run set (each one an agent run)"
+    )
+    eval_run.add_argument("--run-set", required=True, help="the run set's name, e.g. pilot-haiku")
+    eval_run.add_argument("--tasks", nargs="+", metavar="TASK_ID", help="for a new run set")
+    eval_run.add_argument("--model", help="the full model ID, for a new run set")
+    eval_run.add_argument("--seed", type=int, help="the arm-order seed (default: today, YYYYMMDD)")
+    eval_run.add_argument("--limit", type=int, help="make at most this many runs now")
+    eval_run.add_argument(
+        "--rerun", nargs=2, metavar=("TASK", "ARM"), help="rerun one infrastructure error"
+    )
+    eval_mode = eval_run.add_mutually_exclusive_group()
+    eval_mode.add_argument("--dry-run", action="store_true", help="prepare the runs, start none")
+    eval_mode.add_argument(
+        "--allow-agent-runs", action="store_true", help="really start the Claude Code sessions"
+    )
+    eval_report = commands.add_parser("eval-report", help="write a run set's report")
+    eval_report.add_argument("--run-set", required=True)
 
     kit_smoke = commands.add_parser("kit-smoke", help="the kit smoke test (one agent run)")
     kit_smoke.add_argument("--task", default="netaddr-d01", help="dev task whose base to use")

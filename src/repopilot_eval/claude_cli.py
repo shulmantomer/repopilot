@@ -106,6 +106,8 @@ class RunOptions:
     plugin_dir: Path | None = None
     mcp_config: Path | None = None
     budget_usd: float | None = None
+    # Eval runs: the main session's message_delta events carry each request's final usage.
+    partial_messages: bool = False
 
     def __post_init__(self) -> None:
         if self.variant not in VARIANTS:
@@ -119,6 +121,7 @@ def build_command(claude: Path, settings: Path, options: RunOptions) -> list[str
         "--output-format",
         "stream-json",
         "--verbose",
+        *(["--include-partial-messages"] if options.partial_messages else []),
         "--model",
         options.model,
         "--max-turns",

@@ -1074,3 +1074,134 @@ Committed as `931756d`.
 - **Checks:** all of it is tested, kit-linted, validated and smoke-tested.
 - **Decisions:** ADR-013 (BM25), ADR-014 (the server) and ADR-015 (the plugin).
 
+---
+
+## 2026-10-10 · Phase 3: the eval runner and the dev pilot
+
+### Prompt (Tomer, verbatim)
+It arrived as pasted text, and Tomer confirmed it as his:
+```text
+Confirmed. I approve keeping BM25 as the retrieval default based on ADR-013, the pre-registered decision rules, and the operational trade-offs on CPU indexing time.
+
+Please switch to plan mode and present the detailed plan for Phase 3:
+1. Building the evaluation runner harness (comparing vanilla vs. kit arms).
+2. The dev pilot dry-run on tasks d01–d04.
+3. Drafting PROTOCOL amendment v2 (recording kit setup, MCP config, and resolving the unrecognized model ID for accurate cost tracking).
+```
+- **ADR-013 is approved:** BM25 stays the retrieval default.
+
+**During planning:**
+- **Checks before planning:**
+  - **The cost estimate is unpriced.** Claude Code 2.1.283 doesn't recognize
+    `claude-haiku-5-5`: stderr logs `unrecognized_model`, and `modelUsage` reports
+    `costBasis: "unknown"`. Its $0.29 estimate for the kit smoke run compares with about $0.008 at
+    list prices.
+  - **What later releases change.** Haiku 5.5 support arrived in 2.1.293. stdio MCP servers
+    negotiate the 2026-07-28 protocol from 2.1.292. Two isolation gaps were fixed in 2.1.290 and
+    2.1.295.
+- **Tomer asked, verbatim:** "and if we will use Local LLM?"
+- **My answer:** I advised against it. Anthropic doesn't support non-Claude models behind Claude
+  Code. This laptop has no GPU. And a small model resolving almost nothing in either arm would
+  show no difference between them.
+- **Tomer's decisions** (verbatim; pasted text, confirmed as his):
+  ```text
+  Regarding Local LLM: Keep it out of scope for the current benchmark run. We will stick with the cloud API model (Haiku / Sonnet) to preserve reasoning capability, avoid CPU inference bottlenecks, and keep the focus purely on the Kit vs. Vanilla delta. 
+
+  Regarding the findings:
+  1. Lock down updates using DISABLE_UPDATES to prevent drift and avoid breaking the MCP handshake on newer Claude Code releases.
+  2. Compute model costs directly from the exact token counts rather than relying on Claude Code's unpriced client estimate.
+  3. Keep the current Claude Code 2.1.283 environment pinned.
+
+  Please proceed with finalizing the Phase 3 plan in plan mode.
+  ```
+- **Pilot model:** Tomer answered "Haiku first, Sonnet if needed (Recommended)":
+  - 8 runs on `claude-haiku-5-5`;
+  - 8 runs on `claude-sonnet-5-5` only if Haiku shows no headroom, and only with his OK then.
+
+**The plan** was approved and copied to
+[plans/06-phase3-eval-runner.md](plans/06-phase3-eval-runner.md).
+- **It approves:** 8 Haiku runs on the dev tasks, plus at most 2 infrastructure reruns.
+- **It doesn't approve:** test-task runs, Sonnet runs, or the user-settings change.
+
+### Step 0: pinning the environment (2026-10-11)
+- **The recipe environment** sets `DISABLE_UPDATES=1` in both arms. Tested first.
+- **Tomer's user settings.** He answered "Yes, add it (Recommended)", so his user settings now
+  carry `"env": {"DISABLE_UPDATES": "1"}`. Nothing else in the file changed.
+  - `claude doctor`, run with an allowlisted environment, reports
+    `Auto-updates: disabled (set by env: DISABLE_UPDATES)`.
+  - The last update was to 2.1.283, on 2026-09-28.
+- **Records:** the Phase 3 section of `verified-facts.md`, and ADR-016.
+
+### Step 1: the eval runner
+**Built, tests first,** in `src/repopilot_eval/`:
+- **`runner.py`:**
+  - prepares a run: a fresh checkout, the recipe environment and settings, and, for the kit arm
+    only, the prebuilt index, the plugin and the MCP config;
+  - holds the version gate;
+  - after the session: records the patch, grades it once with the frozen grader, audits the
+    run, computes the metrics, and saves the results sanitized.
+- **`metrics.py`:** tokens and cost per request (ADR-016, ADR-017), the first edit, the end
+  state, and kit usage.
+- **`audit.py`:** the ADR-001 audit, with checks for the two 2.1.283 gaps.
+- **`runset.py`:** the manifest and order draw, resuming, and the one rerun for an
+  infrastructure error. The draw reproduces PROTOCOL v1's test order, call for call.
+- **`report.py`:** the PROTOCOL section 8 report, built from the saved files.
+- **The CLI:** `eval-run` and `eval-report`. They refuse test tasks until amendment v2, refuse
+  uncommitted kit changes, and refuse a kit that changed during a run set.
+- **Shared with the smoke harnesses:** `kitarm.py` (the kit arm's setup) and
+  `agentenv.recipe_environment`.
+- **The end-to-end test:** a scripted stand-in for `claude` (`tests/fake_claude.py`) runs both
+  arms on the calc fixture. It checks the real grading, the audit, the metrics and the
+  sanitized results, with no agent run.
+
+**Checked against real data:**
+- The audit on Block 4's saved sessions:
+  - the denied reads outside the workspace come out as blocked attempts;
+  - the deliberate socket probe comes out as a network violation.
+- The metrics on the kit smoke transcript.
+
+**What went wrong, and how it was caught:**
+- **Output tokens from stream-json were undercounted.**
+  - Running the new metrics on the real kit smoke transcript gave 19 output tokens. The result
+    event says 1,658.
+  - The cause: `assistant` events carry each message's starting usage.
+  - The fix: eval runs pass `--include-partial-messages`, and each request takes its final
+    output count from its last `message_delta` (ADR-017). Subagents stay inexact, and are
+    counted as such.
+- **A name collision.** `smoke.py` defined its own `recipe_environment`, which shadowed the new
+  shared one. ruff's F811 caught it; no test covered that function, so I added one.
+- **My own test expectation was wrong.** A 1,000,000-token prompt is over Haiku's 100K tier, so
+  it's priced at $0.50, not $0.10. The code was right.
+- **The fake would have rewritten line endings.** `write_text` in the stand-in would have turned
+  LF into CRLF and changed every line. Caught by re-reading it before the first run; it writes
+  bytes now.
+- **One unexplained slow run.**
+  - The first runner test run took 27 minutes. A rerun took 21 s, and each step timed alone
+    took seconds.
+  - Nothing in the code explains it. I'm watching the suite's durations.
+
+**Decisions:** ADR-017: partial messages, and the definitions of the requests, the first edit,
+the end states and the audit.
+
+### Step 2: the dev pilot
+**Pre-declared before the first run:**
+- **The run set:** `pilot-haiku`, tasks `netaddr-d01` to `netaddr-d04`, model
+  `claude-haiku-5-5`.
+- **Everything else:**
+  - PROTOCOL v1's fixed parameters: 15 minutes, `--max-turns 50`, effort `medium`;
+  - Claude Code 2.1.283;
+  - the runner's command line (ADR-016, ADR-017).
+- **The arm order:** seed 20261011, from the same draw as PROTOCOL v1, section 6.
+
+  | Task | First | Second |
+  |---|---|---|
+  | netaddr-d01 | vanilla | kit |
+  | netaddr-d02 | kit | vanilla |
+  | netaddr-d03 | vanilla | kit |
+  | netaddr-d04 | kit | vanilla |
+- **The headroom rule:** if both arms resolve 0 of 4, or both resolve 4 of 4, I ask Tomer to
+  approve a `claude-sonnet-5-5` run set (8 runs) before he picks the model.
+- **What's approved:** the 8 runs, plus at most 2 infrastructure reruns.
+- **The results are dev results.** They go to Tomer's model choice and to the harness check, and
+  they're never pooled with test results.
+

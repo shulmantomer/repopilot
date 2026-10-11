@@ -81,11 +81,32 @@ def recipe_variables(
         "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
         "DISABLE_AUTOUPDATER": "1",
+        # Blocks every update path, manual ones too: the version stays fixed (Phase 3, ADR-016).
+        "DISABLE_UPDATES": "1",
         "CLAUDE_CODE_USE_POWERSHELL_TOOL": "0",
         "CLAUDE_CODE_GIT_BASH_PATH": str(git_bash),
         "REPOPILOT_PYTHON": str(repo_python),
         "RP_NETWORK_LOG": str(network_log),
     }
+
+
+def recipe_environment(
+    base: Mapping[str, str],
+    *,
+    model: str,
+    agent_python: Path,
+    git: GitLayout,
+    repo_python: Path,
+    network_log: Path,
+) -> tuple[dict[str, str], list[str]]:
+    """Claude Code's environment under the recipe: the allowlist, the agent's PATH, the recipe."""
+    path = agent_path(
+        agent_scripts=agent_python.parent, git_cmd=git.cmd_dir, system=system_dirs(base)
+    )
+    extra = recipe_variables(
+        model=model, git_bash=git.bash, repo_python=repo_python, network_log=network_log
+    )
+    return agent_environment(base, path=path, extra=extra)
 
 
 def agent_environment(

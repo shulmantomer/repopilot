@@ -152,6 +152,16 @@ def test_the_kit_arm_adds_only_the_plugin_and_its_mcp_config():
     ]
 
 
+def test_partial_messages_add_one_output_flag_next_to_the_output_format():
+    plain = build_command(CLAUDE, SETTINGS, RunOptions(model="m", max_turns=50))
+    partial = build_command(
+        CLAUDE, SETTINGS, RunOptions(model="m", max_turns=50, partial_messages=True)
+    )
+
+    assert partial == plain[:5] + ["--include-partial-messages"] + plain[5:]
+    assert plain[3:5] == ["stream-json", "--verbose"]
+
+
 def test_an_unknown_variant_is_rejected():
     with pytest.raises(ValueError):
         RunOptions(model="m", max_turns=1, variant="bare")

@@ -333,7 +333,7 @@ consequences. A superseded record stays in place and is marked as such.
 ## ADR-013: The kit searches with BM25
 - **Date:** 2026-10-10
 - **Status:** Accepted. The selection rule in the DEVLOG (Phase 2, step 2) decided it. The rule was
-  fixed before any retriever ran on `golden-v1`.
+  fixed before any retriever ran on `golden-v1`. Tomer approved the outcome on 2026-10-10.
 - **Context:**
   - **The candidates:**
     - `bm25`: Okapi, k1 = 1.2, b = 0.75;
@@ -442,3 +442,85 @@ consequences. A superseded record stays in place and is marked as such.
     act on it.
   - **The product route needs the `repopilot` package** in `REPOPILOT_PYTHON`. The eval doesn't
     use that route, and no session has exercised it yet.
+
+## ADR-016: The eval's Claude Code version, model handling and cost
+- **Date:** 2026-10-11
+- **Status:** Accepted. Tomer decided it on 2026-10-10 (Phase 3 planning).
+- **Context:**
+  - **Claude Code 2.1.283 doesn't recognize `claude-haiku-5-5`.** Its cost estimate has no price
+    basis: $0.29 for the kit smoke run, against about $0.008 at list prices.
+  - **What 2.1.283 assumes for the model:** a 200K context window and a 32K output cap. Haiku 5.5
+    has 1M and 128K.
+  - **What upgrading would bring:** releases from 2.1.293 recognize Haiku 5.5. But they also
+    change how MCP stdio servers are negotiated (2.1.292) and fix two isolation gaps (2.1.290 and
+    2.1.295).
+  - **Updates:** a native install updates itself. `DISABLE_AUTOUPDATER` stops only the
+    background check.
+- **Decision:**
+  - **Claude Code stays at 2.1.283** for the pilot and the test runs. Three things hold it there:
+    - the recipe environment sets `DISABLE_UPDATES=1` in both arms;
+    - Tomer's user settings set it too, since 2026-10-11, and `claude doctor` reports updates
+      disabled;
+    - the runner refuses to start a run unless `claude --version` prints 2.1.283.
+  - **Cost is computed from the API's per-request token counts,** at the list prices read on
+    2026-10-10.
+    - Each request is priced on its own. Haiku 5.5's higher tier applies when the prompt (input,
+      cache reads and cache writes) is over 100K tokens.
+    - Claude Code's estimate and its `costBasis` are recorded, never used.
+  - **Eval runs have no `--max-budget-usd`.** That cap would stop runs on Claude Code's unpriced
+    estimate.
+  - **Local LLMs are out of scope.**
+- **Consequences:**
+  - **Both arms run with 2.1.283's assumptions for the model:** compaction at a 200K window and a
+    32K output cap. Amendment v2 records it.
+  - **The two isolation gaps stay.** The audit flags their symptoms: tools outside `--tools`, and
+    user messages that aren't tool results.
+  - **Effort on Haiku 5.5 is `medium` either way,** since that is its API default. For Sonnet 5.5,
+    whose default is `high`, this doesn't hold, which has to be checked before it is used.
+  - **Tomer's own sessions don't update** until he removes the `env` entry.
+
+## ADR-017: The eval runner's audit and metrics
+- **Date:** 2026-10-11
+- **Status:** Accepted; implemented in Phase 3, step 1 (`src/repopilot_eval/`). Amendment v2 cites
+  it for the definitions.
+- **Context:**
+  - **PROTOCOL v1 names the metrics and the audit's purpose,** but not how each is computed.
+  - **stream-json's `assistant` events carry the usage of when each message started.** The input
+    side is final there; the output count isn't. For the kit smoke run, those events add up to 19
+    output tokens, against 1,658 in the result event.
+- **Decision:**
+  - **Eval runs pass `--include-partial-messages`** in both arms. It changes only the output
+    format. The main session's last `message_delta` then gives each request's final output
+    count.
+    - Subagents' requests get no stream events. They keep their snapshot and are counted as
+      inexact.
+    - Claude Code's own `modelUsage` totals are recorded beside ours.
+  - **A request is a unique assistant message id,** counted once. Cost is computed per request
+    (ADR-016).
+  - **The first edit** is the first Edit, Write or NotebookEdit call that succeeded.
+    - "Files read before the first edit" counts distinct paths of successful Read calls before
+      it.
+    - Edits made through Bash aren't seen.
+  - **End states:**
+    - `completed`;
+    - `max_turns`;
+    - `wall_clock`, where the runner killed the process tree;
+    - `infra`: an API error status, a usage limit, an auth failure, or an end before the first
+      tool call with no result;
+    - `error`: the session failed on its own.
+
+    Only `infra` gets the one rerun.
+  - **The audit:**
+    - **Violations:** a file tool that succeeded on a path outside the checkout, and any attempt
+      the network guard logged. A violation makes the run unresolved.
+    - **Listed as blocked:** denied or failed attempts.
+    - **Listed for review:** Bash commands naming paths or URLs outside the checkout, tools
+      outside `--tools`, and user messages that aren't tool results.
+  - **Resolved** means the frozen grader resolved the patch, the audit found no violation, and
+    the end state isn't `infra`.
+  - **The report** counts each run's latest attempt.
+- **Consequences:**
+  - **Transcripts grow** with partial messages. The committed copy is gzipped and sanitized
+    event by event; the raw one stays in `.work`.
+  - **Subagent-heavy runs undercount output tokens** a little, and their metrics say how many
+    requests are inexact.

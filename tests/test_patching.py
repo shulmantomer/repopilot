@@ -118,3 +118,17 @@ def test_capture_diff_includes_new_and_committed_changes_and_keeps_the_index(
     apply_patch(fresh, patch)
     assert (fresh / "calc" / "extra.py").read_text(encoding="utf-8") == "EXTRA = 2\n"
     assert (fresh / "calc" / "__init__.py").read_text(encoding="utf-8") == "VALUE = 1\n"
+
+
+def test_capture_diff_can_leave_out_the_root_coverage_file_only(calc, checkout):
+    (checkout / ".coverage").write_bytes(b"SQLite format 3\x00")  # what pytest-cov leaves behind
+    (checkout / "calc" / ".coverage").write_text("not the root one\n", encoding="utf-8")
+    (checkout / "calc" / "fix.py").write_text("FIX = 1\n", encoding="utf-8")
+    (checkout / ".gitignore").write_text("*.log\n", encoding="utf-8")
+    (checkout / "run.log").write_text("ignored\n", encoding="utf-8")
+
+    everything = patch_paths(capture_diff(checkout, calc.base))
+    patch = capture_diff(checkout, calc.base, exclude=(".coverage",))
+
+    assert ".coverage" in everything and "run.log" not in everything
+    assert patch_paths(patch) == [".gitignore", "calc/.coverage", "calc/fix.py"]

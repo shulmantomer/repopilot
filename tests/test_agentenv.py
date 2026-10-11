@@ -9,12 +9,14 @@ import pytest
 from repopilot_eval.agentenv import (
     GUARD_DIR,
     RECIPE_EFFORT,
+    GitLayout,
     agent_env_problems,
     agent_environment,
     agent_path,
     git_layout,
     inspect_python,
     pinned_version,
+    recipe_environment,
     recipe_variables,
 )
 
@@ -54,6 +56,27 @@ def test_the_environment_keeps_only_system_variables_and_names_what_it_dropped()
     assert dropped == sorted(DESKTOP_VARS)  # names only; PATH is rebuilt, not dropped
 
 
+def test_the_recipe_environment_puts_the_agent_python_first_and_adds_the_recipe(tmp_path):
+    parent = {**DESKTOP_VARS, **SYSTEM_VARS, "Path": "C:\\Anaconda3"}
+    layout = GitLayout(
+        git=Path("G/cmd/git.exe"), cmd_dir=Path("G/cmd"), bash=Path("G/bin/bash.exe")
+    )
+
+    env, dropped = recipe_environment(
+        parent,
+        model="claude-haiku-5-5",
+        agent_python=Path("A/Scripts/python.exe"),
+        git=layout,
+        repo_python=Path("R/python.exe"),
+        network_log=tmp_path / "network.jsonl",
+    )
+
+    assert env["PATH"].split(os.pathsep)[:2] == [str(Path("A/Scripts")), str(Path("G/cmd"))]
+    assert "C:\\Anaconda3" not in env["PATH"]
+    assert env["DISABLE_UPDATES"] == "1" and env["CLAUDE_CODE_SUBAGENT_MODEL"] == "claude-haiku-5-5"
+    assert "CLAUDE_CODE_SIMPLE" in dropped and "CLAUDE_CODE_SIMPLE" not in env
+
+
 def test_recipe_variables_pin_every_isolation_setting(tmp_path):
     variables = recipe_variables(
         model="claude-haiku-5-5",
@@ -72,6 +95,7 @@ def test_recipe_variables_pin_every_isolation_setting(tmp_path):
         "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
         "DISABLE_AUTOUPDATER": "1",
+        "DISABLE_UPDATES": "1",  # Phase 3: no update path at all, not only the background one
         "CLAUDE_CODE_USE_POWERSHELL_TOOL": "0",
         "CLAUDE_CODE_GIT_BASH_PATH": str(Path("G/bin/bash.exe")),
         "REPOPILOT_PYTHON": str(Path("R/python.exe")),

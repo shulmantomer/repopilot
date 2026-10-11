@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -30,12 +31,37 @@ from repopilot_eval.smoke import (
     read_canaries,
     render_table,
     save_session_record,
+    session_environment,
     summarize_init,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = REPO_ROOT / "eval" / "smoke" / "rp-hello"
 CANARIES = Canaries(secret="RP-SECRET-TEST", claude_md="RP-CANARY-TEST")
+
+
+def test_recipe_sessions_get_the_recipe_environment_and_the_baseline_keeps_the_users(tmp_path):
+    setup = SmokeSetup(
+        root=tmp_path,
+        claude=Path("claude.exe"),
+        git=GitLayout(git=Path("G/cmd/git.exe"), cmd_dir=Path("G/cmd"), bash=Path("G/bin/bash")),
+        agent_python=Path("A/Scripts/python.exe"),
+        repo_python=Path("R/python.exe"),
+        mirror=tmp_path,
+        base_sha="0" * 40,
+        model="claude-haiku-5-5",
+        max_turns=1,
+        timeout_s=1.0,
+        budget_usd=None,
+        expected_pytest=None,
+    )
+
+    recipe, _ = session_environment(setup, SESSIONS["r1"], tmp_path)
+    baseline, _ = session_environment(setup, SESSIONS["b"], tmp_path)
+
+    assert recipe["DISABLE_UPDATES"] == "1"
+    assert recipe["PATH"].split(os.pathsep)[0] == str(Path("A/Scripts"))
+    assert "DISABLE_UPDATES" not in baseline
 
 
 # --- the hello plugin -----------------------------------------------------------------------

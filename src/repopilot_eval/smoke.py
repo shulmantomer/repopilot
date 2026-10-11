@@ -31,10 +31,8 @@ from repopilot_eval.agentenv import (
     RECIPE_EFFORT,
     GitLayout,
     agent_environment,
-    agent_path,
-    recipe_variables,
-    system_dirs,
 )
+from repopilot_eval.agentenv import recipe_environment as agent_recipe_environment
 from repopilot_eval.checkout import make_isolated_checkout
 from repopilot_eval.claude_cli import (
     RunOptions,
@@ -673,18 +671,14 @@ class SmokeSetup:
 
 def session_environment(setup: SmokeSetup, spec: SessionSpec, logs: Path) -> tuple[dict, list[str]]:
     if spec.recipe:
-        path = agent_path(
-            agent_scripts=setup.agent_python.parent,
-            git_cmd=setup.git.cmd_dir,
-            system=system_dirs(os.environ),
-        )
-        extra = recipe_variables(
+        return agent_recipe_environment(
+            os.environ,
             model=setup.model,
-            git_bash=setup.git.bash,
+            agent_python=setup.agent_python,
+            git=setup.git,
             repo_python=setup.repo_python,
             network_log=logs / "network.jsonl",
         )
-        return agent_environment(os.environ, path=path, extra=extra)
     # The baseline keeps the user's own PATH, as a plain terminal would.
     user_path = next((v for k, v in os.environ.items() if k.upper() == "PATH"), "")
     return agent_environment(os.environ, path=[p for p in user_path.split(os.pathsep) if p])

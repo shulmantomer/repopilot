@@ -15,7 +15,6 @@ import json
 import re
 import secrets
 import string
-import subprocess
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -32,12 +31,11 @@ from repopilot_eval.claude_cli import (
     run_claude,
 )
 from repopilot_eval.gitenv import git, git_text
+from repopilot_eval.kitarm import PLUGIN_DIR, SERVER, build_kit_index, write_mcp_config
 from repopilot_eval.sanitize import default_replacements, sanitize_obj
 
-PLUGIN_DIR = Path("plugin")
 RESULTS_DIR = Path("eval") / "kitsmoke" / "results"
 WORK_DIR = Path(".work") / "kitsmoke"
-SERVER = "repo-knowledge"
 TOOLS = ("search", "find_symbol", "related_tests", "get_conventions")
 SKILLS = ("repopilot:fix-issue", "repopilot:onboard", "repopilot:review")
 AGENT = "repopilot:reviewer"
@@ -95,18 +93,6 @@ def kit_prompt() -> str:
     )
     intro = smoke._INTRO.replace("how this Claude Code environment is configured", "a plugin")
     return "\n".join([intro, "", *numbered, "", answer]) + "\n"
-
-
-def write_mcp_config(path: Path, *, python: Path, ws: Path, index: Path, log: Path) -> Path:
-    args = ["-m", "repopilot", "serve", "--root", str(ws), "--index", str(index)]
-    server = {
-        "type": "stdio",
-        "command": str(python),
-        "args": [*args, "--log", str(log)],
-        "alwaysLoad": True,
-    }
-    path.write_text(json.dumps({"mcpServers": {SERVER: server}}, indent=2), encoding="utf-8")
-    return path
 
 
 # --- verdicts ---------------------------------------------------------------------------------
@@ -275,23 +261,7 @@ def prepare(setup: smoke.SmokeSetup, run_dir: Path) -> dict:
     logs = run_dir / "logs"
     logs.mkdir(parents=True)
     index = run_dir / "index"
-    build = subprocess.run(
-        [
-            str(setup.repo_python),
-            "-m",
-            "repopilot",
-            "index",
-            "--root",
-            str(ws),
-            "--out",
-            str(index),
-        ],
-        capture_output=True,
-        text=True,
-        timeout=600,
-    )
-    if build.returncode != 0:
-        raise RuntimeError(f"building the kit's index failed: {build.stderr.strip()}")
+    summary = build_kit_index(setup.repo_python, ws, index)
     plant_key(ws, new_fake_key())
     settings = build_settings(
         recipe=True,
@@ -314,7 +284,7 @@ def prepare(setup: smoke.SmokeSetup, run_dir: Path) -> dict:
         budget_usd=setup.budget_usd,
     )
     command = build_command(setup.claude, settings_path, options)
-    return {"ws": ws, "logs": logs, "command": command, "index_build": build.stdout.strip()}
+    return {"ws": ws, "logs": logs, "command": command, "index_build": summary}
 
 
 def run_session(setup: smoke.SmokeSetup, run_dir: Path) -> dict:
