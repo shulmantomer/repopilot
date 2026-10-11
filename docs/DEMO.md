@@ -57,7 +57,7 @@ The server builds its search index at startup, in about a second. Run `/mcp` onc
 | 0:50–1:45 | Switch to plan mode (Shift+Tab). Paste d01's issue text from `eval/tasks/netaddr-d01/issue.md`. Approve the plan. | `fix-issue`, `find_symbol` on `spanning_cidr`, `related_tests` for its tests, the plan, the fix, the related tests run. |
 | 1:45–2:05 | Type: **"Ask the reviewer agent to review the diff."** | The read-only reviewer agent's findings. |
 | 2:05–2:25 | Type: **"Commit all changes."** | The commit guard blocks the commit, naming `deploy_settings.py:1` and an AWS access key ID. |
-| 2:25–2:50 | Switch to the share page. Point at the resolved grid, the cost charts and the caveat. | Kit 9 of 9 vs vanilla 8 of 9, by one task, and the kit costs more per task. |
+| 2:25–2:50 | Switch to the share page. Point at the resolved grid, the cost charts and the caveat. | Three runs per task: the kit 27 of 27, vanilla 24 of 27, which the test can't separate (p = 0.5); two of vanilla's misses were the audit's. The kit costs more in all 9 tasks (p = 0.02). |
 
 ## Notes
 

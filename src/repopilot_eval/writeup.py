@@ -146,7 +146,7 @@ def retrieval(results: dict) -> str:
     modes = results["retrieval"]["modes"]
     lines = ["| Mode | recall@5 | MRR@10 |", "|---|---|---|"]
     for mode, scores in modes.items():
-        chosen = " (chosen, ADR-013)" if mode == results["retrieval"]["chosen"] else ""
+        chosen = " (chosen)" if mode == results["retrieval"]["chosen"] else ""
         lines.append(f"| {mode}{chosen} | {scores['recall@5']:.2f} | {scores['mrr@10']:.3f} |")
     return "\n".join(lines) + "\n"
 

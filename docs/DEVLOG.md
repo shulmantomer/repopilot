@@ -2076,3 +2076,58 @@ Update it to three rounds (Recommended)
 
 ### Decisions
 - ADR-019: repeated rounds as a pre-registered follow-up.
+
+---
+
+## 2026-10-12 · The write-up for an outside reader, merged with Tomer's own edits
+
+### Prompts (Tomer, verbatim)
+```text
+השאלה אם הקובץ הוא נוח למישהו שלא מכיר את הטסטים ואת הפונקציות? אם הוא נוח להבנה למי שמגיע מבחוץ הכוונה.
+```
+In English: is the document easy to follow for an outside reader who doesn't know the tests and
+the functions? To my list of fixes he answered:
+```text
+כן
+```
+Then, about the edits he had made in Word himself, he chose:
+- keep the prompts table out;
+- keep the closing note and the "After that" list out;
+- gate 1 in accurate wording, in the first person;
+- merge everything in the source and rebuild.
+
+Mid-way, about the demo:
+```text
+איזה פרומפטים לתת ב סרטון דמו ? על מנת שיעבוד בצורה חלקה  
+אני עושה את זה דרך הטרמינל
+```
+In English: which prompts to use in the demo video so it runs smoothly, from the terminal.
+
+### What changed
+- **For an outside reader:**
+  - a short table of terms after the executive summary;
+  - H1 and H2 stated, in the summary and in section 4.1;
+  - an example of a task (t02) at the start of section 4;
+  - a phrase explaining each of init events, the isolation recipe, t05, RRF and MMR, and the
+    four retrieval modes;
+  - no ADR numbers or internal version names in the text.
+- **Tomer's edits in Word, merged into the source:**
+  - periods ending the early lists;
+  - his rewrite of the two roles and of gate 1;
+  - the date removed, and repository paths taken out of section 2;
+  - the summary's retrieval and cost paragraphs removed;
+  - the prompts table, the "After that" list and the closing note removed.
+- **Gate 1 rests on the record:** the isolation recipe came out of Claude Code's review, and he
+  approved it once the smoke test proved it. The leak is called a leak of the project's own
+  instructions, not a prompt injection.
+- **Two typos fixed:** "he draft's" and "runs. without it".
+- **The merge was checked:** a text diff of the rebuild against his edited copy shows only these
+  changes and the table of contents. His copy is kept in `.work/writeup/`.
+- **The demo runbook** shows the three-round numbers.
+
+**What went wrong, and how it was caught:**
+- **The rebuild would have overwritten his edits.** The build's guard refused, because the
+  document had changed since its build. A text diff showed what he had changed, so his edits
+  could be carried into the source.
+- **His edits removed the prompts table,** the write-up's main record of the prompts. I asked
+  rather than assumed; he chose to keep it out.

@@ -2,7 +2,6 @@
 title: "RepoPilot"
 subtitle: "A proof-of-concept Claude Code kit, and an evaluation of whether it helps"
 author: "Tomer Shulman"
-date: "October 2026"
 ---
 
 <!--
@@ -18,7 +17,6 @@ start with a number and a period, or it becomes a numbered list (a test checks t
 
 **The problem.** On a repository it doesn't know, Claude Code behaves like a new engineer. It
 rediscovers the structure, misses the conventions, and can't see why the code is the way it is.
-Teams that adopt AI coding tools also rarely have evidence that their setup helps.
 
 **The goal.** Make Claude Code work on an unfamiliar repository as if it already knew it, and
 measure honestly whether that helps: on real bugs, against Claude Code without the kit.
@@ -30,15 +28,18 @@ ships with the evals that test whether any of it helps.
 
 **How I evaluated it.** I compared Claude Code with and without the kit on
 {{tasks.valid_test}} real bug fixes from netaddr, an open-source Python library. Each fix's own
-hidden tests did the grading, and the protocol was fixed before the kit existed (section 4).
+tests, hidden from the agent, did the grading, and the protocol was fixed before the kit existed
+(section 4). It asked two questions: does the kit help Claude Code fix more of the bugs (H1), and
+does it get there more cheaply and directly (H2)?
 
 **What this is: a proof of concept.** The evaluation covers one repository and
-{{tasks.valid_test}} bug fixes, with {{bugfix.rounds.runs_per_arm}} runs per task in each arm.
+{{tasks.valid_test}} bug fixes, with {{bugfix.rounds.runs_per_arm}} runs per task in each arm:
+with the kit, and without it ("vanilla").
 
 - **What it shows:**
-    - the kit works end to end;
-    - what it costs;
-    - how much single runs vary;
+    - the kit works end to end.
+    - what it costs.
+    - how much single runs vary.
     - the full evaluation method, from frozen tasks to rebuildable results.
 - **What it doesn't measure:** how much the kit helps on bugs in general.
     - I didn't test other benchmarks or repositories, nor many bugs.
@@ -63,18 +64,13 @@ hidden tests did the grading, and the protocol was fixed before the kit existed 
     - **The counts:** with the kit, Claude Code resolved {{bugfix.rounds.h1.totals.kit}} of
       {{bugfix.rounds.h1.out_of}} runs; without it, {{bugfix.rounds.h1.totals.vanilla}}. The test
       gives p = {{bugfix.rounds.h1.p|p}}.
-    - **Two of vanilla's three misses came from the audit, not the grader.** Claude Code itself
-      moved a slow check script to the background, and had the agent read its output file,
-      which sits outside the checkout.
-    - **By the grader alone** (a post-hoc view): the kit
-      {{bugfix.rounds.post_hoc.grader_only.totals.kit}}, vanilla
-      {{bugfix.rounds.post_hoc.grader_only.totals.vanilla}} runs.
-- **Nor did aim.** The first edit landed in a file the real fix changes in
-  {{bugfix.rounds.h2.first_edit_in_fix_files.totals.kit}} kit runs, and
-  {{bugfix.rounds.h2.first_edit_in_fix_files.totals.vanilla}} vanilla runs.
+    - **Two of vanilla's three misses came from the audit, not the hidden tests.** The audit
+      checks every tool call, and counts any read outside the task's checkout as an escape.
+      Claude Code itself moved a slow check script to the background, and had the agent read its
+      output file, which sits outside the checkout.
 - **The extra turns buy a structured workflow.** The `fix-issue` skill has the agent:
-    - locate definitions through an AST-based symbol index;
-    - fix the cause;
+    - locate definitions through an AST-based symbol index.
+    - fix the cause.
     - run the related tests, then the whole suite.
 
     On these small bugs, no outcome that was measured improved with it.
@@ -86,40 +82,45 @@ hidden tests did the grading, and the protocol was fixed before the kit existed 
     - **t02 didn't recur:** in round 1, vanilla wrapped the exported names while the kit fixed
       the root, and only the kit passed. In rounds 2 and 3, vanilla fixed the root too.
 
-**Retrieval stays on BM25.** On this laptop, BM25 is ready to search in
-{{retrieval.cost.bm25_ready_s|s1}} and answers a query in {{retrieval.cost.bm25_query_ms|ms1}}.
-Dense embeddings took {{retrieval.cost.dense_embed_s|int}} s
-({{retrieval.cost.dense_embed_min|num}} minutes) and up to
-{{retrieval.cost.dense_peak_memory_gb|f2}} GB of memory. Hybrid search, which needs them, found
-only one more of the {{retrieval.questions}} golden answers.
+**Terms used in this report:**
 
-All {{bugfix.rounds.runs}} test runs cost {{bugfix.rounds.totals.cost_usd.all|usd2}} at list
-prices. Every number in this report rebuilds from the saved runs.
+| Term | Meaning |
+|----------|------------------------------------------|
+| Kit, vanilla | The two arms of the comparison: Claude Code with RepoPilot installed, and the same Claude Code without it. |
+| Task | One real netaddr bug: the code as it was before the fix, and an issue text that describes the symptom, not the cause. t02 to t10 are the nine test tasks. |
+| Hidden tests | The tests that came with the real fix, kept from the agent. FAIL_TO_PASS (F2P) tests fail before the fix and must pass after it; PASS_TO_PASS tests must keep passing. |
+| Grader | The program that applies the agent's patch to a fresh checkout and runs the hidden tests. |
+| Audit | A check of every tool call in a run. A run that read or wrote outside its checkout is unresolved, whatever the hidden tests say. |
+| Resolved | The hidden tests pass and the audit is clean. |
+| Round | One run of every task in both arms, back to back. There were three. |
+| H1, H2 | The two hypotheses, fixed before the kit existed. H1: with the kit, Claude Code resolves more tasks. H2: with the kit, runs are cheaper and better aimed. |
+| Sign-flip test | The significance test: how likely the per-task differences would point this consistently one way if the kit made no difference. |
+| BM25, recall@5, MRR@10 | A classic keyword-ranking search; how often the right answer is in the top five results; the average of 1 over the rank of the first right answer in the top ten (1 is best). |
 
 # 1. The problem and RepoPilot
 
-On a repository it doesn't know, Claude Code behaves like a new engineer. It rediscovers the
-structure, misses the conventions, and can't see why the code is the way it is. I designed
-RepoPilot for that problem, and its evals for the second one: knowing whether the kit helps.
+On a repository it doesn't know, Claude Code rediscovers the structure, misses the conventions,
+and can't see why the code is the way it is. I designed RepoPilot for that problem, and its evals
+to answer a second one: whether the kit actually helps.
 
 **The kit,** tagged `{{protocol.kit_tag}}`, has three parts:
 
 - **The repo-knowledge MCP server** is standard-library Python over stdio. It has four tools:
     - `search`: BM25 over code chunks with exact line ranges, tests, docs, configs, and the
-      commits reachable from HEAD;
-    - `find_symbol`: definitions and references, from an AST index;
-    - `related_tests`;
+      commits reachable from HEAD.
+    - `find_symbol`: definitions and references, from an AST index.
+    - `related_tests`.
     - `get_conventions`.
 
     Every answer cites `path:lines` or a commit.
 - **The plugin:**
-    - the `fix-issue`, `onboard` and `review` skills;
-    - a read-only `reviewer` agent;
-    - a SessionStart hook that tells Claude Code the kit is there;
+    - the `fix-issue`, `onboard` and `review` skills.
+    - a read-only `reviewer` agent.
+    - a SessionStart hook that tells Claude Code the kit is there.
     - a commit guard that blocks commits containing secrets or failing related tests.
 - **The evals:**
-    - a bug-fix eval under a protocol fixed in advance;
-    - a retrieval eval on a frozen set of golden questions;
+    - a bug-fix eval under a protocol fixed in advance.
+    - a retrieval eval on a frozen set of golden questions.
     - smoke tests for isolation, for the kit, and for `claude plugin eval`.
 
 # 2. How I built it with Claude Code
@@ -127,16 +128,17 @@ RepoPilot for that problem, and its evals for the second one: knowing whether th
 I built RepoPilot on a Windows 10 laptop with no GPU and a Claude Pro plan, with
 Claude Code (Claude Opus 5.5) as the implementation engine.
 
-- **My role:** frame the problem, design the evaluation protocol, set the acceptance gates, and
-  make every decision that shaped the results.
-- **Claude Code's role:** implement the code and tests, run the analysis, and draft the
-  documents. Each step sat behind a plan I approved.
+- **My role:** frame the problem, architect the solution, design the evaluation and testing
+  protocol, set the acceptance gates, and make every decision that shaped the results.
+- **Claude Code's role:** implement the codebase, flesh out test suites under my
+  specifications, run the analysis, and draft the documents. Every step sat behind an explicit
+  plan I reviewed and approved.
 
 Five working practices kept that division honest:
 
 - **Plan mode for every component.** Every component started as a plan, and I reviewed and
-  approved each one before any code was written. A flaw caught in a plan costs one message; the
-  same flaw caught in code costs a review-and-revert cycle. The plans are kept in `docs/plans/`.
+  approved each one before any code was written. A flaw caught in a plan costs one message. The
+  same flaw caught in code costs a review-and-revert cycle.
 - **Decisions on the record.** I recorded {{records.adrs}} architecture decisions as they were
   made, with their context and consequences. A later session can't quietly undo a choice whose
   reasoning it can read.
@@ -144,46 +146,35 @@ Five working practices kept that division honest:
   captured my prompt verbatim, what was built, what went wrong and how it was caught.
 - **Facts checked at the source.** Every claim about Claude Code or netaddr that the code relied
   on was checked against its primary source first: the docs, the binary, the repository or a
-  local run. Each is recorded in `docs/research/verified-facts.md`.
+  local run.
 - **Standing rules,** held in `CLAUDE.md` for every session:
-    - tests first for deterministic code;
-    - no agent run without my explicit approval;
-    - the frozen tasks change only with a new decision record;
-    - the kit is changed only against dev tasks, and tagged before the test runs;
-    - every commit carries my identity, with no user-profile paths in committed files.
-
-**My key prompts, and what each changed.** Excerpts are verbatim from the development log;
-section 3 tells the stories behind them.
-
-| When | My prompt (excerpt) | What it changed |
-|------|------------------------------|--------------------------|
-| The first plan | "The process matters as much as the code. […] The grader is validated before any agent runs […] The two eval arms differ only by the kit. Results reproduce from saved logs." | It framed the problem and set the bar for evidence before anything was built. Each of those three conditions became a check in the code. |
-| Reviewing the draft plan | "Don't just follow it. Review it critically: what's wrong, risky or missing?" | Claude Code's review found that the agent under test would read the project's own build instructions. The isolation recipe came out of it (gate 1). |
-| Approving the grader | "If any F2P test exhibits flakiness across runs, mark the entire task as INVALID immediately. We cannot evaluate agents against unstable target tests." | One of four rules I added before approving the grader, with a fail-fast check, a hard timeout and a network block. All four are in the frozen grader (gate 2). |
-| Framing the first results | "The narrative is: the kit trades turns and tokens for architectural correctness and regression avoidance." | Claude Code flagged two parts as going beyond the data, and I kept only what the data supports (gate 6). |
-| Scoping the claims (translated from Hebrew) | "I want to add that the project is a POC, because we didn't test on different benchmarks and didn't run on many bugs." | The report says what it is: a proof of concept on one repository, with the path to a measurement in section 9. |
-| Testing the first round | "so i think we need to do more iterations for the agents and not run it one time for each" | Two more rounds under a follow-up protocol. Round 1's t02 contrast didn't recur, and the audit cases surfaced (gate 7). |
+    - tests first for deterministic code.
+    - no agent run without my explicit approval.
+    - the frozen tasks change only with a new decision record.
+    - the kit is changed only against dev tasks, and tagged before the test runs.
 
 # 3. Human-in-the-loop gating and architectural iterations
 
 I designed the process so that no plan, claim or number the AI produced could reach the results
 unchecked. Seven gates did most of that work.
 
-**1. A critical review before any code.** The project started from a draft plan written in an
-earlier session, and I didn't let the build start from it as written. My first instruction was:
+**1. A critical review before any code.** The project originated from a draft plan from an
+earlier session, but I refused to begin implementation directly from it. I prompted Claude Code
+with explicit adversarial instructions to critique the plan: what is architecturally flawed,
+risky, or missing?
 
-> Don't just follow it. Review it critically: what's wrong, risky or missing?
+Through this guided stress-test, we uncovered a vulnerability in the draft evaluation:
 
-Claude Code wrote that review, under this gate. It found that the draft's evaluation would have
-leaked information to the agent under test:
+- **The leak:** Claude Code automatically loads `CLAUDE.md` from the current and all parent
+  directories, meaning the harness's own internal instructions would have leaked into the
+  benchmarked agent.
+- **The blind spot:** the draft's planned arm check diffed the sessions' init events (the record
+  Claude Code writes at startup, with its tools, plugins and servers). It was blind to leaks of
+  the project's own instructions like this one.
 
-- **The leak:** Claude Code loads `CLAUDE.md` from the working folder and every parent folder,
-  so the project's own build instructions would have reached the agent being measured.
-- **The blind spot:** the draft's planned arm check, a diff of the sessions' init events,
-  couldn't see most leaks of this kind.
-
-The isolation recipe (ADR-001, ADR-005) came out of this review. A smoke test then showed the
-leaks happening without the recipe, and blocked with it.
+The isolation recipe came out of that review: a fixed set of Claude Code flags and environment
+settings that keeps the agent's session to its task. I approved it once a smoke test proved it:
+the leaks reproduced without the recipe, and were completely sealed with it.
 
 **2. Hardening the grader before approval.** Before I approved the grader's design, I required
 four changes:
@@ -193,8 +184,8 @@ four changes:
 - a task becomes invalid if any of its FAIL_TO_PASS tests is flaky;
 - the network is blocked during test runs.
 
-All four are part of the frozen grader (ADR-008). Validation then excluded one task, t01: its
-bug existed only on macOS, so its hidden tests already pass at the base on Windows.
+All four are part of the frozen grader. Validation then excluded one task, t01: its bug existed
+only on macOS, so its hidden tests already pass at the base on Windows.
 
 **3. Keeping hints out of the issue texts.** Each task's issue text had to specify the expected
 behaviour without leaking the fix. A leak lint compares every issue with the fix's tokens.
@@ -202,7 +193,7 @@ behaviour without leaking the fix. A leak lint compares every issue with the fix
 - **Its first design** missed an identifier that appears equally often before and after the
   fix. It now counts every token on a line the fix changes.
 - **My review:** I read all {{tasks.issues_reviewed_by_tomer}} test issues myself before the task
-  set was frozen as `tasks-v1`.
+  set was frozen.
 
 **4. Pinning the environment.** Checks before the runs showed that the pinned Claude Code didn't
 recognize the `claude-haiku-5-5` model, so its built-in cost estimate had no price behind it. I
@@ -240,7 +231,7 @@ task in all.
 
 - **The constraint:** Claude Code pointed out that the protocol allowed amendments only before any
   test result was seen.
-- **The answer:** the new rounds got their own follow-up protocol (ADR-019). It fixed the rounds,
+- **The answer:** the new rounds got their own follow-up protocol. It fixed the rounds,
   the order of the arms and the analysis, and it was committed before any new run. The runner
   refuses any round it doesn't register.
 
@@ -249,14 +240,25 @@ section 5.1 shows.
 
 # 4. The evaluation
 
+**What a task looks like.** In t02, the issue text says that `netaddr.valid_ipv4('')` raises an
+error on an empty string instead of returning `False`. The agent gets that text and the
+repository as it was just before the real fix. It never sees the tests that came with the fix:
+they run afterwards, and decide whether its patch works.
+
 ## 4.1 Design, fixed before any result
 
-We enforced strict pre-registration gating. PROTOCOL v1 was committed together with the frozen
-task set before the kit existed and before any agent run, and it changes only through dated
-amendments. Every choice that could bend a result was fixed there first: the tasks, the arms,
-the limits, the grader and the analysis. The repeated rounds came later, under a follow-up
-protocol written after the first round's results and committed before any new run. The runner
-refuses to start a test run that doesn't match them.
+We enforced strict pre-registration gating. The protocol, the written plan for the evaluation,
+was committed together with the frozen task set before the kit existed and before any agent run,
+and it changes only through dated amendments. Every choice that could bend a result was fixed
+there first: the tasks, the arms, the limits, the grader and the analysis. The repeated rounds
+came later, under a follow-up protocol written after the first round's results and committed
+before any new run. The runner refuses to start a test run that doesn't match them.
+
+- **The two hypotheses,** fixed before the kit existed:
+    - **H1:** with the kit, Claude Code resolves more tasks.
+    - **H2:** with the kit, runs are cheaper and better aimed. That means fewer turns, tokens and
+      dollars, fewer files read before the first edit, and a first edit more often in a file the
+      real fix changes.
 
 ```text
 netaddr bug-fix commit
@@ -299,15 +301,15 @@ netaddr bug-fix commit
     - it adds the hidden tests and runs both groups.
 
     A task is resolved only if both groups pass.
-- **Isolation (ADR-001, ADR-005).** Each session runs with `--restricted`, an allowlisted
-  environment, `--strict-mcp-config`, no session persistence, and a network guard in the agent's
-  Python. Each run is audited afterwards for its tool calls and network attempts.
-- **Amendment v2,** which I approved before the test runs:
+- **Isolation.** Each session runs with `--restricted`, an allowlisted environment,
+  `--strict-mcp-config`, no session persistence, and a network guard in the agent's Python. Each
+  run is audited afterwards for its tool calls and network attempts.
+- **The protocol's amendment,** which I approved before the test runs:
     - Claude Code {{protocol.claude_code}} pinned, with updates disabled;
-    - the model `{{bugfix.test.model}}` and the kit `{{protocol.kit_tag}}`;
+    - the model `{{bugfix.test.model}}`, and the kit's tagged version, `{{protocol.kit_tag}}`;
     - cost computed per request at list prices;
     - the metrics' definitions.
-- **The follow-up protocol (ADR-019).** It was written after round 1, so it states what had been
+- **The follow-up protocol.** It was written after round 1, so it states what had been
   seen. It fixes rounds 2 and 3, their order and the analysis below. Nothing else changes: the
   same tasks, kit, model, Claude Code, command line and grader.
 - **The analysis.** Tasks are the units.
@@ -341,7 +343,7 @@ netaddr bug-fix commit
 {{figure:fig-outcomes|Figure 1. Resolved per run, task and arm, over three rounds. The hidden tests decide, and the audit can overrule them.}}
 
 With the kit, Claude Code resolved {{bugfix.rounds.h1.totals.kit}} of
-{{bugfix.rounds.h1.out_of}} runs; without it, {{bugfix.rounds.h1.totals.vanilla}}. So H1 holds
+{{bugfix.rounds.h1.out_of}} runs. Without it, {{bugfix.rounds.h1.totals.vanilla}}. So H1 holds
 in this sample, but the test can't separate the arms (p = {{bugfix.rounds.h1.p|p}}). The
 difference sits in two tasks, and two tasks can't reach significance.
 
@@ -351,8 +353,8 @@ difference sits in two tasks, and two tasks can't reach significance.
 | 2 | {{bugfix.rounds.variation.resolved_per_round.2.kit}} | {{bugfix.rounds.variation.resolved_per_round.2.vanilla}} | t05: the audit |
 | 3 | {{bugfix.rounds.variation.resolved_per_round.3.kit}} | {{bugfix.rounds.variation.resolved_per_round.3.vanilla}} | t05: the audit |
 
-**Two of the three came from the audit, not the grader.** Both were vanilla's t05 runs, in
-rounds 2 and 3, and both went the same way:
+**Two of the three came from the audit, not the grader.** Both were vanilla's t05 runs (t05 is a
+bug in slicing a network's list of addresses), in rounds 2 and 3, and both went the same way:
 
 - **The check:** the agent wrote one that compared every combination of start, stop and step
   with Python's own list slicing, on networks of up to 256 addresses. It ran past Bash's
@@ -523,6 +525,14 @@ Every kit run used the kit, and the session context reached all of them
 
 ## 5.6 Retrieval: quality against operational cost
 
+The retrieval eval asks {{retrieval.questions}} golden questions about netaddr, each with a known
+answer location, and compares four ways to search:
+
+- **bm25:** keyword ranking alone;
+- **dense:** similarity of embedding vectors;
+- **hybrid:** the two rankings merged;
+- **hybrid-mmr:** hybrid, then reordered so the results don't repeat each other.
+
 {{table:retrieval}}
 
 On the {{retrieval.questions}} golden questions:
@@ -549,7 +559,7 @@ The two paths cost very different amounts on this laptop's CPU, for the same
 - **Embedding took {{retrieval.cost.dense_over_bm25_build|x0}} as long** as BM25's whole build,
   and it would have to run for every task's base.
 
-So BM25 stays the default (ADR-013). The rule fixed before any retriever ran required a mode with
+So BM25 stays the default. The rule fixed before any retriever ran required a mode with
 embeddings to beat BM25 by at least two questions, and hybrid beat it by one.
 
 [^dense-latency]: Dense query latency wasn't measured, because no latency figure could have
@@ -574,8 +584,8 @@ events carry each message's token usage as it was when the message started.
   session's own result event reported.
 
 > **The fix.** Each request now takes its final usage from the stream's last `message_delta`
-> event (ADR-017). A test compares every saved run's per-request sums with the session's own
-> totals, and they match in all of them.
+> event. A test compares every saved run's per-request sums with the session's own totals, and
+> they match in all of them.
 
 **2. Synthetic tests against production event shapes.** The audit flagged a skill's injected text
 as an unexplained inbound message in the first real kit run. No synthetic test had included a
@@ -678,13 +688,15 @@ Code sessions, then checks on every saved run.
 - **The LLM judge for answer quality.** Only the smoke test of the Q&A eval ran.
 - **CI.** The workflow exists, but the repository is local, so it has never run.
 
-**A bug the tests caught: the MMR scale bug.** MMR weighs relevance against cosine similarity,
-but the engine passed it raw RRF scores, which are far below 1. So the redundancy term would have
-swamped relevance.
+**A bug the tests caught: the MMR scale bug.** Hybrid search merges two rankings with RRF
+(reciprocal rank fusion). MMR (maximal marginal relevance) then reorders the results so they don't
+repeat each other, weighing each result's relevance against its similarity to those already
+chosen. The engine passed MMR the raw RRF scores, which are far below 1, so the similarity term
+would have swamped relevance.
 
 - **How it was caught:** the test was written first and run against the unscaled version. It
   ranked a weak candidate second.
-- **The fix:** RRF scores are rescaled to the 0–1 range. That happened before any eval ran.
+- **The fix:** the merged scores are rescaled to the 0–1 range. That happened before any eval ran.
 
 The commit guard had a similar case. In a `git add -A && git commit` command, the hook runs
 before `git add`, so scanning only staged changes would miss new files. That case was written as
@@ -767,19 +779,3 @@ protocol, fixed before any run.
 
 That is the path to 30–50 bugs or more. More runs per task would also help: three show the
 variation, but per-task rates still move in thirds.
-
-**After that:**
-
-- **Cut the kit's overhead on simple tasks** (`kit-v2`), for example with a lighter path in
-  `fix-issue` when the issue already names the code. It needs new tasks to measure, because the
-  test tasks have now been seen.
-- **A Python launcher for the plugin that doesn't need `REPOPILOT_PYTHON`.** On Windows,
-  `python3` is often only the Microsoft Store alias, and `plugin eval` withholds the variable.
-- **The full Q&A eval on `claude plugin eval`,** with the judge checked against my own blind
-  grades. The smoke test showed it can run.
-- **A stronger model on harder tasks, and a current Claude Code.**
-- **Publish the repository** and run CI.
-
-*This report was authored by Tomer Shulman, utilizing Claude Code as an execution engine to
-synthesize raw telemetry, execution traces, and pre-registered artifacts under strict human
-supervision.*
