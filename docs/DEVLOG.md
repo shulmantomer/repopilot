@@ -1341,3 +1341,22 @@ Please run the test suite and report back the execution progress and final bench
   nothing in the repo changed, but the download wasn't approved. From now on the suite runs
   with `-m "not network"`.
 
+### The test run set (declared before the first run)
+- **The run set:** `test-haiku` ([run-set.json](../eval/runs/test-haiku/run-set.json)).
+  - Tasks t02–t10, `claude-haiku-5-5`, seed 20261010.
+  - Claude Code 2.1.283, and the kit trees of `kit-v1`.
+  - It's committed before the first run, so its order is fixed in git ahead of any result.
+- **The guard was checked on the real repository:** a dry run with `claude-sonnet-5-5` was
+  refused, and it left no run set.
+- **The dry run** (no agent run):
+  - all 18 runs were prepared;
+  - the order equals PROTOCOL v1's table (section 6, item 7), task by task;
+  - the commands are the pilot's, apart from the run set's name. The arms differ only by
+    `--plugin-dir` and `--mcp-config`.
+- **What's approved:** the 18 runs, plus one rerun per infrastructure error (PROTOCOL section 6,
+  item 6).
+- **How they run:**
+  - in the background, in the set's order, with nothing heavy alongside them, because wall time
+    is a metric;
+  - an infrastructure error stops the queue.
+

@@ -1,0 +1,145 @@
+{
+  "name": "test-haiku",
+  "split": "test",
+  "model": "claude-haiku-5-5",
+  "tasks": [
+    "netaddr-t02",
+    "netaddr-t03",
+    "netaddr-t04",
+    "netaddr-t05",
+    "netaddr-t06",
+    "netaddr-t07",
+    "netaddr-t08",
+    "netaddr-t09",
+    "netaddr-t10"
+  ],
+  "seed": 20261010,
+  "claude_code_version": "2.1.283 (Claude Code)",
+  "kit_commit": "c94c6710ff0e4bdcacd0455999f33c953a9e9030",
+  "created": "2026-10-11T10:45:14",
+  "order": [
+    [
+      "netaddr-t02",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-t03",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-t04",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-t05",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-t06",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-t07",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-t08",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-t09",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-t10",
+      "vanilla",
+      "kit"
+    ]
+  ],
+  "runs": {
+    "netaddr-t02/kit": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t02/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t03/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t03/kit": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t04/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t04/kit": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t05/kit": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t05/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t06/kit": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t06/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t07/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t07/kit": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t08/kit": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t08/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t09/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t09/kit": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t10/vanilla": {
+      "status": "pending",
+      "attempts": 0
+    },
+    "netaddr-t10/kit": {
+      "status": "pending",
+      "attempts": 0
+    }
+  },
+  "kit_trees": {
+    "plugin": "22abc7b3469d282b2e1fbfaf416a9471ece86591",
+    "src/repopilot": "6ead016a7602843de497eaf3e731a2607b7aa6bc"
+  }
+}
