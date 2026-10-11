@@ -1583,3 +1583,138 @@ Here are the decisions to finalize Phase 3 and move to Phase 4:
   `src/repopilot_eval/`.
 - **Next:** plan mode for Phase 4.
 
+---
+
+## 2026-10-11 · Phase 4: the final analysis, the write-up, the share page
+
+### Prompt (Tomer)
+Phase 4's scope comes from his earlier message (verbatim in the previous section): "Once the open
+items are wrapped up, please switch to plan mode for Phase 4 (final analysis, charts, write-up, and
+creating the private summary share page)."
+
+### Tomer's answers while planning (verbatim)
+- **How much of the write-up I draft:** "i want the first option but make it in a word file not
+  pdf".
+  - The first option was "Full draft, you edit (Recommended)": I draft every section, the
+    results section is generated from data, Tomer rewrites what he wants in his own voice, and
+    the document says how it was produced.
+  - So the deliverable is a `.docx`, not a PDF.
+- **The demo:** "A runbook for your recording (Recommended)". It's a script for his own
+  recording; I start no runs.
+
+### The plan
+- **Approved:** [plans/08-phase4-writeup.md](plans/08-phase4-writeup.md).
+- **No agent runs and no downloads.** The Word file comes from pandoc 1.19 and a Word 365 pass
+  (both installed).
+- **Found while planning:** the arm-equivalence check that the initial plan listed as "never
+  cut" was never built. It's Step 1 now, run from the committed transcripts.
+
+### Step 1: the final analysis (tests first)
+- **The arm-equivalence check** (`repopilot_eval/analysis.py`).
+  - It reads each run's `init` event from its committed transcript, and sets aside four per-run
+    fields: `cwd`, `session_id`, `uuid` and `messaging_socket_path`.
+  - It diffs the kit run against the vanilla run of each task. Six fields may differ, and only
+    by kit items: `agents`, `skills`, `slash_commands`, `tools`, `mcp_servers` and `plugins`.
+    Every other field must be equal.
+  - **Result:** 9 test pairs and 4 pilot pairs, with no unexpected difference. Every run shows
+    2.1.283 and `claude-haiku-5-5`. Every kit run shows the plugin, its 3 skills, the reviewer,
+    the connected server and its 4 tools.
+  - A test runs the check on both committed run sets.
+- **`docs/results/results.json`:** every number the write-up and the share page use. Each
+  section names its sources, and a test checks that they exist. It includes:
+  - the protocol's limits, read from the code that enforced them;
+  - the task set;
+  - the counts of records (ADRs and plans).
+- **`final-report`** rebuilds `docs/results/` from committed data alone. A test compares a
+  rebuild with the committed files, byte for byte.
+
+### Step 2: charts (tests first)
+- **Six SVG charts** (`repopilot_eval/charts.py`, standard library), from `results.json`:
+  - the outcome grid;
+  - turns, cost and wall time per task;
+  - kit usage;
+  - retrieval.
+
+  Tests check the axis rule, that every shape is filled, and that a rebuild gives the same
+  bytes.
+- **PNGs for Word** come from headless Edge.
+
+### Step 3: the Word write-up
+- **The source:** `docs/writeup/WRITEUP.md`.
+  - It's my draft from the DEVLOG, ADRs and plans.
+  - Every result is a placeholder into `results.json`, with a format.
+  - The tables and figures are generated.
+  - Tests check that every placeholder fills, that an unknown key fails, and that no wrapped
+    line turns into a numbered list.
+- **The build** (`writeup`):
+  - pandoc 1.19 makes the `.docx`;
+  - a Word pass (`word_finish.ps1`, Word over COM) sets an A4 page, the fonts and the table
+    style, fits the figures, updates the table of contents, saves the draft and exports a PDF
+    to `.work`;
+  - a check confirms the `.docx` holds no profile path and no placeholder.
+- **The draft:** `docs/writeup/RepoPilot-writeup-draft.docx`, 12 pages. I checked its layout
+  page by page in the exported PDF.
+
+### Step 4: the share page
+- **The page:** a private Artifact from the Dashboard type, "RepoPilot Eval Results".
+- **Its data:** three datasets, built by `final-report` into `docs/results/share/` and uploaded
+  as files:
+  - the 18 test runs;
+  - retrieval by mode;
+  - the checks.
+- **Every figure on it** is a marked dataset value or a named calculation (medians, differences,
+  totals), so Sources shows where each number comes from.
+- **Not rendered by me.** The type's rules forbid render checks unless asked. Its source is
+  committed as `docs/results/share/index.html`, and I read it against the type's rules instead.
+
+### Step 5 and 6: the demo runbook and the README
+- **`docs/DEMO.md`:** setup and a 2–3 minute script on dev task d01. It runs in a checkout outside
+  the repository, so this repository's `CLAUDE.md` can't reach the session. The planted key is
+  AWS's documented example.
+- **The README** says the project is complete, and summarizes the results with their caveats.
+
+**What went wrong, and how it was caught:**
+- **Edge wrote no screenshot** for relative paths: it resolves them against its own folder. The
+  first chart failed loudly, and absolute paths fixed it.
+- **Word over COM.**
+  - Word's methods take by-reference arguments, which PowerShell passes only as `[ref]`. So
+    `Documents.Open` failed.
+  - The same error hit `Quit` in the cleanup, which left the hidden Word that the pass had
+    started running. I stopped that process only, after checking it had no window and had
+    started with the run. Tomer's open Word was never touched.
+  - The pass now:
+    - proves it started its own Word, and refuses otherwise;
+    - passes `[ref]`;
+    - stops its own process if `Quit` fails.
+- **Word disconnects right after the PDF export** (`RPC_E_DISCONNECTED`). Step logging found
+  where. Both files are complete by then, so a failed close is reported, not fatal.
+- **pandoc 1.19's older Markdown** needs 4-space nesting. And a wrapped line that starts with a
+  number and a period ("8. The difference…") becomes a numbered list. The PDF check showed both;
+  the source follows the rules now, and a test guards the second.
+- **Normal wasn't styled.** Addressing it by built-in id failed silently inside a `try`. The XML
+  showed Normal without a font. Styles are set by name now, and a failure is logged.
+- **My draft was looser than the records in four places,** caught by checking it against the
+  sources before the build:
+  - ADR-013's reason for BM25 (the pre-registered two-question rule, not slow embedding);
+  - "each leak" in the isolation baseline (some channels never leaked);
+  - how the guard's `git add -A` case was found (designed test first, not caught by a failing
+    test);
+  - hand-typed numbers on the share page.
+- **Word stamped the wrong name into the draft.** `cp:lastModifiedBy` was the laptop's Office
+  user name, not Tomer's. A metadata check before the commit caught it.
+  - Changing Word's user name would change Tomer's Office settings, so `set_authors` rewrites the
+    saved file's creator and last author instead.
+  - The build check now fails on any other author, tested first.
+- **A Word lock file was staged** (`~$…docx`). It was left by the hidden Word I had stopped after
+  the first failed pass, and it holds a user name. It was unstaged and deleted, after checking
+  that no open Word had the draft. `.gitignore` now excludes `~$*`.
+
+### Wrap-up
+- **No agent runs and no downloads** in phase 4.
+- **No new ADR.**
+- **The deliverables:**
+  - the Word draft;
+  - the share page (private until Tomer shares it);
+  - `docs/DEMO.md`;
+  - `docs/results/`.
+

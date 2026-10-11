@@ -1,0 +1,34 @@
+[
+  {
+    "mode": "bm25",
+    "recall_at_5": 0.8,
+    "mrr_at_10": 0.5547,
+    "hits_at_5": 20,
+    "questions": 25,
+    "chosen": true
+  },
+  {
+    "mode": "dense",
+    "recall_at_5": 0.8,
+    "mrr_at_10": 0.639,
+    "hits_at_5": 20,
+    "questions": 25,
+    "chosen": false
+  },
+  {
+    "mode": "hybrid",
+    "recall_at_5": 0.84,
+    "mrr_at_10": 0.6233,
+    "hits_at_5": 21,
+    "questions": 25,
+    "chosen": false
+  },
+  {
+    "mode": "hybrid-mmr",
+    "recall_at_5": 0.84,
+    "mrr_at_10": 0.5867,
+    "hits_at_5": 21,
+    "questions": 25,
+    "chosen": false
+  }
+]

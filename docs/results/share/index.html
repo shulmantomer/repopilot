@@ -1,0 +1,655 @@
+<style>
+/* Layout: one column of cards, max ~70rem, charts in a 3-up grid when there is room. */
+.rp { max-width: 70rem; margin-inline: auto; font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.rp-head { display: grid; gap: var(--cds-gap-sm); margin-block-end: var(--cds-gap-lg); }
+.rp-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.rp-takeaway { font-size: var(--cds-font-size-body); margin: 0; max-width: 46rem; line-height: 1.5; }
+.rp-takeaway .rp-mark { font-weight: var(--cds-font-weight-medium); }
+.rp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--cds-gap-md); margin-block-end: var(--cds-gap-xl); }
+.rp-tile, .rp-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.rp-tile { display: grid; gap: var(--cds-gap-xs); align-content: start; }
+.rp-tile-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.rp-tile-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.rp-tile-value .rp-vs { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+.rp-tile-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.rp-section { display: grid; gap: var(--cds-gap-md); margin-block-end: var(--cds-gap-xl); }
+.rp-section > h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.rp-section > p, .rp-card p, .rp-list { font-size: var(--cds-font-size-body); line-height: 1.5; margin: 0; max-width: 46rem; }
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--cds-gap-md); }
+.rp-card { display: grid; gap: var(--cds-gap-sm); align-content: start; position: relative; }
+.rp-card h3 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.rp-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; }
+.rp-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.rp-swatch { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 50%; margin-inline-end: var(--cds-gap-xs); vertical-align: baseline; }
+.rp-chart { min-height: 15rem; position: relative; }
+.rp-chart.rp-short { min-height: 7rem; }
+.rp-chart svg { display: block; }
+.rp-outcomes { display: grid; gap: var(--cds-gap-xs); align-items: center; font-size: var(--cds-font-size-caption); }
+.rp-outcomes .rp-label { color: var(--color-fg-muted); white-space: nowrap; }
+.rp-outcomes .rp-col { color: var(--color-fg-muted); text-align: center; }
+.rp-cell { height: 1.75rem; border-radius: var(--cds-radius); display: flex; align-items: center; justify-content: center; color: var(--color-bg); font-weight: var(--cds-font-weight-medium); }
+.rp-cell.rp-miss { background: transparent; border: 2px solid var(--cds-chart-status-critical); color: var(--cds-chart-status-critical); }
+.rp-table-box { overflow-x: auto; }
+.rp-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.rp-table th, .rp-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.rp-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.rp-table td.rp-num, .rp-table th.rp-num { text-align: right; }
+.rp-heat-0 { color: var(--color-fg-muted); }
+.rp-heat-1 { background: color-mix(in srgb, var(--rp-kit) 22%, transparent); }
+.rp-heat-2 { background: color-mix(in srgb, var(--rp-kit) 40%, transparent); }
+.rp-heat-3 { background: color-mix(in srgb, var(--rp-kit) 58%, transparent); }
+.rp-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.rp-tip-head { color: var(--cds-text-secondary); }
+.rp-failed { display: flex; align-items: center; justify-content: center; gap: var(--cds-gap-xs); min-height: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.rp-failed::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--color-bad); }
+.rp-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); border-top: 1px solid var(--color-border-line); padding-block-start: var(--cds-pad-md); }
+[data-dash-source-state=empty] { color: transparent; }
+[data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+</style>
+
+<div class="rp">
+  <header class="rp-head" id="top">
+    <h1 class="rp-title">RepoPilot eval results</h1>
+    <p class="rp-takeaway">
+      On real netaddr bug fixes graded by hidden tests, Claude Code with the RepoPilot kit resolved
+      <span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="resolved" data-where="arm=kit" data-fmt="int">—</span>
+      of
+      <span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="tasks" data-where="arm=kit" data-fmt="int">—</span>
+      tasks, and without it
+      <span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="resolved" data-where="arm=vanilla" data-fmt="int">—</span>.
+      The difference is one task,
+      <span class="rp-mark dash-skeleton" data-source="paired" data-field="kit_only" data-row="0" data-fmt="text">—</span>,
+      and the kit took a median of
+      <span class="rp-mark dash-skeleton" data-source="differences" data-field="median_difference" data-where="metric=turns" data-fmt="num">—</span>
+      more turns per task. More tasks resolved: holds in this sample, by one task. Cheaper and better aimed: rejected.
+    </p>
+  </header>
+
+  <div class="rp-tiles">
+    <div class="rp-tile">
+      <span class="rp-tile-label">Tasks resolved, kit vs vanilla</span>
+      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="resolved" data-where="arm=kit" data-fmt="int">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="resolved" data-where="arm=vanilla" data-fmt="int">—</span></span>
+      <span class="rp-tile-note">One run per arm; one task decides it.</span>
+    </div>
+    <div class="rp-tile">
+      <span class="rp-tile-label">Median turns per task</span>
+      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_turns" data-where="arm=kit" data-fmt="num">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_turns" data-where="arm=vanilla" data-fmt="num">—</span></span>
+      <span class="rp-tile-note">Higher with the kit in <span class="rp-mark" data-source="differences" data-field="kit_higher" data-where="metric=turns" data-fmt="int">—</span> tasks.</span>
+    </div>
+    <div class="rp-tile">
+      <span class="rp-tile-label">Median cost per task, list prices</span>
+      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_cost_usd" data-where="arm=kit" data-fmt="usd4">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_cost_usd" data-where="arm=vanilla" data-fmt="usd4">—</span></span>
+      <span class="rp-tile-note">Higher with the kit in <span class="rp-mark" data-source="differences" data-field="kit_higher" data-where="metric=cost_usd" data-fmt="int">—</span> tasks.</span>
+    </div>
+    <div class="rp-tile">
+      <span class="rp-tile-label">Median wall time per task</span>
+      <span class="rp-tile-value"><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_wall_s" data-where="arm=kit" data-fmt="sec">—</span><span class="rp-vs"> vs </span><span class="rp-mark dash-skeleton" data-source="arm_summary" data-field="median_wall_s" data-where="arm=vanilla" data-fmt="sec">—</span></span>
+      <span class="rp-tile-note">Higher with the kit in <span class="rp-mark" data-source="differences" data-field="kit_higher" data-where="metric=wall_s" data-fmt="int">—</span> tasks.</span>
+    </div>
+  </div>
+
+  <section class="rp-section" id="resolved">
+    <h2>Which tasks each arm resolved</h2>
+    <div class="rp-card">
+      <h3>Resolved per task</h3>
+      <p class="rp-note">The fix's own hidden tests decide. Filled: they pass. Outlined: they don't.</p>
+      <div class="rp-legend"><span><span class="rp-swatch rp-kit-swatch"></span>with the kit</span><span><span class="rp-swatch rp-vanilla-swatch"></span>vanilla</span></div>
+      <div class="rp-chart rp-short dash-skeleton" id="chart-outcomes" data-source="test_runs" role="img" aria-label="Resolved per task and arm"></div>
+    </div>
+    <p>
+      <strong>t02 decides it.</strong> The issue: <code>netaddr.valid_ipv4('')</code> and <code>valid_ipv6('')</code> raise on an
+      empty string instead of returning False. Vanilla wrapped the two names in <code>netaddr/__init__.py</code>, which keeps the
+      repository's existing test (it asserts the raise) passing. The hidden tests call the underlying
+      <code>strategy</code> functions, which still raise. The kit run found the definitions with <code>find_symbol</code> and fixed
+      them, as the upstream fix did. The grade stands, but vanilla's patch is a defensible reading of the issue, and with one run per
+      arm a one-task difference can't be told apart from chance.
+    </p>
+  </section>
+
+  <section class="rp-section" id="cost">
+    <h2>What the kit cost per task</h2>
+    <div class="rp-grid">
+      <div class="rp-card">
+        <h3>Turns</h3>
+        <p class="rp-note">Each task's two runs, joined by a line.</p>
+        <div class="rp-chart dash-skeleton" id="chart-turns" data-source="test_runs" role="img" aria-label="Turns per task, kit and vanilla"></div>
+      </div>
+      <div class="rp-card">
+        <h3>Cost at list prices</h3>
+        <p class="rp-note">Computed from each request's tokens.</p>
+        <div class="rp-chart dash-skeleton" id="chart-cost" data-source="test_runs" role="img" aria-label="Cost per task, kit and vanilla"></div>
+      </div>
+      <div class="rp-card">
+        <h3>Wall time</h3>
+        <p class="rp-note">The agent's session, in seconds.</p>
+        <div class="rp-chart dash-skeleton" id="chart-wall" data-source="test_runs" role="img" aria-label="Wall time per task, kit and vanilla"></div>
+      </div>
+    </div>
+    <div class="rp-legend"><span><span class="rp-swatch rp-kit-swatch"></span>with the kit</span><span><span class="rp-swatch rp-vanilla-swatch"></span>vanilla</span></div>
+    <div class="rp-card">
+      <h3>Kit minus vanilla, per task</h3>
+      <p class="rp-note">The median of the per-task differences, and how many tasks the kit was higher in.</p>
+      <div class="rp-table-box">
+        <table class="rp-table" id="table-differences" data-source="differences" data-row-key="metric">
+          <thead><tr><th data-field="metric">Metric</th><th class="rp-num" data-field="median_difference">Median difference</th><th class="rp-num" data-field="kit_higher">Kit higher in</th><th class="rp-num" data-field="tasks">Tasks</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <p>
+      The test runs cost <span class="rp-mark dash-skeleton" data-source="costs" data-field="cost_usd" data-row="0" data-fmt="usd2">—</span>
+      at list prices. Claude Code's own estimate, which had no price for this model, came to
+      <span class="rp-mark dash-skeleton" data-source="costs" data-field="cc_estimate_usd" data-row="0" data-fmt="usd2">—</span>.
+      The overhead comes from the kit's fix-issue workflow: kit lookups, a test of its own and a full suite run. On these small,
+      well-specified bugs, vanilla greps, reads, edits and checks in fewer steps.
+    </p>
+  </section>
+
+  <section class="rp-section" id="usage">
+    <h2>How the kit was used</h2>
+    <div class="rp-card">
+      <h3>Calls per kit run</h3>
+      <p class="rp-note">Every kit run used the kit, so its cost is its workflow's, not a sign it was ignored.</p>
+      <div class="rp-table-box">
+        <table class="rp-table" id="table-usage" data-source="kit_runs" data-row-key="task">
+          <thead><tr><th data-field="task">Task</th><th class="rp-num" data-field="fix_issue_skill">fix-issue skill</th><th class="rp-num" data-field="search">search</th><th class="rp-num" data-field="find_symbol">find_symbol</th><th class="rp-num" data-field="related_tests">related_tests</th><th class="rp-num" data-field="get_conventions">get_conventions</th><th class="rp-num" data-field="reviewer">reviewer agent</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="rp-section" id="tasks">
+    <h2>Every task, side by side</h2>
+    <div class="rp-card">
+      <h3>Kit / vanilla</h3>
+      <div class="rp-table-box">
+        <table class="rp-table" id="table-tasks" data-source="per_task" data-row-key="task">
+          <thead><tr><th data-field="task">Task</th><th data-field="kit_resolved">Kit resolved</th><th data-field="vanilla_resolved">Vanilla resolved</th><th class="rp-num" data-field="kit_turns">Kit turns</th><th class="rp-num" data-field="vanilla_turns">Vanilla turns</th><th class="rp-num" data-field="kit_cost_usd">Kit cost</th><th class="rp-num" data-field="vanilla_cost_usd">Vanilla cost</th><th class="rp-num" data-field="kit_wall_s">Kit wall time</th><th class="rp-num" data-field="vanilla_wall_s">Vanilla wall time</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="rp-section" id="retrieval">
+    <h2>Retrieval on the golden questions</h2>
+    <div class="rp-card">
+      <h3>recall@5 and MRR@10 by mode</h3>
+      <p class="rp-note">BM25 stays the default: the rule fixed before the run required a mode with embeddings to beat it by at least two questions, and none did.</p>
+      <div class="rp-legend"><span><span class="rp-swatch rp-recall-swatch"></span>recall@5</span><span><span class="rp-swatch rp-mrr-swatch"></span>MRR@10</span></div>
+      <div class="rp-chart dash-skeleton" id="chart-retrieval" data-source="retrieval" role="img" aria-label="Retrieval scores by mode"></div>
+    </div>
+  </section>
+
+  <section class="rp-section" id="checks">
+    <h2>Checks behind the numbers</h2>
+    <div class="rp-card">
+      <div class="rp-table-box">
+        <table class="rp-table" id="table-checks" data-source="checks" data-row-key="check">
+          <thead><tr><th data-field="check">Check</th><th class="rp-num" data-field="passed">Passed</th><th class="rp-num" data-field="total">Of</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="rp-section" id="method">
+    <h2>How the eval was run</h2>
+    <ul class="rp-list">
+      <li>A protocol fixed the tasks, arms, limits, grader and analysis before the kit existed and before any agent run.</li>
+      <li>Tasks are real netaddr bug-fix commits, checked out at the fix's parent, with an issue text that describes symptoms. The fix's own tests stay hidden and do the grading.</li>
+      <li>Both arms ran Claude Code 2.1.283 with claude-haiku-5-5 under the same isolation recipe and prompt. The kit arm added the plugin and its MCP server; the prompt never mentions the kit.</li>
+      <li>One run per arm per task, a 15-minute clock and a 50-turn cap, in a counterbalanced order.</li>
+      <li>Cost is computed from each request's tokens at list prices. Each run's transcript is saved, and its metrics are recomputed from it in tests.</li>
+    </ul>
+  </section>
+
+  <section class="rp-section" id="limits">
+    <h2>Limits and next steps</h2>
+    <ul class="rp-list">
+      <li>A small sample with one run per arm: a single task changing its outcome would change the first result, and almost every run resolved its task.</li>
+      <li>Narrow hidden tests: on t02, a reasonable fix in another place fails them.</li>
+      <li>netaddr's fixes are probably in the model's training data; both arms are affected.</li>
+      <li>Next: cut the kit's overhead on simple tasks and measure it on new tasks, run the onboarding Q&amp;A eval with a validated judge, and repeat runs on more tasks.</li>
+    </ul>
+  </section>
+
+  <p class="rp-foot">Built by Tomer Shulman with Claude Code. Every number on this page comes from the project's saved runs; Sources shows the dataset or calculation behind each one.</p>
+</div>
+
+<script>
+// Shared helpers: formats, marks, states, tooltips.
+window.rp = (() => {
+  const yes = (v) => v === true || v === 'true';
+  const num = (v) => Number(v);
+  const median = (values) => {
+    const s = values.map(Number).sort((a, b) => a - b);
+    const m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  };
+  const fmt = {
+    int: (v) => d3.format(',')(Math.round(num(v))),
+    num: (v) => d3.format(',~f')(num(v)),
+    usd4: (v) => '$' + num(v).toFixed(4),
+    usd2: (v) => '$' + num(v).toFixed(2),
+    sec: (v) => d3.format(',~f')(Math.round(num(v) * 10) / 10) + ' s',
+    k: (v) => Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 0}).format(num(v)),
+    f2: (v) => num(v).toFixed(2),
+    f3: (v) => num(v).toFixed(3),
+    text: (v) => String(v),
+  };
+  const signed = (f) => (v) => (num(v) > 0 ? '+' : '') + f(v);
+  const kit = () => dash.colors[0];
+  const vanilla = () => dash.colors[1];
+
+  const pick = (rows, el) => {
+    if (el.dataset.row !== undefined) return rows[Number(el.dataset.row)];
+    const where = (el.dataset.where || '').split('&').filter(Boolean).map((part) => part.split('=').map(decodeURIComponent));
+    return rows.find((r) => where.every(([k, v]) => String(r[k]) === v));
+  };
+
+  const failed = (el) => {
+    el.replaceChildren();
+    const line = document.createElement('div');
+    line.className = 'rp-failed';
+    line.textContent = 'Failed to load';
+    el.append(line);
+  };
+
+  // Show a state on a chart box: true when the data is ready to draw.
+  const ready = (el, data) => {
+    el.classList.toggle('dash-skeleton', data.status === 'loading');
+    if (data.status === 'ok') return true;
+    if (data.status === 'loading') el.replaceChildren();
+    else failed(el);
+    return false;
+  };
+
+  const fillMarks = () => {
+    document.querySelectorAll('.rp .rp-mark').forEach((el) => {
+      const data = dash.data(el.dataset.source);
+      el.classList.toggle('dash-skeleton', data.status === 'loading');
+      const row = data.status === 'ok' ? pick(data.data || [], el) : null;
+      const value = row ? row[el.dataset.field] : undefined;
+      el.textContent = value === undefined || value === null || value === '' ? '—' : (fmt[el.dataset.fmt] || fmt.text)(value);
+    });
+  };
+
+  const fillTable = (table, columns) => {
+    const data = dash.data(table.dataset.source);
+    const body = table.tBodies[0];
+    body.replaceChildren();
+    if (data.status !== 'ok') return;
+    for (const row of data.data || []) {
+      const tr = document.createElement('tr');
+      for (const [field, format, cls] of columns) {
+        const td = document.createElement('td');
+        td.textContent = format ? format(row[field], row) : String(row[field]);
+        if (cls) td.className = typeof cls === 'function' ? cls(row[field], row) : cls;
+        tr.append(td);
+      }
+      body.append(tr);
+    }
+  };
+
+  const tooltip = (box) => {
+    let tip = box.querySelector(':scope > .rp-tip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.className = 'rp-tip';
+      tip.hidden = true;
+      box.append(tip);
+    }
+    return {
+      show(event, head, lines) {
+        tip.replaceChildren();
+        const h = document.createElement('div');
+        h.className = 'rp-tip-head';
+        h.textContent = head;
+        tip.append(h);
+        for (const [color, text] of lines) {
+          const line = document.createElement('div');
+          if (color) {
+            const sw = document.createElement('span');
+            sw.className = 'rp-swatch';
+            sw.style.background = color;
+            line.append(sw);
+          }
+          line.append(document.createTextNode(text));
+          tip.append(line);
+        }
+        tip.hidden = false;
+        const rect = box.getBoundingClientRect();
+        const x = event.clientX - rect.left, y = event.clientY - rect.top;
+        const w = tip.offsetWidth, h2 = tip.offsetHeight;
+        tip.style.left = Math.max(0, Math.min(x + 12, rect.width - w)) + 'px';
+        tip.style.top = Math.max(0, y - h2 - 10) + 'px';
+      },
+      hide() { tip.hidden = true; },
+    };
+  };
+
+  // The width a label takes when drawn, for margins.
+  const textWidth = (svg, text, cls) => {
+    const t = svg.append('text').attr('class', cls || '').attr('font-size', 12).text(text);
+    const w = t.node().getComputedTextLength();
+    t.remove();
+    return w;
+  };
+
+  return {yes, num, median, fmt, signed, kit, vanilla, pick, failed, ready, fillMarks, fillTable, tooltip, textWidth};
+})();
+</script>
+
+<script>
+// Calculations: every derived number, worked out from the runs.
+dash.calc('arm_summary', {
+  inputs: ['test_runs'],
+  title: 'Results by arm',
+  description: 'For each arm: tasks resolved, and the median turns, cost and wall time per task.',
+  fn: (test_runs) => ['kit', 'vanilla'].map((arm) => {
+    const runs = test_runs.filter((r) => r.arm === arm);
+    const median = (key) => {
+      const s = runs.map((r) => Number(r[key])).sort((a, b) => a - b);
+      const m = s.length >> 1;
+      return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+    };
+    return {
+      arm,
+      resolved: runs.filter((r) => r.resolved === true || r.resolved === 'true').length,
+      tasks: runs.length,
+      median_turns: median('turns'),
+      median_cost_usd: median('cost_usd'),
+      median_wall_s: median('wall_s'),
+    };
+  }),
+});
+
+dash.calc('differences', {
+  inputs: ['test_runs'],
+  title: 'Kit minus vanilla',
+  description: 'For each metric: the median of the per-task differences (kit minus vanilla), and in how many tasks the kit was higher.',
+  fn: (test_runs) => {
+    const tasks = [...new Set(test_runs.map((r) => r.task))];
+    const value = (task, arm, key) => Number(test_runs.find((r) => r.task === task && r.arm === arm)[key]);
+    return ['turns', 'tokens', 'cost_usd', 'wall_s'].map((metric) => {
+      const diffs = tasks.map((t) => value(t, 'kit', metric) - value(t, 'vanilla', metric)).sort((a, b) => a - b);
+      const m = diffs.length >> 1;
+      return {
+        metric,
+        median_difference: diffs.length % 2 ? diffs[m] : (diffs[m - 1] + diffs[m]) / 2,
+        kit_higher: diffs.filter((d) => d > 0).length,
+        tasks: tasks.length,
+      };
+    });
+  },
+});
+
+dash.calc('paired', {
+  inputs: ['test_runs'],
+  title: 'Who resolved which task',
+  description: 'The tasks only the kit resolved, only vanilla resolved, and the counts both and neither resolved.',
+  fn: (test_runs) => {
+    const tasks = [...new Set(test_runs.map((r) => r.task))];
+    const ok = (task, arm) => {
+      const v = test_runs.find((r) => r.task === task && r.arm === arm).resolved;
+      return v === true || v === 'true';
+    };
+    return [{
+      kit_only: tasks.filter((t) => ok(t, 'kit') && !ok(t, 'vanilla')).join(', '),
+      vanilla_only: tasks.filter((t) => !ok(t, 'kit') && ok(t, 'vanilla')).join(', '),
+      both: tasks.filter((t) => ok(t, 'kit') && ok(t, 'vanilla')).length,
+      neither: tasks.filter((t) => !ok(t, 'kit') && !ok(t, 'vanilla')).length,
+    }];
+  },
+});
+
+dash.calc('costs', {
+  inputs: ['test_runs'],
+  title: 'Total cost of the runs',
+  description: 'All runs: the cost at list prices, and Claude Code\'s own unpriced estimate.',
+  fn: (test_runs) => [{
+    cost_usd: test_runs.reduce((sum, r) => sum + Number(r.cost_usd), 0),
+    cc_estimate_usd: test_runs.reduce((sum, r) => sum + Number(r.cc_estimate_usd), 0),
+  }],
+});
+
+dash.calc('kit_runs', {
+  inputs: ['test_runs'],
+  title: 'Kit runs',
+  description: 'The kit arm\'s runs: how many times each part of the kit was called.',
+  fn: (test_runs) => test_runs.filter((r) => r.arm === 'kit').map((r) => ({
+    task: r.task,
+    fix_issue_skill: Number(r.fix_issue_skill),
+    search: Number(r.search),
+    find_symbol: Number(r.find_symbol),
+    related_tests: Number(r.related_tests),
+    get_conventions: Number(r.get_conventions),
+    reviewer: Number(r.reviewer),
+  })),
+});
+
+dash.calc('per_task', {
+  inputs: ['test_runs'],
+  title: 'Per task, side by side',
+  description: 'Each task\'s kit and vanilla runs on one row.',
+  fn: (test_runs) => [...new Set(test_runs.map((r) => r.task))].map((task) => {
+    const k = test_runs.find((r) => r.task === task && r.arm === 'kit');
+    const v = test_runs.find((r) => r.task === task && r.arm === 'vanilla');
+    const said = (x) => (x === true || x === 'true' ? 'yes' : 'no');
+    return {
+      task,
+      kit_resolved: said(k.resolved),
+      vanilla_resolved: said(v.resolved),
+      kit_turns: Number(k.turns),
+      vanilla_turns: Number(v.turns),
+      kit_cost_usd: Number(k.cost_usd),
+      vanilla_cost_usd: Number(v.cost_usd),
+      kit_wall_s: Number(k.wall_s),
+      vanilla_wall_s: Number(v.wall_s),
+    };
+  }),
+});
+</script>
+
+<script>
+// Charts and tables, redrawn on every data or width change.
+(() => {
+  const {fmt, signed, kit, vanilla, ready, tooltip, textWidth} = window.rp;
+
+  const outcomes = () => {
+    const el = document.getElementById('chart-outcomes');
+    const data = dash.data('test_runs');
+    if (!ready(el, data)) return;
+    const rows = data.data;
+    const tasks = [...new Set(rows.map((r) => r.task))];
+    el.replaceChildren();
+    const grid = document.createElement('div');
+    grid.className = 'rp-outcomes';
+    grid.style.gridTemplateColumns = `max-content repeat(${tasks.length}, minmax(1.75rem, 1fr))`;
+    grid.append(document.createElement('span'));
+    for (const task of tasks) {
+      const head = document.createElement('span');
+      head.className = 'rp-col';
+      head.textContent = task;
+      grid.append(head);
+    }
+    for (const [arm, label, color] of [['kit', 'with the kit', kit()], ['vanilla', 'vanilla', vanilla()]]) {
+      const name = document.createElement('span');
+      name.className = 'rp-label';
+      name.textContent = label;
+      grid.append(name);
+      for (const task of tasks) {
+        const run = rows.find((r) => r.task === task && r.arm === arm);
+        const ok = window.rp.yes(run.resolved);
+        const cell = document.createElement('span');
+        cell.className = ok ? 'rp-cell' : 'rp-cell rp-miss';
+        if (ok) cell.style.background = color;
+        cell.textContent = ok ? '✓' : '✗';
+        cell.setAttribute('aria-label', `${task}, ${label}: ${ok ? 'resolved' : 'not resolved'}`);
+        grid.append(cell);
+      }
+    }
+    el.append(grid);
+  };
+
+  const dumbbell = (id, key, format) => {
+    const el = document.getElementById(id);
+    const data = dash.data('test_runs');
+    if (!ready(el, data)) return;
+    const rows = data.data;
+    const tasks = [...new Set(rows.map((r) => r.task))];
+    const value = (task, arm) => Number(rows.find((r) => r.task === task && r.arm === arm)[key]);
+    el.replaceChildren();
+    const width = Math.max(240, el.clientWidth);
+    const rowH = 24, top = 6, axisH = 24;
+    const height = top + tasks.length * rowH + axisH;
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${width} ${height}`);
+    const x0 = d3.scaleLinear([0, d3.max(rows, (r) => Number(r[key]))], [0, 1]).nice();
+    const ticks = x0.ticks(4);
+    const left = 6 + d3.max(tasks, (t) => textWidth(svg, t));
+    const right = 4 + textWidth(svg, format(ticks[ticks.length - 1])) / 2;
+    const x = d3.scaleLinear(x0.domain(), [left + 8, width - right]);
+    const y = (i) => top + i * rowH + rowH / 2;
+    const base = top + tasks.length * rowH;
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', top).attr('y2', base)
+      .attr('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('x', (d) => x(d)).attr('y', base + 16).attr('text-anchor', 'middle').attr('font-size', 12)
+      .attr('fill', 'var(--color-fg-muted)').text((d) => format(d));
+    const tip = tooltip(el);
+    tasks.forEach((task, i) => {
+      const k = value(task, 'kit'), v = value(task, 'vanilla');
+      const g = svg.append('g');
+      g.append('text').attr('x', 0).attr('y', y(i) + 4).attr('font-size', 12).attr('fill', 'var(--color-fg-muted)').text(task);
+      g.append('line').attr('x1', x(v)).attr('x2', x(k)).attr('y1', y(i)).attr('y2', y(i))
+        .attr('stroke', 'var(--cds-chart-muted)').attr('stroke-width', 2).attr('stroke-linecap', 'round');
+      g.append('circle').attr('cx', x(v)).attr('cy', y(i)).attr('r', 5).attr('fill', vanilla());
+      g.append('circle').attr('cx', x(k)).attr('cy', y(i)).attr('r', 5).attr('fill', kit());
+      g.append('rect').attr('x', 0).attr('y', y(i) - rowH / 2).attr('width', width).attr('height', rowH)
+        .attr('fill', 'transparent')
+        .on('mousemove', (event) => tip.show(event, task, [[kit(), `with the kit ${format(k)}`], [vanilla(), `vanilla ${format(v)}`]]))
+        .on('mouseleave', () => tip.hide());
+    });
+  };
+
+  const retrieval = () => {
+    const el = document.getElementById('chart-retrieval');
+    const data = dash.data('retrieval');
+    if (!ready(el, data)) return;
+    const rows = data.data;
+    el.replaceChildren();
+    const width = Math.max(260, el.clientWidth);
+    const height = 240, top = 22, bottom = 40, right = 8;
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${width} ${height}`);
+    const left = 10 + textWidth(svg, '1.0');
+    const x = d3.scaleBand(rows.map((r) => r.mode), [left, width - right]).padding(0.28);
+    const inner = d3.scaleBand(['recall_at_5', 'mrr_at_10'], [0, x.bandwidth()]).padding(0.12);
+    const y = d3.scaleLinear([0, 1], [height - bottom, top]);
+    const colors = {recall_at_5: dash.colors[0], mrr_at_10: 'var(--cds-chart-muted)'};
+    svg.append('g').selectAll('line').data(y.ticks(5)).join('line')
+      .attr('x1', left).attr('x2', width - right).attr('y1', (d) => y(d)).attr('y2', (d) => y(d))
+      .attr('stroke', 'var(--cds-chart-grid)').attr('stroke-width', 1);
+    svg.append('g').selectAll('text').data(y.ticks(5)).join('text')
+      .attr('x', left - 6).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').attr('font-size', 12)
+      .attr('fill', 'var(--color-fg-muted)').text((d) => d.toFixed(1));
+    const tip = tooltip(el);
+    for (const row of rows) {
+      const g = svg.append('g').attr('transform', `translate(${x(row.mode)},0)`);
+      for (const key of ['recall_at_5', 'mrr_at_10']) {
+        const v = Number(row[key]);
+        g.append('rect').attr('x', inner(key)).attr('y', y(v)).attr('width', inner.bandwidth())
+          .attr('height', y(0) - y(v)).attr('rx', 4).attr('fill', colors[key]);
+        g.append('text').attr('x', inner(key) + inner.bandwidth() / 2).attr('y', y(v) - 5)
+          .attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', 'var(--color-fg)')
+          .text(key === 'recall_at_5' ? fmt.f2(v) : fmt.f3(v));
+      }
+      const chosen = window.rp.yes(row.chosen);
+      g.append('text').attr('x', x.bandwidth() / 2).attr('y', height - bottom + 16).attr('text-anchor', 'middle')
+        .attr('font-size', 12).attr('font-weight', chosen ? 600 : 400).attr('fill', 'var(--color-fg)').text(row.mode);
+      if (chosen) {
+        g.append('text').attr('x', x.bandwidth() / 2).attr('y', height - bottom + 31).attr('text-anchor', 'middle')
+          .attr('font-size', 12).attr('fill', 'var(--color-fg-muted)').text('chosen');
+      }
+      g.append('rect').attr('x', 0).attr('y', top).attr('width', x.bandwidth()).attr('height', height - bottom - top)
+        .attr('fill', 'transparent')
+        .on('mousemove', (event) => tip.show(event, row.mode, [
+          [dash.colors[0], `recall@5 ${fmt.f2(row.recall_at_5)} (${row.hits_at_5} of ${row.questions})`],
+          ['var(--cds-chart-muted)', `MRR@10 ${fmt.f3(row.mrr_at_10)}`],
+        ]))
+        .on('mouseleave', () => tip.hide());
+    }
+  };
+
+  const LABELS = {turns: 'Turns', tokens: 'Tokens', cost_usd: 'Cost at list prices', wall_s: 'Wall time'};
+  const DIFF = {turns: signed(fmt.num), tokens: signed(fmt.k), cost_usd: signed(fmt.usd4), wall_s: signed(fmt.sec)};
+
+  const tables = () => {
+    const differences = document.getElementById('table-differences');
+    window.rp.fillTable(differences, [
+      ['metric', (v) => LABELS[v] || v],
+      ['median_difference', (v, row) => DIFF[row.metric](v), 'rp-num'],
+      ['kit_higher', fmt.int, 'rp-num'],
+      ['tasks', fmt.int, 'rp-num'],
+    ]);
+    differences.querySelectorAll('tbody tr').forEach((tr, i) => {
+      const rows = dash.data('differences').data || [];
+      if (rows[i]) tr.dataset.key = rows[i].metric;
+    });
+    const heat = (v) => `rp-num rp-heat-${Math.min(Number(v), 3)}`;
+    const count = (v) => (Number(v) ? fmt.int(v) : '–');
+    window.rp.fillTable(document.getElementById('table-usage'), [
+      ['task', null],
+      ['fix_issue_skill', count, heat],
+      ['search', count, heat],
+      ['find_symbol', count, heat],
+      ['related_tests', count, heat],
+      ['get_conventions', count, heat],
+      ['reviewer', count, heat],
+    ]);
+    window.rp.fillTable(document.getElementById('table-tasks'), [
+      ['task', null],
+      ['kit_resolved', null],
+      ['vanilla_resolved', null],
+      ['kit_turns', fmt.int, 'rp-num'],
+      ['vanilla_turns', fmt.int, 'rp-num'],
+      ['kit_cost_usd', fmt.usd4, 'rp-num'],
+      ['vanilla_cost_usd', fmt.usd4, 'rp-num'],
+      ['kit_wall_s', fmt.sec, 'rp-num'],
+      ['vanilla_wall_s', fmt.sec, 'rp-num'],
+    ]);
+    window.rp.fillTable(document.getElementById('table-checks'), [
+      ['check', null],
+      ['passed', fmt.int, 'rp-num'],
+      ['total', fmt.int, 'rp-num'],
+    ]);
+  };
+
+  const swatches = () => {
+    const root = document.querySelector('.rp');
+    root.style.setProperty('--rp-kit', kit());
+    document.querySelectorAll('.rp-kit-swatch, .rp-recall-swatch').forEach((s) => { s.style.background = kit(); });
+    document.querySelectorAll('.rp-vanilla-swatch').forEach((s) => { s.style.background = vanilla(); });
+    document.querySelectorAll('.rp-mrr-swatch').forEach((s) => { s.style.background = 'var(--cds-chart-muted)'; });
+  };
+
+  const parts = [
+    swatches,
+    window.rp.fillMarks,
+    outcomes,
+    () => dumbbell('chart-turns', 'turns', fmt.num),
+    () => dumbbell('chart-cost', 'cost_usd', (v) => '$' + Number(v).toFixed(3)),
+    () => dumbbell('chart-wall', 'wall_s', (v) => d3.format(',~f')(Number(v)) + ' s'),
+    retrieval,
+    tables,
+  ];
+
+  dash.onData(() => {
+    for (const part of parts) {
+      try { part(); } catch (error) { console.error(error); }
+    }
+  });
+})();
+</script>

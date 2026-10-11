@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="630" height="314" viewBox="0 0 630 314" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<title>Retrieval: recall@5 and MRR@10 by mode</title>
+<rect x="0" y="0" width="630" height="314" fill="#ffffff"/>
+<rect x="60" y="14" width="12" height="12" fill="#1f5f99"/>
+<text x="78" y="24" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">recall@5</text>
+<rect x="160" y="14" width="12" height="12" fill="#6b7a90"/>
+<text x="178" y="24" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">MRR@10</text>
+<path d="M60 250.0 H600" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="52" y="254.0" font-size="11" text-anchor="end" fill="#5b6472" font-weight="normal">0.0</text>
+<path d="M60 208.0 H600" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="52" y="212.0" font-size="11" text-anchor="end" fill="#5b6472" font-weight="normal">0.2</text>
+<path d="M60 166.0 H600" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="52" y="170.0" font-size="11" text-anchor="end" fill="#5b6472" font-weight="normal">0.4</text>
+<path d="M60 124.0 H600" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="52" y="128.0" font-size="11" text-anchor="end" fill="#5b6472" font-weight="normal">0.6</text>
+<path d="M60 82.0 H600" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="52" y="86.0" font-size="11" text-anchor="end" fill="#5b6472" font-weight="normal">0.8</text>
+<path d="M60 40.0 H600" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="52" y="44.0" font-size="11" text-anchor="end" fill="#5b6472" font-weight="normal">1.0</text>
+<rect class="bar" x="91.5" y="82.0" width="34" height="168.0" fill="#1f5f99"/>
+<text x="108.5" y="76.0" font-size="11" text-anchor="middle" fill="#1d2430" font-weight="normal">0.80</text>
+<rect class="bar" x="129.5" y="133.51" width="34" height="116.49" fill="#6b7a90"/>
+<text x="146.5" y="127.50999999999999" font-size="11" text-anchor="middle" fill="#1d2430" font-weight="normal">0.55</text>
+<text x="127.5" y="270" font-size="12" text-anchor="middle" fill="#1d2430" font-weight="700">bm25</text>
+<text x="127.5" y="286" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">chosen (ADR-013)</text>
+<rect class="bar" x="226.5" y="82.0" width="34" height="168.0" fill="#1f5f99"/>
+<text x="243.5" y="76.0" font-size="11" text-anchor="middle" fill="#1d2430" font-weight="normal">0.80</text>
+<rect class="bar" x="264.5" y="115.81" width="34" height="134.19" fill="#6b7a90"/>
+<text x="281.5" y="109.81" font-size="11" text-anchor="middle" fill="#1d2430" font-weight="normal">0.64</text>
+<text x="262.5" y="270" font-size="12" text-anchor="middle" fill="#1d2430" font-weight="normal">dense</text>
+<rect class="bar" x="361.5" y="73.6" width="34" height="176.4" fill="#1f5f99"/>
+<text x="378.5" y="67.6" font-size="11" text-anchor="middle" fill="#1d2430" font-weight="normal">0.84</text>
+<rect class="bar" x="399.5" y="119.11" width="34" height="130.89" fill="#6b7a90"/>
+<text x="416.5" y="113.11" font-size="11" text-anchor="middle" fill="#1d2430" font-weight="normal">0.62</text>
+<text x="397.5" y="270" font-size="12" text-anchor="middle" fill="#1d2430" font-weight="normal">hybrid</text>
+<rect class="bar" x="496.5" y="73.6" width="34" height="176.4" fill="#1f5f99"/>
+<text x="513.5" y="67.6" font-size="11" text-anchor="middle" fill="#1d2430" font-weight="normal">0.84</text>
+<rect class="bar" x="534.5" y="126.79" width="34" height="123.21" fill="#6b7a90"/>
+<text x="551.5" y="120.79" font-size="11" text-anchor="middle" fill="#1d2430" font-weight="normal">0.59</text>
+<text x="532.5" y="270" font-size="12" text-anchor="middle" fill="#1d2430" font-weight="normal">hybrid-mmr</text>
+<text x="60" y="306" font-size="11" text-anchor="start" fill="#5b6472" font-weight="normal">25 golden questions at netaddr d340feab54</text>
+</svg>

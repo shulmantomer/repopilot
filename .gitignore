@@ -30,3 +30,6 @@ CLAUDE.local.md
 Thumbs.db
 .idea/
 .vscode/
+
+# Office lock files (~$name.docx): written while a document is open, and they hold a user name
+~$*

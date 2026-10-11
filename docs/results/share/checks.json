@@ -1,0 +1,37 @@
+[
+  {
+    "check": "Test runs that ended normally",
+    "passed": 18,
+    "total": 18
+  },
+  {
+    "check": "Test runs with a clean audit",
+    "passed": 18,
+    "total": 18
+  },
+  {
+    "check": "Test task pairs whose sessions differ only by the kit",
+    "passed": 9,
+    "total": 9
+  },
+  {
+    "check": "Pilot task pairs whose sessions differ only by the kit",
+    "passed": 4,
+    "total": 4
+  },
+  {
+    "check": "Isolation smoke runs with every leak closed",
+    "passed": 2,
+    "total": 2
+  },
+  {
+    "check": "Kit smoke runs that passed (both MCP routes)",
+    "passed": 2,
+    "total": 2
+  },
+  {
+    "check": "claude plugin eval smoke runs that completed",
+    "passed": 1,
+    "total": 1
+  }
+]

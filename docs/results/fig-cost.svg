@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="348" viewBox="0 0 740 348" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<title>Cost at list prices (USD) per task, kit and vanilla (test-haiku)</title>
+<rect x="0" y="0" width="740" height="348" fill="#ffffff"/>
+<circle cx="70" cy="18" r="5" fill="#1f5f99"/>
+<text x="80" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">with the kit</text>
+<circle cx="180" cy="18" r="5" fill="#d0751f"/>
+<text x="190" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">vanilla</text>
+<path d="M70.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="70.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">$0</text>
+<path d="M280.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="280.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">$0.005</text>
+<path d="M490.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="490.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">$0.01</text>
+<path d="M700.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="700.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">$0.015</text>
+<text x="16" y="62.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t02</text>
+<path d="M350.39 58.0 H417.8" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="350.39" cy="58.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="417.8" cy="58.0" r="6" fill="#1f5f99"/>
+<text x="16" y="90.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t03</text>
+<path d="M190.25 86.0 H266.39" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="190.25" cy="86.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="266.39" cy="86.0" r="6" fill="#1f5f99"/>
+<text x="16" y="118.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t04</text>
+<path d="M201.21 114.0 H331.37" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="201.21" cy="114.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="331.37" cy="114.0" r="6" fill="#1f5f99"/>
+<text x="16" y="146.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t05</text>
+<path d="M222.5 142.0 H406.13" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="222.5" cy="142.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="406.13" cy="142.0" r="6" fill="#1f5f99"/>
+<text x="16" y="174.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t06</text>
+<path d="M394.24 170.0 H440.15" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="394.24" cy="170.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="440.15" cy="170.0" r="6" fill="#1f5f99"/>
+<text x="16" y="202.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t07</text>
+<path d="M324.1 198.0 H397.39" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="324.1" cy="198.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="397.39" cy="198.0" r="6" fill="#1f5f99"/>
+<text x="16" y="230.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t08</text>
+<path d="M228.72 226.0 H420.91" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="228.72" cy="226.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="420.91" cy="226.0" r="6" fill="#1f5f99"/>
+<text x="16" y="258.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t09</text>
+<path d="M245.9 254.0 H404.28" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="245.9" cy="254.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="404.28" cy="254.0" r="6" fill="#1f5f99"/>
+<text x="16" y="286.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t10</text>
+<path d="M380.88 282.0 H655.06" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="380.88" cy="282.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="655.06" cy="282.0" r="6" fill="#1f5f99"/>
+<text x="70" y="336" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">Cost at list prices (USD)</text>
+</svg>

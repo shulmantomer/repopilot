@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="348" viewBox="0 0 740 348" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<title>Turns per task, kit and vanilla (test-haiku)</title>
+<rect x="0" y="0" width="740" height="348" fill="#ffffff"/>
+<circle cx="70" cy="18" r="5" fill="#1f5f99"/>
+<text x="80" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">with the kit</text>
+<circle cx="180" cy="18" r="5" fill="#d0751f"/>
+<text x="190" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">vanilla</text>
+<path d="M70.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="70.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">0</text>
+<path d="M196.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="196.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">5</text>
+<path d="M322.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="322.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">10</text>
+<path d="M448.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="448.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">15</text>
+<path d="M574.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="574.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">20</text>
+<path d="M700.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="700.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">25</text>
+<text x="16" y="62.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t02</text>
+<path d="M322.0 58.0 H523.6" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="322.0" cy="58.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="523.6" cy="58.0" r="6" fill="#1f5f99"/>
+<text x="16" y="90.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t03</text>
+<path d="M221.2 86.0 H296.8" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="221.2" cy="86.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="296.8" cy="86.0" r="6" fill="#1f5f99"/>
+<text x="16" y="118.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t04</text>
+<path d="M221.2 114.0 H372.4" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="221.2" cy="114.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="372.4" cy="114.0" r="6" fill="#1f5f99"/>
+<text x="16" y="146.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t05</text>
+<path d="M196.0 142.0 H397.6" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="196.0" cy="142.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="397.6" cy="142.0" r="6" fill="#1f5f99"/>
+<text x="16" y="174.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t06</text>
+<path d="M271.6 170.0 H372.4" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="271.6" cy="170.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="372.4" cy="170.0" r="6" fill="#1f5f99"/>
+<text x="16" y="202.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t07</text>
+<path d="M347.2 198.0 H473.2" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="347.2" cy="198.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="473.2" cy="198.0" r="6" fill="#1f5f99"/>
+<text x="16" y="230.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t08</text>
+<path d="M246.4 226.0 H473.2" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="246.4" cy="226.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="473.2" cy="226.0" r="6" fill="#1f5f99"/>
+<text x="16" y="258.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t09</text>
+<path d="M246.4 254.0 H422.8" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="246.4" cy="254.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="422.8" cy="254.0" r="6" fill="#1f5f99"/>
+<text x="16" y="286.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t10</text>
+<path d="M347.2 282.0 H700.0" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="vanilla" cx="347.2" cy="282.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="700.0" cy="282.0" r="6" fill="#1f5f99"/>
+<text x="70" y="336" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">Turns</text>
+</svg>

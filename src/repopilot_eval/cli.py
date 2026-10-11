@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from repopilot_eval import kitsmoke, qasmoke, smoke
+from repopilot_eval import analysis, charts, kitsmoke, qasmoke, smoke, writeup
 from repopilot_eval.agentenv import (
     AGENT_VENV,
     REQUIREMENTS,
@@ -788,6 +788,48 @@ def _qa_smoke_results(root: Path, work: Path) -> int:
     return 0 if aggregate is not None else 1
 
 
+def cmd_final_report(args, root: Path, cands: Candidates) -> int:
+    """docs/results from committed data alone: results.json and the charts (Phase 4)."""
+    path = analysis.write_results(root)
+    results = json.loads(path.read_text(encoding="utf-8"))
+    for chart in charts.write_charts(results, root / analysis.RESULTS_DIR):
+        print(f"wrote {chart.relative_to(root)}")
+    for dataset in analysis.write_share_datasets(results, root / analysis.SHARE_DIR):
+        print(f"wrote {dataset.relative_to(root)}")
+    for name, check in results["equivalence"].items():
+        verdict = "equivalent" if not check["unexpected"] and not check["problems"] else "NOT"
+        print(f"arm equivalence, {name}: {check['pairs']} pairs, {verdict}")
+        for task, found in {**check["unexpected"], **check["problems"]}.items():
+            print(f"  {task}: {'; '.join(found)}")
+    print(f"wrote {path.relative_to(root)}")
+    ok = all(not c["unexpected"] and not c["problems"] for c in results["equivalence"].values())
+    return 0 if ok else 1
+
+
+def cmd_writeup(args, root: Path, cands: Candidates) -> int:
+    """The Word draft: WRITEUP.md filled from results.json, pandoc, then a Word pass."""
+    results_path = root / analysis.RESULTS_DIR / analysis.RESULTS_FILE
+    results = json.loads(results_path.read_text(encoding="utf-8"))
+    work = root / writeup.WORK
+    work.mkdir(parents=True, exist_ok=True)
+    print(f"figures: {len(writeup.render_figures(root, work / 'png'))} PNGs from docs/results")
+    source = (root / writeup.SOURCE).read_text(encoding="utf-8")
+    filled = work / "WRITEUP.md"
+    filled.write_bytes(writeup.fill(source, results, figures=Path("png")).encode("utf-8"))
+    raw = work / "raw.docx"
+    writeup.run_pandoc(filled, raw)
+    draft = root / writeup.DRAFT
+    print(f"Word pass: {writeup.run_word_pass(raw, draft, work / 'check.pdf')}")
+    writeup.set_authors(draft)
+    problems = writeup.docx_problems(draft, home=Path.home())
+    for problem in problems:
+        print(f"problem: {problem}")
+    print(
+        f"wrote {draft.relative_to(root)}; layout check: {(work / 'check.pdf').relative_to(root)}"
+    )
+    return 1 if problems else 0
+
+
 def _print_smoke_report(root: Path, report: dict) -> int:
     json_path, md_path = smoke.write_results(root, report)
     results = {name: session["checks"] for name, session in report["sessions"].items()}
@@ -816,6 +858,8 @@ COMMANDS = {
     "kit-lint": cmd_kit_lint,
     "kit-smoke": cmd_kit_smoke,
     "qa-smoke": cmd_qa_smoke,
+    "final-report": cmd_final_report,
+    "writeup": cmd_writeup,
     "eval-run": cmd_eval_run,
     "eval-report": cmd_eval_report,
 }
@@ -919,6 +963,10 @@ def build_parser() -> argparse.ArgumentParser:
     eval_report.add_argument(
         "--reaudit", action="store_true", help="audit each saved run again from its raw logs first"
     )
+    commands.add_parser(
+        "final-report", help="rebuild docs/results (results.json, charts) from committed data"
+    )
+    commands.add_parser("writeup", help="build the Word draft of the write-up (pandoc and Word)")
 
     kit_smoke = commands.add_parser("kit-smoke", help="the kit smoke test (one agent run)")
     kit_smoke.add_argument("--task", default="netaddr-d01", help="dev task whose base to use")

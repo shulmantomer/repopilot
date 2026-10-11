@@ -2,40 +2,71 @@
 
 A Claude Code kit that a team drops into a repository so Claude Code works like an engineer who
 already knows the codebase, its history and the team's conventions. It comes with the evals
-that show whether it actually helps.
+that test whether it actually helps.
 
-> **Status:** under construction (phase 1). The bug-fix eval's task set is frozen
-> as `tasks-v1`, with a pre-registered [protocol](eval/PROTOCOL.md). See the
-> [Phase 1 plan](docs/plans/01-phase1-plan.md) and the [development log](docs/DEVLOG.md).
+> **Status:** evaluated under a pre-registered protocol. The write-up is
+> [docs/writeup/](docs/writeup/) (a Word draft, built from `WRITEUP.md`); every number in it
+> comes from [docs/results/results.json](docs/results/results.json).
 
-## What's planned
-- **`repo-knowledge` MCP server:** hybrid retrieval (BM25 plus embeddings, fused with RRF) over
-  code (AST chunks with exact line ranges), docs and git history, plus `find_symbol`,
-  `related_tests` and `get_conventions`.
-- **Claude Code plugin:** `onboard`, `fix-issue` and `review` skills, a read-only reviewer
-  subagent, and a commit guard that blocks commits containing secrets or failing tests.
-- **Evals:**
+## What's in it
+- **The `repo-knowledge` MCP server** (`src/repopilot/`, standard-library Python): BM25 search
+  over code chunks with exact line ranges, tests, docs, configs and the git history reachable
+  from HEAD, plus `find_symbol`, `related_tests` and `get_conventions`. Answers cite
+  `path:lines` or commits.
+- **The plugin** (`plugin/`, tagged `kit-v1`): the `fix-issue`, `onboard` and `review` skills, a
+  read-only reviewer agent, a session-context hook, and a commit guard that blocks commits
+  containing secrets or failing related tests.
+- **The evals** (`src/repopilot_eval/`, `eval/`):
   - a SWE-bench-style bug-fix eval on real [netaddr](https://github.com/netaddr/netaddr) fixes,
-    graded with the fixes' own hidden tests, comparing vanilla Claude Code with Claude Code
-    plus RepoPilot, run headless;
-  - a retrieval eval (recall@5 and MRR) on a golden question set;
-  - an onboarding Q&A eval scored by an LLM judge that is validated against manual grades.
+    graded by the fixes' own hidden tests, with vanilla Claude Code against Claude Code plus
+    RepoPilot, run headless under an isolation recipe ([protocol](eval/PROTOCOL.md));
+  - a retrieval eval (recall@5, MRR@10) on a frozen golden question set;
+  - smoke tests for isolation, the kit over both MCP routes, and `claude plugin eval`.
+
+## Results, in brief
+On 9 test tasks with one run per arm (Claude Code 2.1.283, `claude-haiku-5-5`):
+- **More tasks resolved with the kit: holds in this sample, by one task.** The kit resolved 9 of
+  9 and vanilla 8 of 9. The difference is t02, where the hidden tests check functions that
+  vanilla's reasonable fix left unchanged.
+- **Cheaper and better aimed with the kit: rejected.** The kit took more turns, money and time in
+  every task.
+- **Retrieval:** BM25 is the default (ADR-013), because hybrid search didn't gain the two
+  questions the rule required.
+- **Checks:** every run's audit is clean, and the two arms' sessions differ only by the kit.
+
+The details, caveats and charts are in the write-up and [docs/results/](docs/results/).
 
 ## Development setup (Windows)
 ```powershell
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
-.venv\Scripts\pytest.exe
+.venv\Scripts\pytest.exe -m "not network"
 ```
 On Linux or macOS, create the venv with Python 3.12 and use `.venv/bin/` instead.
+
+## Rebuilding the results and the write-up
+```powershell
+.venv\Scripts\python.exe -m repopilot_eval final-report
+.venv\Scripts\python.exe -m repopilot_eval writeup
+```
+- `final-report` rebuilds `docs/results/` (`results.json`, the charts, the share page's datasets)
+  from the committed runs, and reruns the arm-equivalence check. A test checks that the committed
+  files match a rebuild.
+- `writeup` builds the Word draft with pandoc and Microsoft Word.
+- New agent runs (`eval-run`, `kit-smoke`, `qa-smoke`) need the pinned Claude Code and an
+  explicit OK; see [CLAUDE.md](CLAUDE.md).
 
 ## Repository layout
 | Path | Contents |
 |---|---|
-| `src/repopilot/` | the kit (from Phase 2) |
-| `src/repopilot_eval/` | eval harness: task builder, grader, runners |
+| `src/repopilot/` | the kit's MCP server, indexers and retrieval |
+| `plugin/` | the Claude Code plugin: skills, the reviewer agent, the hooks, `.mcp.json` |
+| `src/repopilot_eval/` | the eval harness: task builder, grader, runner, audit, metrics, analysis, write-up |
 | `tests/` | unit and integration tests |
-| `eval/` | bug-fix eval: frozen tasks, test environment pins, [protocol](eval/PROTOCOL.md) |
+| `eval/` | the frozen tasks, the [protocol](eval/PROTOCOL.md), every run, the golden set, the smoke tests |
+| `docs/results/` | `results.json`, the charts and the share page's datasets |
+| `docs/writeup/` | the write-up's source and its Word draft |
+| `docs/DEMO.md` | a runbook for recording the demo |
 | `docs/plans/` | approved plans, one per component |
 | `docs/DEVLOG.md` | prompts, what was built, what went wrong, decisions |
 | `docs/decisions.md` | architecture decision records |
