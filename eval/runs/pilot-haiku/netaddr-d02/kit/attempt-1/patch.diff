@@ -1,0 +1,38 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index d1232eb8bd33367a9049c80cd60e62322ea658ea..9e13b29c8e1ff5a3fb7de960301e2f6c11f66d6f 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -151,7 +151,7 @@ class BaseIP(object):
+         if self._module.version == 4:
+             return self in IPV4_LOOPBACK
+         elif self._module.version == 6:
+-            return self == IPV6_LOOPBACK
++            return self in IPV6_LOOPBACK
+ 
+     def is_private(self):
+         """
+@@ -1949,7 +1949,7 @@ IPV4_RESERVED = (
+ #-----------------------------------------------------------------------------
+ #   Cached IPv6 address range lookups.
+ #-----------------------------------------------------------------------------
+-IPV6_LOOPBACK = IPAddress('::1')
++IPV6_LOOPBACK = IPNetwork('::1/128')
+ 
+ IPV6_PRIVATE = (
+     IPNetwork('fc00::/7'),  #   Unique Local Addresses (ULA)
+diff --git a/netaddr/tests/ip/test_ip_categories.py b/netaddr/tests/ip/test_ip_categories.py
+index 3aa0652bb80d25445d3d7a85ce98ed26d3079d69..158d16e6b9ade4b4016c76743aebe4b916027cc8 100644
+--- a/netaddr/tests/ip/test_ip_categories.py
++++ b/netaddr/tests/ip/test_ip_categories.py
+@@ -1,4 +1,4 @@
+-from netaddr import IPAddress
++from netaddr import IPAddress, IPNetwork
+ 
+ 
+ def test_is_unicast():
+@@ -50,3 +50,5 @@ def test_is_hostmask():
+ def test_is_loopback():
+     assert IPAddress('127.0.0.1').is_loopback()
+     assert IPAddress('::1').is_loopback()
++    assert IPNetwork('::1/128').is_loopback()
++    assert IPNetwork('127.10.0.0/16').is_loopback()

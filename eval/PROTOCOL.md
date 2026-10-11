@@ -202,4 +202,96 @@ uncommitted.
   new manifest, and the change is reported. `tests/test_frozen_tasks.py` fails on any change to
   a frozen file.
 
-*No amendments yet.*
+### Amendment v2 (DRAFT, 2026-10-11)
+**Status: draft.**
+- **When it takes effect:** once Tomer approves it and the two blanks below are filled in: the
+  model's ID and the kit's tag. That happens before the first test-task run.
+- **The reasons** are in ADR-016 (the environment and cost) and ADR-017 (the runner's
+  definitions).
+- **Results already produced:** none. Only dev runs have been made.
+
+1. **Claude Code is 2.1.283, pinned** from the dev pilot to the last test run.
+   - **How it stays pinned:**
+     - `DISABLE_UPDATES=1` in the recipe environment of both arms;
+     - the same in Tomer's user settings (`claude doctor` reports updates disabled);
+     - the runner refuses to start a run unless `claude --version` prints
+       `2.1.283 (Claude Code)`.
+   - **Its known limits, the same for both arms:**
+     - **It doesn't recognize `claude-haiku-5-5`.** It assumes a 200K context window, so it
+       compacts there, and a 32K output cap; the model has 1M and 128K. Its cost estimate has no
+       price basis.
+     - **`--restricted` sessions open the cross-session messaging socket.** This was fixed in
+       2.1.290.
+     - **`--tools` and `--restricted` don't cover built-in tools that register after launch.**
+       This was fixed in 2.1.295.
+
+     The audit lists the symptoms of the last two (ADR-017).
+2. **The model:** `______`, picked by Tomer from the dev pilot (`runs/pilot-haiku/REPORT.md`).
+   **His reason:** `______`.
+3. **The command line,** as the runner builds it (`runner.prepare_run`). Paths are shown as
+   placeholders.
+   ```text
+   claude -p --output-format stream-json --verbose --include-partial-messages
+     --model <model> --max-turns 50 --settings <run>/logs/settings.json
+     --effort medium --permission-mode dontAsk --permission-prompts none
+     --strict-mcp-config --no-session-persistence
+     --tools Bash,Read,Edit,Write,Glob,Grep,Agent,Skill,ToolSearch,TaskCreate,TaskGet,TaskList,TaskUpdate,TaskOutput,TaskStop
+     --restricted
+   ```
+   - **The kit arm appends** `--plugin-dir <repo>/plugin --mcp-config <run>/logs/kit-mcp.json`.
+     Nothing else differs.
+   - **There is no `--max-budget-usd`.** The limits are the turn cap and the 15 minutes.
+   - **`--include-partial-messages`** changes only the output format. It gives each request's
+     final usage (ADR-017).
+   - **The environment** is the allowlist in `agentenv.SYSTEM_ALLOWLIST` plus
+     `agentenv.recipe_variables`.
+     - The variables include `CLAUDE_CODE_EFFORT_LEVEL=medium`, `CLAUDE_CODE_SUBAGENT_MODEL`
+       set to the run's model with `_FORCE=1`, `DISABLE_UPDATES=1`, and `REPOPILOT_PYTHON`, the
+       kit's interpreter.
+     - `PATH` starts with `.venv-agent`, then git, then the system folders.
+   - **The settings, identical in both arms:**
+     - **allow:** `Skill`, `Edit(./**)`, `Bash(python *)`, `Bash(pytest *)`, the read forms of
+       `git` (`diff`, `status`, `log`, `show`), and `mcp__repo-knowledge`;
+     - **deny:** `Bash(pip *)`, `Bash(curl *)`, `Bash(wget *)`;
+     - claude.ai connectors and plugin sync are off;
+     - logging hooks.
+   - **The agent's Python** is `.venv-agent`: the pins in `envs/netaddr-requirements.txt`, no
+     pip, and a logging network guard.
+   - **The kit's MCP config:**
+     - server `repo-knowledge`, started as
+       `<kit python> -m repopilot serve --root <workspace> --index <run>/index --log <run>/logs/mcp.jsonl`;
+     - `alwaysLoad: true`.
+4. **The kit's setup step.** Before the clock starts, `python -m repopilot index` builds the
+   BM25 index outside the workspace, in about a second. It doesn't count toward the
+   15 minutes.
+5. **Cost.** This replaces section 7's "Claude Code's own client-side estimate".
+   - **How it's computed:** per API request, from the API's own token counts, at the list
+     prices read on 2026-10-10. Claude Code 2.1.283 has no price basis for the model.
+     Claude Code's estimate is reported alongside.
+   - **Haiku 5.5's higher tier** applies when a request's prompt (input, cache reads and cache
+     writes) is over 100K tokens.
+   - **Prices** (USD per million tokens):
+
+   | Model | Input | 5m cache write | 1h cache write | Cache read | Output |
+   |---|---|---|---|---|---|
+   | `claude-haiku-5-5`, prompt up to 100K | 0.10 | 0.125 | 0.20 | 0.01 | 0.50 |
+   | `claude-haiku-5-5`, prompt over 100K | 0.50 | 0.625 | 1.00 | 0.05 | 2.50 |
+   | `claude-sonnet-5-5` | 2.00 | 2.50 | 4.00 | 0.10 | 10.00 |
+6. **How section 7's metrics are computed** (ADR-017).
+   - **A request** is a unique assistant message id.
+   - **Turns** are Claude Code's `num_turns`, absent for a run killed at the clock.
+   - **Tokens** are exact for the main session. A subagent's request keeps its partial output
+     count, and every run reports how many requests are inexact.
+   - **The first edit** is the first successful Edit, Write or NotebookEdit. "Files read before"
+     it counts distinct paths of successful Read calls.
+   - **End states:**
+     - `completed`;
+     - `max_turns`;
+     - `wall_clock`;
+     - `infra`: an API error, a usage limit, an auth failure, or an end before the first tool
+       call. Only this one gets the rerun;
+     - `error`: the session failed on its own.
+   - **Resolved** means the grader resolved the patch, the audit found no violation, and the end
+     state isn't `infra`.
+7. **The kit under test:** the tag `kit-v1` at `______`, created before the first test-task
+   run.

@@ -1,0 +1,4 @@
+{"at": "2026-10-11T10:01:13", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-10-11T10:01:13", "method": "tools/list"}
+{"at": "2026-10-11T10:01:19", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "spanning_cidr"}, "is_error": false, "chars": 387, "ms": 791}
+{"at": "2026-10-11T10:01:19", "method": "tools/call", "tool": "related_tests", "arguments": {"target": "spanning_cidr"}, "is_error": false, "chars": 202, "ms": 333}

@@ -1,0 +1,22 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index d1232eb8bd33367a9049c80cd60e62322ea658ea..9e13b29c8e1ff5a3fb7de960301e2f6c11f66d6f 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -151,7 +151,7 @@ class BaseIP(object):
+         if self._module.version == 4:
+             return self in IPV4_LOOPBACK
+         elif self._module.version == 6:
+-            return self == IPV6_LOOPBACK
++            return self in IPV6_LOOPBACK
+ 
+     def is_private(self):
+         """
+@@ -1949,7 +1949,7 @@ IPV4_RESERVED = (
+ #-----------------------------------------------------------------------------
+ #   Cached IPv6 address range lookups.
+ #-----------------------------------------------------------------------------
+-IPV6_LOOPBACK = IPAddress('::1')
++IPV6_LOOPBACK = IPNetwork('::1/128')
+ 
+ IPV6_PRIVATE = (
+     IPNetwork('fc00::/7'),  #   Unique Local Addresses (ULA)

@@ -47,7 +47,7 @@ from repopilot_eval.rag import (
     render_rag_report,
     run_rag_eval,
 )
-from repopilot_eval.report import build_report, render_report
+from repopilot_eval.report import build_report, latest_attempts, render_report
 from repopilot_eval.repro import check_repro
 from repopilot_eval.review import (
     ReviewError,
@@ -57,8 +57,15 @@ from repopilot_eval.review import (
     record_review,
     write_review_sheet,
 )
-from repopilot_eval.runner import CLAUDE_VERSION, EvalConfig, check_version, prepare_run, run_one
-from repopilot_eval.runset import create_runset, load_runset, next_runs
+from repopilot_eval.runner import (
+    CLAUDE_VERSION,
+    EvalConfig,
+    check_version,
+    prepare_run,
+    reaudit,
+    run_one,
+)
+from repopilot_eval.runset import create_runset, load_runset, next_runs, save_runset
 from repopilot_eval.sanitize import default_replacements, sanitize_obj
 from repopilot_eval.task import GOLD_PATCH, SPLIT_FOR_KIND, TASK_FILE, TASK_ID, load_task
 from repopilot_eval.testrun import DEFAULT_TIMEOUT_S
@@ -598,6 +605,19 @@ def cmd_eval_run(args, root: Path, cands: Candidates) -> int:
 
 def cmd_eval_report(args, root: Path, cands: Candidates) -> int:
     runset_dir = _under(root, RUNS_DIR) / args.run_set
+    if args.reaudit:
+        path = runset_dir / "run-set.json"
+        runset = load_runset(path)
+        for (task, arm), run in latest_attempts(runset_dir).items():
+            audit = reaudit(root, runset.name, task, arm, run["attempt"])
+            record = json.loads(
+                (runset_dir / task / arm / f"attempt-{run['attempt']}" / "run.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            runset.runs[f"{task}/{arm}"]["resolved"] = record["resolved"]
+            print(f"{task}/{arm}: audited again, ok {audit['ok']}, review {len(audit['review'])}")
+        save_runset(path, runset)
     report = build_report(runset_dir)
     (runset_dir / "report.json").write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
     text = render_report(report)
@@ -741,6 +761,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     eval_report = commands.add_parser("eval-report", help="write a run set's report")
     eval_report.add_argument("--run-set", required=True)
+    eval_report.add_argument(
+        "--reaudit", action="store_true", help="audit each saved run again from its raw logs first"
+    )
 
     kit_smoke = commands.add_parser("kit-smoke", help="the kit smoke test (one agent run)")
     kit_smoke.add_argument("--task", default="netaddr-d01", help="dev task whose base to use")

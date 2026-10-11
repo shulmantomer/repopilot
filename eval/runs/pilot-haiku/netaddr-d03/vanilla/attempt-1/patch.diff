@@ -1,0 +1,77 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 9e13b29c8e1ff5a3fb7de960301e2f6c11f66d6f..4b3c75ec001c93fd3bd32f82a383630cd78be614 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -1012,13 +1012,10 @@ class IPNetwork(BaseIP, IPListMixin):
+     def broadcast(self):
+         """The broadcast address of this `IPNetwork` object.
+ 
+-        .. warning::
+-
+-            The next release (0.9.0) will contain a backwards incompatible change
+-            connected to handling of RFC 6164 IPv6 addresses (/127 and /128 subnets).
+-            ``broadcast`` will be ``None`` when dealing with those networks.
++        ``broadcast`` is ``None`` for IPv4 /31 and /32 networks (RFC 3021) and
++        for IPv6 /127 and /128 networks (RFC 6164).
+         """
+-        if self._module.version == 4 and (self._module.width - self._prefixlen) <= 1:
++        if (self._module.width - self._prefixlen) <= 1:
+             return None
+         else:
+             return IPAddress(self._value | self._hostmask_int, self._module.version)
+@@ -1325,14 +1322,8 @@ class IPNetwork(BaseIP, IPListMixin):
+           report in a manner per RFC 3021
+ 
+         - for IPv6, only the unspecified address '::' or Subnet-Router anycast \
+-          address (first address in the network) is excluded.
+-
+-        .. warning::
+-
+-            The next release (0.9.0) will contain a backwards incompatible change
+-            connected to handling of RFC 6164 IPv6 addresses (/127 and /128 subnets).
+-            When iterating ``IPNetwork`` and ``IPNetwork.iter_hosts()`` the first
+-            addresses in the networks will no longer be excluded.
++          address (first address in the network) is excluded. /127 and /128 \
++          networks report all their addresses per RFC 6164.
+ 
+         :return: an IPAddress iterator
+         """
+@@ -1348,6 +1339,11 @@ class IPNetwork(BaseIP, IPListMixin):
+                 it_hosts = iter_iprange(
+                         IPAddress(self.first, self._module.version),
+                         IPAddress(self.last, self._module.version))
++        elif self._prefixlen >= 127:
++            #   IPv6 /127 and /128 logic (RFC 6164).
++            it_hosts = iter_iprange(
++                IPAddress(self.first, self._module.version),
++                IPAddress(self.last, self._module.version))
+         else:
+             #   IPv6 logic.
+             # RFC 4291 section 2.6.1 says that the first IP in the network is
+diff --git a/netaddr/tests/ip/test_ip_v4.py b/netaddr/tests/ip/test_ip_v4.py
+index f482d6dd44f4c14040e9d81f0bc1a23d67dd07bf..81deb22bc03493b559e22cbe2f87452f0b378959 100644
+--- a/netaddr/tests/ip/test_ip_v4.py
++++ b/netaddr/tests/ip/test_ip_v4.py
+@@ -261,7 +261,7 @@ def test_iterhosts_v4():
+     ]
+ 
+     assert list(IPNetwork("1234::/128")) == [IPAddress('1234::')]
+-    assert list(IPNetwork("1234::/128").iter_hosts()) == []
++    assert list(IPNetwork("1234::/128").iter_hosts()) == [IPAddress('1234::')]
+     assert list(IPNetwork("192.168.0.0/31").iter_hosts()) == [IPAddress('192.168.0.0'),IPAddress('192.168.0.1')]
+     assert list(IPNetwork("192.168.0.0/32").iter_hosts()) == [IPAddress('192.168.0.0')]
+ 
+@@ -513,9 +513,10 @@ def test_rfc3021_subnets():
+     assert IPNetwork('192.0.2.0/32').broadcast is None
+     assert list(IPNetwork('192.0.2.0/32').iter_hosts()) == [IPAddress('192.0.2.0')]
+ 
+-    # IPv6 must not be affected
+-    assert IPNetwork('abcd::/127').broadcast is not None
+-    assert IPNetwork('abcd::/128').broadcast is not None
++    # RFC 6164: IPv6 /127 and /128 have no broadcast
++    assert IPNetwork('abcd::/127').broadcast is None
++    assert IPNetwork('abcd::/128').broadcast is None
++    assert list(IPNetwork('abcd::/127').iter_hosts()) == [IPAddress('abcd::'), IPAddress('abcd::1')]
+ 
+ 
+ def test_ipnetwork_change_prefixlen():

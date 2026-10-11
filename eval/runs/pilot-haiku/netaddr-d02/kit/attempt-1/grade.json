@@ -1,0 +1,16 @@
+{
+  "task_id": "netaddr-d02",
+  "label": "pilot-haiku-kit-1",
+  "resolved": true,
+  "reason": null,
+  "run_status": "ok",
+  "duration_s": 3.36,
+  "f2p_failed": [],
+  "p2p_failed": [],
+  "touched_tests": [
+    "netaddr/tests/ip/test_ip_categories.py"
+  ],
+  "touched_hidden": [],
+  "touched_protected": [],
+  "network_attempts": 0
+}

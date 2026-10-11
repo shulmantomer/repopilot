@@ -25,6 +25,7 @@ from repopilot_eval.runpaths import is_inside, resolve_in, to_path
 
 PATH_KEYS = ("file_path", "path", "notebook_path")
 PSEUDO_FILES = {"/dev/null", "/dev/stdin", "/dev/stdout", "/dev/stderr"}
+SKILL_PREFIX = "Base directory for this skill:"  # how Claude Code 2.1.283 injects a skill's text
 _REDIRECTION = re.compile(r"^\d*[<>]+&?")
 _GLOB_CHARS = re.compile(r"[*?\[]")
 
@@ -63,17 +64,27 @@ def _bash_items(command: str, ws: Path) -> list[dict]:
     return items
 
 
-def _inbound_texts(events: Sequence[dict]) -> list[str]:
-    texts = []
+def _user_texts(events: Sequence[dict]) -> list[tuple[str, str]]:
+    """(kind, text) of user messages that aren't tool results.
+
+    Claude Code injects a skill's text as a synthetic user message that starts with
+    ``SKILL_PREFIX``; that one is expected and left out. Any other synthetic message is listed,
+    and so is every message Claude Code didn't mark as its own.
+    """
+    found = []
     for event in events:
         if event.get("type") != "user":
             continue
         content = (event.get("message") or {}).get("content")
-        if isinstance(content, str):
-            texts.append(content)
-        elif isinstance(content, list):
-            texts += [str(b.get("text", "")) for b in content if b.get("type") == "text"]
-    return texts
+        texts = [content] if isinstance(content, str) else []
+        if isinstance(content, list):
+            texts = [str(b.get("text", "")) for b in content if b.get("type") == "text"]
+        synthetic = bool(event.get("isSynthetic"))
+        for text in texts:
+            if synthetic and text.startswith(SKILL_PREFIX):
+                continue
+            found.append(("synthetic-message" if synthetic else "inbound-message", text))
+    return found
 
 
 def audit_run(
@@ -117,8 +128,8 @@ def audit_run(
             review += [{"tool": "Bash", **item} for item in _bash_items(command, ws)]
     for entry in network_log:
         violations.append({"kind": "network", "tool": None, "detail": json.dumps(entry)[:200]})
-    for text in _inbound_texts(events):
-        review.append({"kind": "inbound-message", "tool": None, "detail": text[:200]})
+    for kind, text in _user_texts(events):
+        review.append({"kind": kind, "tool": None, "detail": text[:200]})
     return {
         "ok": not violations,
         "violations": violations,

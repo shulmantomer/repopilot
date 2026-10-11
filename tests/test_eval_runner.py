@@ -16,6 +16,7 @@ from repopilot_eval.runner import (
     EvalConfig,
     VersionMismatch,
     build_prompt,
+    reaudit,
     run_one,
 )
 from repopilot_eval.runset import create_runset, load_runset
@@ -123,6 +124,37 @@ def test_both_arms_run_end_to_end_and_are_graded_audited_and_saved(calc_task, tm
     assert kit["kit_index"].startswith("indexed ")
     assert "--plugin-dir" not in vanilla["command"] and vanilla["kit_index"] is None
     assert read_json(kit_dir / "metrics.json")["kit"]["mcp_calls"] == {"search": 1}
+
+
+def test_a_saved_run_can_be_audited_again_from_its_raw_logs(tmp_path):
+    root = tmp_path / "root"
+    raw = root / ".work" / "eval" / "rs" / "calc-d01" / "kit" / "attempt-1"
+    (raw / "logs").mkdir(parents=True)
+    (raw / "ws").mkdir()
+    skill = {
+        "type": "user",
+        "isSynthetic": True,
+        "message": {"content": [{"type": "text", "text": "Base directory for this skill: x"}]},
+    }
+    (raw / "logs" / "stream.jsonl").write_text(json.dumps(skill) + "\n", encoding="utf-8")
+    saved = root / "eval" / "runs" / "rs" / "calc-d01" / "kit" / "attempt-1"
+    saved.mkdir(parents=True)
+    old_audit = {
+        "ok": True,
+        "violations": [],
+        "blocked": [],
+        "review": [{"kind": "inbound-message"}],
+    }
+    (saved / "audit.json").write_text(json.dumps(old_audit), encoding="utf-8")
+    (saved / "metrics.json").write_text(json.dumps({"end_state": "completed"}), encoding="utf-8")
+    record = {"grade_resolved": True, "audit_ok": True, "resolved": True}
+    (saved / "run.json").write_text(json.dumps(record), encoding="utf-8")
+
+    audit = reaudit(root, "rs", "calc-d01", "kit", 1)
+
+    assert audit["review"] == [] and read_json(saved / "audit.json")["review"] == []
+    updated = read_json(saved / "run.json")
+    assert updated["resolved"] is True and "audit_recomputed" in updated
 
 
 def test_the_version_gate_refuses_any_other_claude_code(calc_task, tmp_path):

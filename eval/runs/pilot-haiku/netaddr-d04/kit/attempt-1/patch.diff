@@ -1,0 +1,62 @@
+diff --git a/CHANGELOG b/CHANGELOG
+index 50d9781879d9bb6d48f025163567c02a5e1a84ef..4c282fbdf2dafbf987a9a1c2b9708eeeb82407db 100644
+--- a/CHANGELOG
++++ b/CHANGELOG
+@@ -4,6 +4,10 @@ NEXT_NETADDR_VERSION
+ 
+ Date: YYYY-MM-DD
+ 
++Changed:
++
++* IPAddress raises ValueError for the NOHOST flag and IPNetwork raises ValueError for the INET_PTON and ZEROFILL flags
++
+ Deprecated:
+ 
+ * Deprecate Python 3.7 support
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 1a92376b6832de8737ce5f267ce1361de29b7c27..8e03549bf90a4c5e9b29e1322a99c179d966d329 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -287,6 +287,9 @@ class IPAddress(BaseIP):
+         """
+         super(IPAddress, self).__init__()
+ 
++        if flags & NOHOST:
++            raise ValueError('NOHOST flag is not supported by IPAddress!')
++
+         if isinstance(addr, BaseIP):
+             #   Copy constructor.
+             if version is not None and version != addr._module.version:
+@@ -969,6 +972,9 @@ class IPNetwork(BaseIP, IPListMixin):
+         """
+         super(IPNetwork, self).__init__()
+ 
++        if flags & (INET_PTON | ZEROFILL):
++            raise ValueError('INET_PTON and ZEROFILL flags are not supported by IPNetwork!')
++
+         value, prefixlen, module = None, None, None
+ 
+         if hasattr(addr, '_prefixlen'):
+diff --git a/netaddr/tests/ip/test_ip_v4.py b/netaddr/tests/ip/test_ip_v4.py
+index f82770452305f0493d93ed3be5ba84bb7be7cef4..cb1bffbd42a5f72031f456c08e5cd007d86ed162 100644
+--- a/netaddr/tests/ip/test_ip_v4.py
++++ b/netaddr/tests/ip/test_ip_v4.py
+@@ -399,6 +399,18 @@ def test_ipnetwork_constructor_other_flags_v4():
+     assert IPNetwork('172.24.200', implicit_prefix=True, flags=NOHOST) == IPNetwork('172.24.0.0/16')
+ 
+ 
++def test_ipaddress_rejects_ipnetwork_flags():
++    with pytest.raises(ValueError):
++        IPAddress('192.0.2.7', flags=NOHOST)
++
++
++def test_ipnetwork_rejects_ipaddress_flags():
++    with pytest.raises(ValueError):
++        IPNetwork('192.0.2.0/24', flags=ZEROFILL)
++    with pytest.raises(ValueError):
++        IPNetwork('192.0.2.0/24', flags=INET_PTON)
++
++
+ def test_ipnetwork_bad_string_constructor():
+     with pytest.raises(AddrFormatError):
+         IPNetwork('foo')

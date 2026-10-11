@@ -1,0 +1,91 @@
+{
+  "name": "pilot-haiku",
+  "split": "dev",
+  "model": "claude-haiku-5-5",
+  "tasks": [
+    "netaddr-d01",
+    "netaddr-d02",
+    "netaddr-d03",
+    "netaddr-d04"
+  ],
+  "seed": 20261011,
+  "claude_code_version": "2.1.283 (Claude Code)",
+  "kit_commit": "708fd1996029cd093910b1d288239838f8d84b5d",
+  "created": "2026-10-11T09:58:19",
+  "order": [
+    [
+      "netaddr-d01",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-d02",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-d03",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-d04",
+      "kit",
+      "vanilla"
+    ]
+  ],
+  "runs": {
+    "netaddr-d01/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-d01/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-d02/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-d02/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-d03/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-d03/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-d04/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-d04/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    }
+  },
+  "kit_trees": {
+    "plugin": "22abc7b3469d282b2e1fbfaf416a9471ece86591",
+    "src/repopilot": "6ead016a7602843de497eaf3e731a2607b7aa6bc"
+  }
+}

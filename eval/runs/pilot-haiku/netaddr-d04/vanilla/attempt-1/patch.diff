@@ -1,0 +1,24 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 1a92376b6832de8737ce5f267ce1361de29b7c27..8e03549bf90a4c5e9b29e1322a99c179d966d329 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -287,6 +287,9 @@ class IPAddress(BaseIP):
+         """
+         super(IPAddress, self).__init__()
+ 
++        if flags & NOHOST:
++            raise ValueError('NOHOST flag is not supported by IPAddress!')
++
+         if isinstance(addr, BaseIP):
+             #   Copy constructor.
+             if version is not None and version != addr._module.version:
+@@ -969,6 +972,9 @@ class IPNetwork(BaseIP, IPListMixin):
+         """
+         super(IPNetwork, self).__init__()
+ 
++        if flags & (INET_PTON | ZEROFILL):
++            raise ValueError('INET_PTON and ZEROFILL flags are not supported by IPNetwork!')
++
+         value, prefixlen, module = None, None, None
+ 
+         if hasattr(addr, '_prefixlen'):

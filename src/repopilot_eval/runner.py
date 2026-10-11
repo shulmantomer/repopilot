@@ -205,6 +205,51 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
 
 
+def _audit(lines: list[str], ws: Path, logs: Path, arm: str) -> dict:
+    return audit_run(
+        lines,
+        ws=ws,
+        allowed_tools=(*AGENT_TOOLS, "Task"),  # the Agent tool reports itself as Task
+        allowed_prefixes=(f"mcp__{SERVER}__",) if arm == "kit" else (),
+        network_log=read_jsonl(logs / "network.jsonl"),
+    )
+
+
+def _write_json(path: Path, data: dict, root: Path) -> None:
+    text = json.dumps(sanitize_obj(data, default_replacements(root)), indent=2) + "\n"
+    path.write_bytes(text.encode("utf-8"))
+
+
+def reaudit(
+    root: Path,
+    runset_name: str,
+    task_id: str,
+    arm: str,
+    attempt: int,
+    *,
+    work_dir: Path = Path(".work") / "eval",
+    results_dir: Path = Path("eval") / "runs",
+) -> dict:
+    """Audit a saved run again from its raw logs, with the current audit code.
+
+    Only the audit is redone; ``run.json`` records when, and ``resolved`` follows the new audit.
+    """
+    raw = root / work_dir / runset_name / task_id / arm / f"attempt-{attempt}"
+    lines = _read(raw / "logs" / "stream.jsonl").splitlines()
+    audit = _audit(lines, raw / "ws", raw / "logs", arm)
+    out = root / results_dir / runset_name / task_id / arm / f"attempt-{attempt}"
+    record = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    record["audit_ok"] = audit["ok"]
+    record["resolved"] = bool(
+        record["grade_resolved"] and audit["ok"] and metrics["end_state"] != "infra"
+    )
+    record["audit_recomputed"] = datetime.now().isoformat(timespec="seconds")
+    _write_json(out / "audit.json", audit, root)
+    _write_json(out / "run.json", record, root)
+    return audit
+
+
 def finish(config: EvalConfig, runset_name: str, prepared: Prepared, run: ClaudeRun) -> dict:
     task, ws, logs, arm = prepared.task, prepared.ws, prepared.logs, prepared.arm
     patch = capture_diff(ws, task.base_sha, exclude=PATCH_EXCLUDES)
@@ -224,13 +269,7 @@ def finish(config: EvalConfig, runset_name: str, prepared: Prepared, run: Claude
         duration_s=process.duration_s,
         stderr=stderr,
     )
-    audit = audit_run(
-        lines,
-        ws=ws,
-        allowed_tools=(*AGENT_TOOLS, "Task"),  # the Agent tool reports itself as Task
-        allowed_prefixes=(f"mcp__{SERVER}__",) if arm == "kit" else (),
-        network_log=read_jsonl(logs / "network.jsonl"),
-    )
+    audit = _audit(lines, ws, logs, arm)
     infra = metrics["end_state"] == "infra"
     resolved = bool(grade.resolved and audit["ok"] and not infra)
     record = {

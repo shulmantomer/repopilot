@@ -1205,3 +1205,69 @@ the end states and the audit.
 - **The results are dev results.** They go to Tomer's model choice and to the harness check, and
   they're never pooled with test results.
 
+**The dry run** (`eval-run --dry-run`, no agent run):
+- **The run set:** `eval/runs/pilot-haiku/run-set.json`, with the order above and the kit's
+  trees at `708fd19`.
+- **The commands:** all 8 were prepared.
+  - The arms differ only by `--plugin-dir` and `--mcp-config`.
+  - Each has `--include-partial-messages` and no budget cap.
+- **The environment** carries `DISABLE_UPDATES` and none of the desktop app's variables.
+- **d01's prompt** is the section 4 template with its issue.
+- **The workspace** sits at the base, with no remote and `autocrlf=false`.
+- **The kit's index** is outside the workspace.
+
+**The runs.**
+- **One run first, then the other seven.** Run 1 (d01 vanilla) went alone to check the harness on
+  real data. Its computed tokens matched Claude Code's own `modelUsage` totals exactly: output
+  1,170, cache read 44,288, cache write 23,867.
+- **All 8 runs ended normally,** in 28 to 65 s each, well inside the 15 minutes. No
+  infrastructure errors, so no reruns.
+- **The report:** [runs/pilot-haiku/REPORT.md](../eval/runs/pilot-haiku/REPORT.md).
+
+| | kit | vanilla |
+|---|---|---|
+| Resolved | 4 of 4 | 4 of 4 |
+| Median turns | 18.5 | 10 |
+| Median API requests | 13 | 7 |
+| Median tokens | 412K | 180K |
+| Median cost (computed) | $0.0118 | $0.0058 |
+| Median wall time | 51 s | 37 s |
+
+- **The kit was used in every kit run:**
+  - the `repopilot:fix-issue` skill, 4 of 4;
+  - `find_symbol`, 4 of 4;
+  - `related_tests`, 3 of 4;
+  - `search`, 3 of 4;
+  - `get_conventions`, 1 of 4.
+- **In both arms,** every first edit landed in a file the real fix changes.
+- **The cost of the whole pilot:** about $0.07 at list prices. Claude Code's unpriced estimates
+  were around 38 times higher.
+- **The headroom rule triggers:** both arms resolved 4 of 4.
+- **What the overhead is.** In d04 the kit arm:
+  - ran the skill and three kit tools first;
+  - beyond the fix, wrote a new test and a CHANGELOG entry;
+  - ran the whole suite.
+
+  That came to 19 tool calls. The vanilla arm made 9: it grepped, read, edited, and checked the
+  fix with one `python -c` line. The grader discards test changes, so on easy tasks the
+  workflow's thoroughness costs turns and doesn't change the outcome.
+
+**What went wrong, and how it was caught:**
+- **Skill text was flagged as an inbound message.** The audit's review list marked it in the
+  first kit run. Claude Code injects a skill's text as a synthetic user message
+  (`isSynthetic: true`, starting `Base directory for this skill:`).
+  - The audit now recognizes it, tested first.
+  - The saved runs were audited again from their raw logs (`eval-report --reaudit`). All 8 are
+    clean, and `run.json` records when the audit was redone.
+- **A verified fact was wrong.** I had recorded that invoking a skill adds no message, but that
+  session never invoked one. The fact is corrected.
+
+### Step 3: PROTOCOL amendment v2 (draft)
+- **Where:** PROTOCOL.md, section 10, marked DRAFT.
+- **What it records:**
+  - the pinned version and its limits;
+  - the command lines from the dry run, the environment, settings and MCP config;
+  - the kit's setup step, the cost method with its price table, and the metric definitions.
+- **Blanks:** the model ID with Tomer's reason, and the `kit-v1` commit. Both are filled in
+  before any test run.
+

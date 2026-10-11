@@ -117,3 +117,19 @@ def test_a_user_message_that_isnt_a_tool_result_is_reviewed(ws):
     report = audit([inbound], ws)
 
     assert report["review"] == [{"kind": "inbound-message", "tool": None, "detail": "hi from afar"}]
+
+
+def test_a_skills_text_that_claude_code_injects_is_not_flagged(ws):
+    skill = "Base directory for this skill: C:/repo/plugin/skills/fix-issue\n\n# Fix an issue"
+    injected = {
+        "type": "user",
+        "isSynthetic": True,
+        "message": {"content": [{"type": "text", "text": skill}]},
+    }
+    other = {**injected, "message": {"content": [{"type": "text", "text": "something else"}]}}
+
+    report = audit([injected, other], ws)
+
+    assert report["review"] == [
+        {"kind": "synthetic-message", "tool": None, "detail": "something else"}
+    ]
