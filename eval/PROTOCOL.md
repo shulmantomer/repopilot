@@ -202,10 +202,10 @@ uncommitted.
   new manifest, and the change is reported. `tests/test_frozen_tasks.py` fails on any change to
   a frozen file.
 
-### Amendment v2 (DRAFT, 2026-10-11)
-**Status: draft, complete.**
-- **When it takes effect:** once Tomer approves it as final, before the first test-task run. The
-  model and the kit's tag were filled in on 2026-10-11, from his decisions after the dev pilot.
+### Amendment v2 (2026-10-11)
+**Status: in force from 2026-10-11.**
+- **Approved:** Tomer approved it as final, before the first test-task run.
+- **Its decisions:** the model and the kit's tag come from his decisions after the dev pilot.
 - **The reasons** are in ADR-016 (the environment and cost) and ADR-017 (the runner's
   definitions).
 - **Results already produced:** none. Only dev runs have been made.

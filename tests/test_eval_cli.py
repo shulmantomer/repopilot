@@ -2,8 +2,9 @@
 
 import pytest
 
-from gitfixture import FixtureRepo
+from gitfixture import IDENTITY, FixtureRepo
 from repopilot_eval.cli import kit_commit, kit_trees, split_of
+from repopilot_eval.gitenv import git
 
 
 def test_a_run_set_is_all_dev_or_all_test():
@@ -28,3 +29,16 @@ def test_the_kit_must_be_committed_before_a_run_set_starts(tmp_path):
     (repo.path / "plugin" / "skills" / "x" / "SKILL.md").write_text("edited\n")
     with pytest.raises(ValueError, match="uncommitted"):
         kit_commit(repo.path)
+
+
+def test_the_kit_trees_at_an_annotated_tag_are_its_commits(tmp_path):
+    repo = FixtureRepo(tmp_path / "repo")
+    repo.write("plugin/skills/x/SKILL.md", "---\ndescription: x\n---\n")
+    repo.write("src/repopilot/__init__.py", "")
+    repo.commit("kit")
+    git(["tag", "-a", "kit-v1", "-m", "the kit"], cwd=repo.path, env_extra=IDENTITY)
+    tagged = kit_trees(repo.path, "refs/tags/kit-v1")
+    repo.write("plugin/skills/x/SKILL.md", "edited\n")
+    repo.commit("kit, edited")
+
+    assert tagged == kit_trees(repo.path, "HEAD~1") and tagged != kit_trees(repo.path)

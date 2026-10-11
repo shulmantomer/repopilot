@@ -36,9 +36,10 @@ from repopilot_eval.agentenv import (
 from repopilot_eval.build import build_task
 from repopilot_eval.fixsplit import RepoSpec
 from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
-from repopilot_eval.gitenv import force_rmtree, git_text
+from repopilot_eval.gitenv import force_rmtree, git_ok, git_text
 from repopilot_eval.kitlint import kit_texts, leak_problems, static_problems
 from repopilot_eval.leaklint import blocking, load_material
+from repopilot_eval.protocol import KIT_TAG, PROTOCOL_FILE, problems_for_test_runs
 from repopilot_eval.rag import (
     check_golden,
     golden_index,
@@ -514,9 +515,33 @@ def kit_commit(root: Path) -> str:
     return git_text(["rev-parse", "HEAD"], cwd=root).strip()
 
 
-def kit_trees(root: Path) -> dict[str, str]:
-    """The git tree of each kit folder at HEAD: the same kit gives the same trees."""
-    return {path: git_text(["rev-parse", f"HEAD:{path}"], cwd=root).strip() for path in KIT_PATHS}
+def kit_trees(root: Path, rev: str = "HEAD") -> dict[str, str]:
+    """The git tree of each kit folder at ``rev``: the same kit gives the same trees."""
+    return {path: git_text(["rev-parse", f"{rev}:{path}"], cwd=root).strip() for path in KIT_PATHS}
+
+
+def _test_run_problems(
+    root: Path, cands: Candidates, args, *, model: str, tasks, seed: int, runset_trees
+) -> list[str]:
+    """What stops a test run set: PROTOCOL amendment v2, the ``kit-v1`` tag, tasks and seed."""
+    tasks_dir = _under(root, args.tasks_dir)
+    valid = sorted(
+        entry["id"]
+        for entry in cands.tasks
+        if entry["split"] == "test" and load_task(tasks_dir / entry["id"]).status == "valid"
+    )
+    tag = f"refs/tags/{KIT_TAG}"
+    tagged = git_ok(["rev-parse", "--verify", "--quiet", tag], cwd=root)
+    return problems_for_test_runs(
+        protocol_text=(root / PROTOCOL_FILE).read_text(encoding="utf-8"),
+        model=model,
+        tasks=tasks,
+        seed=seed,
+        valid_test_tasks=valid,
+        kit_tag_trees=kit_trees(root, tag) if tagged else None,
+        head_trees=kit_trees(root),
+        runset_trees=runset_trees,
+    )
 
 
 def _eval_config(root: Path, cands: Candidates, args, model: str) -> EvalConfig:
@@ -553,23 +578,45 @@ def cmd_eval_run(args, root: Path, cands: Candidates) -> int:
         if not args.tasks or not args.model:
             raise ValueError("a new run set needs --tasks and --model")
         split = split_of(args.tasks)
+        seed = args.seed if args.seed is not None else int(time.strftime("%Y%m%d"))
         if split == "test":
-            raise ValueError("test-task runs wait for PROTOCOL amendment v2 and Tomer's OK")
+            kit_commit(root)  # refuses uncommitted kit changes
+            found = _test_run_problems(
+                root,
+                cands,
+                args,
+                model=args.model,
+                tasks=args.tasks,
+                seed=seed,
+                runset_trees=kit_trees(root),
+            )
+            if found:
+                raise ValueError("this test run set can't start: " + "; ".join(found))
         runset = create_runset(
             path,
             name=args.run_set,
             split=split,
             model=args.model,
             tasks=args.tasks,
-            seed=args.seed if args.seed is not None else int(time.strftime("%Y%m%d")),
+            seed=seed,
             claude_code_version=CLAUDE_VERSION,
             kit_commit=kit_commit(root),
             kit_trees=kit_trees(root),
         )
         print(f"created run set {runset.name}: seed {runset.seed}, order {runset.order}")
-    if runset.split == "test":
-        raise ValueError("test-task runs wait for PROTOCOL amendment v2 and Tomer's OK")
     kit_commit(root)  # refuses uncommitted kit changes
+    if runset.split == "test":
+        found = _test_run_problems(
+            root,
+            cands,
+            args,
+            model=runset.model,
+            tasks=runset.tasks,
+            seed=runset.seed,
+            runset_trees=runset.kit_trees,
+        )
+        if found:
+            raise ValueError(f"test run set {runset.name} can't run: " + "; ".join(found))
     if kit_trees(root) != runset.kit_trees:
         raise ValueError(f"the kit changed since run set {runset.name} began; start a new one")
     config = _eval_config(root, cands, args, runset.model)
@@ -596,10 +643,22 @@ def cmd_eval_run(args, root: Path, cands: Candidates) -> int:
     if not args.allow_agent_runs:
         print("refusing to start Claude Code: each run is an agent run. Pass --allow-agent-runs.")
         return 2
+    return run_queue(config, path, todo)
+
+
+def run_queue(config: EvalConfig, path: Path, todo: list[tuple[str, str]]) -> int:
+    """Run ``todo`` in order. An infrastructure error stops the set: its cause may hit the rest."""
     for task, arm in todo:
         print(f"{task}/{arm}: running", flush=True)
         summary = run_one(config, path, task, arm)
         print(f"{task}/{arm}: {summary}", flush=True)
+        if summary["status"] == "infra":
+            print(
+                f"stopping at an infrastructure error. Once its cause clears, rerun it with"
+                f" --rerun {task} {arm}, then resume the set.",
+                flush=True,
+            )
+            return 1
     return 0
 
 

@@ -527,8 +527,8 @@ consequences. A superseded record stays in place and is marked as such.
 
 ## ADR-018: PROTOCOL amendment v2: the model and the kit under test
 - **Date:** 2026-10-11
-- **Status:** Proposed. The amendment's text is complete; it takes effect when Tomer approves it
-  as final, before any test-task run.
+- **Status:** Accepted. Tomer approved amendment v2 as final on 2026-10-11, before any test-task
+  run.
 - **Context:** The dev pilot (`eval/runs/pilot-haiku`, `claude-haiku-5-5`) resolved all 4 dev
   tasks in both arms.
   - **The kit:** it was used in every kit run, and it doubled the median turns and cost.

@@ -1301,3 +1301,43 @@ the end states and the audit.
 - **Still to do later:** the `claude plugin eval` Q&A smoke test, and the plugin's own `.mcp.json`
   route.
 
+---
+
+## 2026-10-11 · The test runs
+
+### Prompt (Tomer, verbatim)
+It arrived as pasted text, and Tomer confirmed it as his:
+```text
+1. Approved: PROTOCOL amendment v2 is approved as final.
+2. Approved: Proceed with wiring the runner's test-run verification checks (enforcing kit-v1 trees and the model pinned in amendment v2).
+3. Approved: You have full sign-off to execute the 18 test runs (9 tasks x 2 arms) using claude-haiku-5-5.
+
+Please run the test suite and report back the execution progress and final benchmark results.
+```
+- **Amendment v2 is final** from 2026-10-11. ADR-018 is accepted.
+- **The 18 test runs are approved:** 9 tasks × 2 arms, on `claude-haiku-5-5`.
+
+### The test-run checks (tests first)
+- **`eval-run` no longer refuses every test run set.** A test run set must pass these checks
+  (`repopilot_eval/protocol.py`), both when it's created and each time it resumes:
+  - amendment v2 is in force: its heading isn't marked DRAFT;
+  - the run set's model is the one v2 names;
+  - the kit trees at HEAD and at the run set's start equal those at the `kit-v1` tag;
+  - its tasks are exactly the valid test tasks, in id order;
+  - its seed is PROTOCOL v1's, 20261010.
+
+  A failing check stops the run set before it's created, so it leaves no `run-set.json`.
+- **An infrastructure error now stops the queue.** It prints the `--rerun TASK ARM` command,
+  because the cause (a usage limit, an outage) would probably hit the next runs too.
+  Before, the loop went on to the next run.
+- **Checked on the real repository:** the kit trees at `kit-v1` and at HEAD are equal: `plugin`
+  `22abc7b346`, `src/repopilot` `6ead016a76`.
+- **Tests:** 364 passed and 1 skipped (symlinks). Ruff is clean.
+
+**What went wrong, and how it was caught:**
+- **The full suite downloaded a model.** I ran pytest without `-m "not network"`, so the
+  network-marked dense test fetched the `bge-small-en-v1.5` embedding model from Hugging Face
+  into a pytest temp folder. I saw it in the warnings. It's the model already used in phase 2, and
+  nothing in the repo changed, but the download wasn't approved. From now on the suite runs
+  with `-m "not network"`.
+
