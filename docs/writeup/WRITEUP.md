@@ -14,9 +14,14 @@ start with a number and a period, or it becomes a numbered list (a test checks t
 
 # Executive summary
 
+**Recorded demo:** [add the video link]
+
 **The problem.** On a repository it doesn't know, Claude Code behaves like a new engineer. It
 rediscovers the structure, misses the conventions, and can't see why the code is the way it is.
 Teams that adopt AI coding tools also rarely have evidence that their setup helps.
+
+**The goal.** Make Claude Code work on an unfamiliar repository as if it already knew it, and
+measure honestly whether that helps: on real bugs, against Claude Code without the kit.
 
 **What I built.** RepoPilot is a kit that gives Claude Code a working map of a repository. An MCP
 server searches the code, tests, docs and git history, and resolves symbols, related tests and
@@ -146,6 +151,18 @@ Five working practices kept that division honest:
     - the frozen tasks change only with a new decision record;
     - the kit is changed only against dev tasks, and tagged before the test runs;
     - every commit carries my identity, with no user-profile paths in committed files.
+
+**My key prompts, and what each changed.** Excerpts are verbatim from the development log;
+section 3 tells the stories behind them.
+
+| When | My prompt (excerpt) | What it changed |
+|------|------------------------------|--------------------------|
+| The first plan | "The process matters as much as the code. […] The grader is validated before any agent runs […] The two eval arms differ only by the kit. Results reproduce from saved logs." | It framed the problem and set the bar for evidence before anything was built. Each of those three conditions became a check in the code. |
+| Reviewing the draft plan | "Don't just follow it. Review it critically: what's wrong, risky or missing?" | Claude Code's review found that the agent under test would read the project's own build instructions. The isolation recipe came out of it (gate 1). |
+| Approving the grader | "If any F2P test exhibits flakiness across runs, mark the entire task as INVALID immediately. We cannot evaluate agents against unstable target tests." | One of four rules I added before approving the grader, with a fail-fast check, a hard timeout and a network block. All four are in the frozen grader (gate 2). |
+| Framing the first results | "The narrative is: the kit trades turns and tokens for architectural correctness and regression avoidance." | Claude Code flagged two parts as going beyond the data, and I kept only what the data supports (gate 6). |
+| Scoping the claims (translated from Hebrew) | "I want to add that the project is a POC, because we didn't test on different benchmarks and didn't run on many bugs." | The report says what it is: a proof of concept on one repository, with the path to a measurement in section 9. |
+| Testing the first round | "so i think we need to do more iterations for the agents and not run it one time for each" | Two more rounds under a follow-up protocol. Round 1's t02 contrast didn't recur, and the audit cases surfaced (gate 7). |
 
 # 3. Human-in-the-loop gating and architectural iterations
 
@@ -393,8 +410,6 @@ How to read the table:
 
 {{figure:fig-cost|Figure 3. Cost per task at list prices: each run, and each arm's median.}}
 
-{{figure:fig-wall-time|Figure 4. Wall time per task: each run, and each arm's median.}}
-
 **H2 is rejected, and the opposite is statistically detectable.**
 
 - **In all {{tasks.valid_test}} tasks,** the kit took more turns, tokens and money: p =
@@ -493,8 +508,6 @@ This benchmark didn't test that on a large codebase. It's the first thing I woul
 
 ## 5.5 Kit usage
 
-{{figure:fig-kit-usage|Figure 5. Kit calls per task, summed over its three kit runs.}}
-
 Every kit run used the kit, and the session context reached all of them
 ({{bugfix.rounds.kit_usage.session_context_runs}}). Usage across the
 {{bugfix.rounds.kit_usage.runs}} kit runs:
@@ -508,25 +521,7 @@ Every kit run used the kit, and the session context reached all of them
 | `get_conventions` | {{bugfix.rounds.kit_usage.tool_runs.get_conventions}} |
 | Reviewer agent | {{bugfix.rounds.kit_usage.reviewer_runs}} |
 
-## 5.6 Per task
-
-Resolved runs are out of {{bugfix.rounds.runs_per_arm}} per arm. The other columns are each
-arm's median of the task's runs.
-
-{{table:per-task}}
-
-## 5.7 The dev pilot, reported separately
-
-On the {{tasks.valid_dev}} dev tasks, both arms resolved all four: the kit resolved
-{{bugfix.pilot.resolved.kit}} and vanilla {{bugfix.pilot.resolved.vanilla}}. As on the test
-tasks, the kit took more turns (a median difference of
-{{bugfix.pilot.median_differences.turns|num}}) and more money (a median difference of
-{{bugfix.pilot.median_differences.cost_usd|usd4}}). The pilot chose the model and checked the
-harness, and its results aren't pooled with the test results.
-
-## 5.8 Retrieval: quality against operational cost
-
-{{figure:fig-retrieval|Figure 6. Retrieval on the golden set, by mode.}}
+## 5.6 Retrieval: quality against operational cost
 
 {{table:retrieval}}
 
@@ -564,20 +559,6 @@ changed the decision.
       two-question gain over BM25. Hybrid search gained one.
     - Its {{retrieval.cost.dense_embed_s|int}} s embedding cost per index already made it
       impractical to rebuild for every task's base.
-
-## 5.9 Smoke tests
-
-- **Isolation.** Two runs, the second from a plain terminal.
-    - Without the recipe, leaks appeared in the baseline session. For example, the project's
-      `CLAUDE.md` and Claude Code's auto memory reached the agent.
-    - With the recipe, every leak was closed.
-- **The kit over both MCP routes.** Every check passed, both through the eval's `--mcp-config`
-  and through the plugin's own `.mcp.json`, the route a real user gets.
-- **`claude plugin eval` on native Windows.** One Q&A case (golden question g10) ran end to end
-  with the real server, and both arms answered it.
-
-    It ran on a copy of the plugin whose Python launcher was named directly, because
-    `plugin eval` withholds the `REPOPILOT_PYTHON` variable the kit expects.
 
 # 6. Empirical failure modes in agentic tooling and evaluation
 
@@ -665,21 +646,24 @@ What made all seven catchable was the same set of habits:
 # 7. Testing strategy
 
 Because this project evaluates another system, its own checks have to be tighter than the thing
-it measures. I organized them as layers, from the cheapest to the most expensive.
+it measures. I organized them as layers: fast checks on code first, then checks on real Claude
+Code sessions, then checks on every saved run.
 
 | Layer | Type of check | What it catches |
 |---|---|---|
 | Unit tests | pytest, written first for deterministic code | Wrong chunk boundaries, ranking math, guard decisions, metric parsing |
 | Integration tests | The MCP server over stdio; fixture git repositories | Tools that don't answer, citations that don't resolve, grader mistakes |
 | End-to-end harness | A fake `claude` that replays a recorded stream and is graded for real | A runner, grader or report that breaks on a whole run |
-| Isolation smoke tests | Real sessions with and without the recipe | Anything that leaks into the agent's session |
 | Frozen grader | Hidden tests in a fresh checkout | Patches that don't fix the bug, or that break existing tests |
+| Retrieval eval (golden outputs) | {{retrieval.questions}} questions with known answers, scored by recall@5 and MRR@10 | A retriever that ranks the right code too low |
+| Smoke tests | Real sessions: isolation with and without the recipe, the kit over both MCP routes, `claude plugin eval` | Leaks into the agent's session, and a kit that doesn't load where a user runs it |
+| Bug-fix eval | The kit against vanilla Claude Code on {{tasks.valid_test}} frozen tasks, three runs per arm | Whether the kit helps, and what it costs |
 | Run audit | Every tool call and network attempt | A run that reached outside its checkout |
 | Arm-equivalence check | Both arms' init events | Arms that differ by more than the kit |
 | Recompute and staleness tests | Metrics, `results.json` and charts rebuilt from saved data | Numbers that drifted from the data |
 | Hygiene tests | Committed files and commit identities | User-profile paths, the wrong author |
 
-**What isn't tested, and why:**
+**What isn't tested, and the risks I accept:**
 
 - **Generalization.** The sign-flip tests speak only about these {{tasks.valid_test}} tasks. With
   one repository and {{tasks.valid_test}} bugs, nothing here estimates how often the kit helps on
@@ -795,43 +779,6 @@ variation, but per-task rates still move in thirds.
   grades. The smoke test showed it can run.
 - **A stronger model on harder tasks, and a current Claude Code.**
 - **Publish the repository** and run CI.
-
-# Appendix A. Rebuilding the results
-
-```text
-py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.venv\Scripts\python.exe -m repopilot_eval final-report
-.venv\Scripts\python.exe -m repopilot_eval eval-report --run-set test-haiku
-.venv\Scripts\python.exe -m repopilot_eval rag-bench
-.venv\Scripts\pytest.exe -m "not network"
-```
-
-- **`final-report`** rebuilds `docs/results/` (`results.json` and the charts) from the committed
-  runs of every round, and reruns the arm-equivalence check in each.
-- **`eval-report`** rebuilds one run set's report: `test-haiku` is round 1, and
-  `test-haiku-r2` and `test-haiku-r3` are rounds 2 and 3.
-- **A round runs with** `eval-run --run-set test-haiku-rN --round N`. The runner refuses any round
-  the follow-up protocol doesn't register.
-- **`rag-bench`** times BM25 on the machine it runs on.
-- **The tests** recompute every saved run's metrics from its transcript.
-- **New agent runs** need the pinned Claude Code {{protocol.claude_code}} and an explicit
-  approval.
-
-# Appendix B. Repository map
-
-| Path | What's there |
-|---|---|
-| `src/repopilot/` | The kit's MCP server, indexers and retrieval |
-| `plugin/` | The plugin: skills, the reviewer agent, the hooks, `.mcp.json` |
-| `src/repopilot_eval/` | The eval harness: task builder, grader, runner, audit, metrics, analysis |
-| `eval/tasks/` | The frozen task set (`tasks-v1`) |
-| `eval/PROTOCOL.md` | The evaluation protocol and its amendment |
-| `eval/PROTOCOL-rounds.md` | The follow-up protocol for the repeated rounds |
-| `eval/runs/` | Every run: transcript, patch, grade, audit and metrics |
-| `eval/rag/` | The golden set, the retrieval results and the BM25 benchmark |
-| `docs/results/` | `results.json` and the charts in this report |
-| `docs/DEVLOG.md`, `docs/decisions.md`, `docs/plans/` | The development log, the decision records, the plans |
 
 *This report was authored by Tomer Shulman, utilizing Claude Code as an execution engine to
 synthesize raw telemetry, execution traces, and pre-registered artifacts under strict human

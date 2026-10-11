@@ -82,12 +82,37 @@ try {
     } catch { }
     Write-Output 'step: styles set'
 
+    # A code block (pandoc's Source Code: one paragraph with line breaks) stays on one page. It's
+    # set on the paragraphs: changing the style itself makes Word drop its monospace font.
+    $kept = 0
+    foreach ($paragraph in $doc.Paragraphs) {
+        try {
+            if ($paragraph.Style.NameLocal -eq 'Source Code') {
+                $paragraph.KeepTogether = -1
+                $kept++
+            }
+        } catch { }
+    }
+    Write-Output "step: $kept code blocks kept whole"
+
     $styled = 0
     foreach ($table in $doc.Tables) {
         try { $table.Style = 'Grid Table 4 - Accent 1'; $styled++ } catch { $table.Style = 'Table Grid' }
         $table.Range.Font.Size = 9
         $table.Rows.Item(1).HeadingFormat = -1
         $table.Rows.AllowBreakAcrossPages = 0  # a row moves to the next page whole
+        # The header row stays with the first body row, and the sentence that leads into the
+        # table stays with the table, so neither is stranded at the foot of a page.
+        $table.Rows.Item(1).Range.ParagraphFormat.KeepWithNext = -1
+        # A short table stays on one page: every row but the last keeps with the next.
+        if ($table.Rows.Count -le 8) {
+            for ($row = 1; $row -lt $table.Rows.Count; $row++) {
+                $table.Rows.Item($row).Range.ParagraphFormat.KeepWithNext = -1
+            }
+        }
+        try {
+            $table.Range.Previous(4, 1).ParagraphFormat.KeepWithNext = -1  # wdParagraph
+        } catch { Write-Output "note: no paragraph before table $styled" }
         $table.AutoFitBehavior(2)  # wdAutoFitWindow
         Write-Output "step: table $styled styled"
     }
