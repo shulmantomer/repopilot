@@ -133,6 +133,18 @@ def test_the_results_restate_the_reports(results):
     assert results["bugfix"]["pilot"]["split"] == "dev"
 
 
+def test_each_arms_tool_calls_add_up_from_its_runs(results):
+    calls = results["bugfix"]["test"]["tool_calls"]
+    vanilla = {}
+    for path in (REPO_ROOT / "eval/runs/test-haiku").glob("*/vanilla/attempt-*/metrics.json"):
+        for tool, n in json.loads(path.read_text(encoding="utf-8"))["tool_calls"].items():
+            vanilla[tool] = vanilla.get(tool, 0) + n
+
+    assert calls["vanilla"] == dict(sorted(vanilla.items()))
+    assert not any(tool.startswith("mcp__") for tool in calls["vanilla"])
+    assert calls["kit"]["mcp__repo-knowledge__find_symbol"] > 0
+
+
 def test_the_retrieval_cost_compares_like_with_like(results):
     cost = results["retrieval"]["cost"]
 

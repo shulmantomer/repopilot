@@ -113,6 +113,15 @@ def test_a_document_edited_since_its_build_is_never_overwritten(tmp_path):
     assert writeup.edited_since_build(document, record)
 
 
+def test_a_document_open_in_word_is_seen_through_its_lock_file(tmp_path):
+    document = tmp_path / "RepoPilot-writeup.docx"
+    make_docx(document, "built")
+
+    assert not writeup.open_in_word(document)
+    (tmp_path / "~$poPilot-writeup.docx").write_bytes(b"owner")
+    assert writeup.open_in_word(document)
+
+
 def test_the_drafts_authors_are_set_to_tomer_whatever_word_stamped(tmp_path):
     docx = make_docx(tmp_path / "draft.docx", "text", author="Someone Else")
 

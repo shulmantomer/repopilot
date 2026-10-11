@@ -870,6 +870,12 @@ def cmd_writeup(args, root: Path, cands: Candidates) -> int:
         print(f"problem: {problem}")
     if problems:
         return 1
+    if writeup.open_in_word(document):
+        print(
+            f"built and checked {built.relative_to(root)}, but {document.relative_to(root)} is "
+            "open in Word: close it and run writeup again to publish."
+        )
+        return 2
     writeup.publish(built, document, record)
     check = (work / "check.pdf").relative_to(root)
     print(f"wrote {document.relative_to(root)}; layout check: {check}")

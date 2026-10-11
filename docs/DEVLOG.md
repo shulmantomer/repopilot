@@ -1813,3 +1813,92 @@ Some requested phrasings would misstate the records:
 - **The benchmark's test and code were written together,** without a red run first. That breaks
   the tests-first rule for this module, and is recorded here.
 
+---
+
+## 2026-10-11 · Phase 4: the write-up, in a reference report's style
+
+### Prompt (Tomer, verbatim)
+The message attached a colleague's report (`AI Project.pdf`, from Tomer's Downloads folder; it's
+not copied into this repository). The rest arrived as pasted text, and Tomer confirmed it as his:
+```text
+I am attaching an example report from a colleague. Please analyze its style, flow, and formatting depth, and then revise my write-up (docs/writeup/WRITEUP.md) and rebuild the Word deliverable (RepoPilot-writeup.docx) to match that level of professional engineering rigor.
+
+Specifically, address the following critical feedback:
+
+1. Voice, Tone & Authorship:
+   - Eliminate robotic third-person or self-referential AI phrasing. Use a confident first-person engineering voice ("I designed...", "We evaluated...").
+   - Replace the stiff "About this report" disclaimer with a natural, professional closing note:
+     "This report was authored by Tomer Shulman, utilizing Claude Code as an execution engine to synthesize raw telemetry, execution traces, and pre-registered artifacts under strict human supervision."
+   - Tone down repetitive buzzwords like "pre-registration gating" across every section—keep the in-depth explanation in Section 4.1, but use natural engineering terminology elsewhere.
+
+2. Flow & Prose Structure:
+   - Convert staccato, fragmented one-line bullet points (especially in Section 3 and Section 5.1) into cohesive, well-reasoned technical paragraphs that explain the engineering context smoothly.
+
+3. Methodological Clarifications & Completeness:
+   - Section 5.6 (Retrieval Benchmark): In the operational cost table, explain via a clear footnote why dense query latency is marked as "not measured" (the 691s / 11.5-minute CPU indexing overhead alone operationalized it out of feasibility, making detailed per-query latency benchmarking unnecessary under our pre-registered threshold).
+   - Section 8 (Threats to Validity): Explicitly address stochasticity and the single-run sample size (N=1). Clarify that t02 demonstrates a qualitative failure mode / architectural mechanism (surface monkey-patching vs. AST root-cause localization) rather than a deterministic statistical proof.
+   - Context Window Dynamics: Briefly contrast Vanilla's raw Bash grep approach with the MCP tools, noting that while the kit traded turns for depth in netaddr, raw terminal dumps scale poorly and risk context pollution in larger codebases.
+
+Please review the attached reference report, update WRITEUP.md accordingly, and re-run the build pipeline to generate the polished Word document.
+```
+
+### The reference, read as data
+- **What it's like:** prose-first, in the first person. Claude Code is named as a development
+  partner that executes the author's blueprints.
+- **How it's laid out:**
+  - bullets with bold lead-ins, written as full sentences;
+  - numbered failure "cards", each ending in "The fix";
+  - a layered table of checks;
+  - an architecture diagram as monospaced text;
+  - prompt examples.
+- **What was taken from it:** only its style. None of its content is copied.
+
+### Three phrasings adjusted, which Tomer accepted
+- **"Raw Bash grep":** in the 9 vanilla test runs, the tool counts were 21 Grep (Claude Code's
+  built-in tool), 17 Read, 14 Edit and 10 Bash, and the Bash calls mostly ran tests and
+  reproductions. So vanilla is described as navigating by text search and file reads.
+  - In netaddr the kit used more tokens, not fewer.
+  - So the context-pollution point is framed as an expectation for larger repositories, untested
+    here.
+- **"Under our pre-registered threshold":** the threshold fixed in advance was about quality (a
+  two-question gain), not cost. The footnote says dense retrieval was ruled out by that rule, and
+  that its embedding time made it impractical anyway.
+- **"Monkey-patching":** it stays "a surface-level wrapper", as Tomer chose in the previous
+  revision.
+
+Tomer's answer (verbatim): "Yes, mine: proceed (Recommended)".
+
+### What changed
+- **`WRITEUP.md` was rewritten in the reference's style:**
+  - prose-first paragraphs, with bold lead-ins;
+  - sections 3 and 5.1 as reasoned paragraphs;
+  - section 6 as six failure cards, each with a "The fix" callout;
+  - section 7 as a layered table of checks;
+  - a pipeline diagram in section 4.1, the only place "pre-registration gating" now appears;
+  - a Word footnote for the dense query latency;
+  - a new 5.3 on how each arm searched;
+  - an explicit N = 1 and stochasticity paragraph in section 8;
+  - Tomer's closing note, word for word.
+- **`results.json`** gains each arm's tool-call totals (`bugfix.test.tool_calls`), tested against
+  the runs' metrics.
+- **A new test checks every saved run** (all 26): its per-request token sums equal Claude Code's
+  own totals. Until now that cross-check had been run only by hand, in one-off scripts. The
+  report says it's part of the checks, and now it is.
+- **The build won't publish over a document that's open in Word.** It finds Word's `~$` owner
+  file, builds and checks in `.work`, and waits until the document is closed. Tested.
+- **The document:** 14 pages, 8 tables and 6 figures. I checked the layout page by page in the
+  PDF export. It's waiting to be published: Tomer has `RepoPilot-writeup.docx` open in Word.
+
+**What went wrong, and how it was caught:**
+- **Four claims in my draft were looser than the data,** caught by checking them before the
+  build:
+  - Grep's output isn't strictly "in file order";
+  - `find_symbol`'s output isn't of fixed size;
+  - the token cross-check wasn't automated (now it is);
+  - "no significance test is possible" was too strong. With the arms disagreeing on one task,
+    no test could separate them.
+- **The pipeline diagram's lines were too long** for the page, and wrapped in the PDF. They were
+  shortened.
+- **Tomer had the document open in Word.** Its lock file showed it before the build would have
+  overwritten it. The new guard handles that.
+

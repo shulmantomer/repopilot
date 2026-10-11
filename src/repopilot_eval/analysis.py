@@ -257,6 +257,22 @@ def bugfix_summary(root: Path, rel: Path) -> dict:
             "estimate_over_cost": round(estimate / cost, 1) if cost else None,
         },
         "audits": {"runs": len(rows), "clean": sum(1 for row in rows if row["audit_ok"])},
+        # How each arm searched and worked: every tool call in its runs, summed.
+        "tool_calls": {
+            arm: dict(
+                sorted(
+                    sum(
+                        (
+                            Counter(run["metrics"].get("tool_calls") or {})
+                            for (_t, a), run in runs.items()
+                            if a == arm
+                        ),
+                        Counter(),
+                    ).items()
+                )
+            )
+            for arm in ARM_ORDER
+        },
         "end_states": dict(sorted(Counter(row["end_state"] for row in rows).items())),
         "rows": rows,
     }

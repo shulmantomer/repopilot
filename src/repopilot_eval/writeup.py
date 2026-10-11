@@ -216,6 +216,13 @@ def edited_since_build(document: Path, record: Path) -> bool:
     return record.read_text(encoding="utf-8").split()[0] != _sha256(document)
 
 
+def open_in_word(document: Path) -> bool:
+    """Whether Word has ``document`` open: Word keeps an owner file, ``~$`` + the name's tail."""
+    name = document.name
+    owners = {f"~${name[2:]}", f"~${name}"} if len(name) > 2 else {f"~${name}"}
+    return any((document.parent / owner).exists() for owner in owners)
+
+
 def record_build(document: Path, record: Path) -> None:
     record.write_bytes(f"{_sha256(document)}  {document.name}\n".encode())
 

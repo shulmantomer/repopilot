@@ -181,6 +181,24 @@
         "runs": 18,
         "clean": 18
       },
+      "tool_calls": {
+        "kit": {
+          "Bash": 23,
+          "Edit": 25,
+          "Grep": 12,
+          "Read": 27,
+          "Skill": 7,
+          "mcp__repo-knowledge__find_symbol": 13,
+          "mcp__repo-knowledge__related_tests": 6,
+          "mcp__repo-knowledge__search": 6
+        },
+        "vanilla": {
+          "Bash": 10,
+          "Edit": 14,
+          "Grep": 21,
+          "Read": 17
+        }
+      },
       "end_states": {
         "completed": 18
       },
@@ -776,6 +794,25 @@
       "audits": {
         "runs": 8,
         "clean": 8
+      },
+      "tool_calls": {
+        "kit": {
+          "Bash": 10,
+          "Edit": 16,
+          "Grep": 9,
+          "Read": 15,
+          "Skill": 4,
+          "mcp__repo-knowledge__find_symbol": 4,
+          "mcp__repo-knowledge__get_conventions": 1,
+          "mcp__repo-knowledge__related_tests": 3,
+          "mcp__repo-knowledge__search": 4
+        },
+        "vanilla": {
+          "Bash": 6,
+          "Edit": 9,
+          "Grep": 8,
+          "Read": 9
+        }
       },
       "end_states": {
         "completed": 8

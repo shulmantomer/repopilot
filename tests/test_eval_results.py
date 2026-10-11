@@ -54,3 +54,22 @@ def test_saved_metrics_recompute_from_the_saved_transcript(saved, tmp_path):
     )
 
     assert recomputed == json.loads((saved / "metrics.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.skipif(not RUNS, reason="no saved runs yet")
+@pytest.mark.parametrize("saved", RUNS, ids=lambda path: "/".join(path.parts[-4:]))
+def test_the_per_request_token_sums_equal_claude_codes_own_totals(saved):
+    # The cross-check that exposed the stream-json output undercount (ADR-017): the runner's
+    # per-request sums must equal the session's own totals. Subagents' output is inexact.
+    metrics = json.loads((saved / "metrics.json").read_text(encoding="utf-8"))
+    if metrics["subagent_requests"] or not metrics["claude_code_tokens"]:
+        pytest.skip("subagent output is inexact, or the session reported no totals")
+    tokens = metrics["tokens"]
+    (claude_code,) = metrics["claude_code_tokens"].values()
+
+    assert (tokens["input"], tokens["output"], tokens["cache_read"]) == (
+        claude_code["input"],
+        claude_code["output"],
+        claude_code["cache_read"],
+    )
+    assert tokens["cache_write_5m"] + tokens["cache_write_1h"] == claude_code["cache_write"]
