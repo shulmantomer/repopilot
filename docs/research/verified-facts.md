@@ -325,3 +325,8 @@ network logs of that run.
 | `--include-partial-messages` | Exists in 2.1.283 ("Include partial message chunks as they arrive"). It adds `stream_event` messages that wrap the raw API events (`message_start`, `content_block_delta`, `message_delta`, `message_stop`). They come for the main session only: subagents' token deltas aren't forwarded | local: `claude --help`; docs: Agent SDK streaming output |
 | `message_delta` usage | The counts in `message_delta`'s `usage` are cumulative, so a message's last `message_delta` holds its final output count | platform docs: streaming messages |
 | User events in `-p` stream-json | The prompt isn't echoed, and tool results arrive as user events. Invoking a skill adds one synthetic user message (`isSynthetic: true`) whose text starts with `Base directory for this skill: <path>` and continues with the skill's body. (An earlier version of this row said a skill added nothing; that session never invoked a skill.) | local: Block 4 and kit smoke streams; pilot run `pilot-haiku/netaddr-d01/kit` |
+
+## Added on 2026-10-11 (the test runs)
+| Fact | Value | Source |
+|---|---|---|
+| Per-request token sums vs Claude Code's totals, on 2.1.283 with Haiku 5.5 | In all 26 runs, the runner's sums of the per-request counts equal the result event's `modelUsage` totals: input, output, cache reads and cache writes. That's the 8 `pilot-haiku` runs and the 18 `test-haiku` runs, with no subagent requests. Whatever 2.1.296 fixed in Haiku 5.5's token counts, it didn't show as a mismatch here. Both sides come from the same client, so this shows they're consistent, not that they match the API's billing | local: `eval/runs/pilot-haiku`, `eval/runs/test-haiku`, each run's `metrics.json` |

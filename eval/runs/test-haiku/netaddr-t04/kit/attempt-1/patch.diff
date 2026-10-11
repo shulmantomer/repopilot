@@ -1,0 +1,31 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 947d98ac7fa4e5443e75235f99c4405a8e0b20ec..6055e5ee2ae94f378d1fade637ed8c61848e7e4b 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -1494,10 +1494,9 @@ class IPRange(BaseIP, IPListMixin):
+             if isinstance(other, IPNetwork):
+                 shiftwidth = other._module.width - other._prefixlen
+                 other_start = (other._value >> shiftwidth) << shiftwidth
+-                # Start of the next network after other
+-                other_next_start = other_start + (1 << shiftwidth)
++                other_end = other_start + (1 << shiftwidth) - 1
+ 
+-                return self._start._value <= other_start and self._end._value > other_next_start
++                return self._start._value <= other_start and self._end._value >= other_end
+ 
+         # Whatever it is, try to interpret it as IPAddress.
+         return IPAddress(other) in self
+diff --git a/netaddr/tests/ip/test_ip_ranges.py b/netaddr/tests/ip/test_ip_ranges.py
+index f7f188deb8a25db6f068949c511467626c88e478..66be0338d5a9f77e273848658df8f6e5e9560439 100644
+--- a/netaddr/tests/ip/test_ip_ranges.py
++++ b/netaddr/tests/ip/test_ip_ranges.py
+@@ -306,3 +306,9 @@ def test_iprange_pickling_v6():
+     assert iprange2.first == 281473902969345
+     assert iprange2.last == 281473902969598
+     assert iprange2.version == 6
++
++
++def test_iprange_contains_network_ending_at_range_end():
++    net = IPNetwork('192.0.2.0/28')
++    assert net in IPRange(net.first, net.last)
++    assert net not in IPRange(net.first, net.last - 1)

@@ -1,0 +1,28 @@
+diff --git a/netaddr/__init__.py b/netaddr/__init__.py
+index bc5d14da5bddcb35a85a0e6a41a13d54a046af87..bcc0f9255210e1fe6fff2304d8fb12f894e67487 100644
+--- a/netaddr/__init__.py
++++ b/netaddr/__init__.py
+@@ -116,9 +116,21 @@ from netaddr.ip.rfc1924 import base85_to_ipv6, ipv6_to_base85
+ 
+ from netaddr.eui import EUI, IAB, OUI
+ 
+-from netaddr.strategy.ipv4 import valid_str as valid_ipv4
++from netaddr.strategy.ipv4 import valid_str as _valid_ipv4_str
+ 
+-from netaddr.strategy.ipv6 import valid_str as valid_ipv6, ipv6_compact, ipv6_full, ipv6_verbose
++from netaddr.strategy.ipv6 import valid_str as _valid_ipv6_str, ipv6_compact, ipv6_full, ipv6_verbose
++
++
++def valid_ipv4(addr, flags=0):
++    if addr == '':
++        return False
++    return _valid_ipv4_str(addr, flags)
++
++
++def valid_ipv6(addr, flags=0):
++    if addr == '':
++        return False
++    return _valid_ipv6_str(addr, flags)
+ 
+ from netaddr.strategy.eui48 import (
+     mac_eui48,

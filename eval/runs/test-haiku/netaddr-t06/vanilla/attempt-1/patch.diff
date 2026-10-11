@@ -1,0 +1,42 @@
+diff --git a/netaddr/fbsocket.py b/netaddr/fbsocket.py
+index e3b1b867ebaeb6a3ec82d8002a5ff2884153a24a..c2483a1d976e3bfd8580d15313c5acbc982fe568 100644
+--- a/netaddr/fbsocket.py
++++ b/netaddr/fbsocket.py
+@@ -142,6 +142,16 @@ def inet_pton(af, ip_string):
+     Convert an IP address from string format to a packed string suitable for
+     use with low-level network functions.
+     """
++    if not isinstance(ip_string, str):
++        raise TypeError('inet_pton() argument 2 must be str, not %s' % type(ip_string).__name__)
++
++    try:
++        return _inet_pton(af, ip_string)
++    except ValueError as exc:
++        raise OSError(str(exc)) from exc
++
++
++def _inet_pton(af, ip_string):
+     if af == AF_INET:
+         #   IPv4.
+         return _inet_pton_af_inet(ip_string)
+@@ -150,9 +160,6 @@ def inet_pton(af, ip_string):
+         #   IPv6.
+         values = []
+ 
+-        if not isinstance(ip_string, str):
+-            raise invalid_addr
+-
+         if 'x' in ip_string:
+             #   Don't accept hextets with the 0x prefix.
+             raise invalid_addr
+diff --git a/netaddr/tests/ip/test_socket_module_fallback.py b/netaddr/tests/ip/test_socket_module_fallback.py
+index 566cbc0a552f4bbd07f2fab8109e9005b0e3db49..11bbc085bdd81d16cd2f8ae09dfad5e361a543e0 100644
+--- a/netaddr/tests/ip/test_socket_module_fallback.py
++++ b/netaddr/tests/ip/test_socket_module_fallback.py
+@@ -36,5 +36,5 @@ def test_inet_ntoa_ipv4_exceptions():
+ 
+ 
+ def test_inet_pton_ipv6_exceptions():
+-    with pytest.raises(ValueError):
++    with pytest.raises(OSError):
+         inet_pton(AF_INET6, '::0x07f')

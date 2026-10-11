@@ -1,0 +1,30 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 56e98731ebdbbc918b3ea2b47245250560a18499..29005cc223c8c46b664e225012ba09ed35d287ca 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -1000,6 +1000,8 @@ class IPNetwork(BaseIP, IPListMixin):
+             value = addr._value
+             module = addr._module
+             prefixlen = addr._prefixlen
++            if flags & NOHOST:
++                value = value & module.prefix_to_netmask[prefixlen]
+         elif hasattr(addr, '_value'):
+             #   IPAddress object copy constructor
+             value = addr._value
+diff --git a/netaddr/tests/ip/test_ip_v4.py b/netaddr/tests/ip/test_ip_v4.py
+index 53b93c2b10668fafcdee6ef4fbad7b078b07e711..af8c0119127fdc48f36d335dd63d386c247ec3cf 100644
+--- a/netaddr/tests/ip/test_ip_v4.py
++++ b/netaddr/tests/ip/test_ip_v4.py
+@@ -175,6 +175,12 @@ def test_ipnetwork_v4_constructor():
+     assert IPNetwork('192.168.0.15') == IPNetwork('192.168.0.15/32')
+ 
+ 
++def test_ipnetwork_v4_copy_constructor_nohost():
++    copy = IPNetwork(IPNetwork('10.20.30.40/16'), flags=NOHOST)
++    assert copy == IPNetwork('10.20.0.0/16')
++    assert copy.ip == IPAddress('10.20.0.0')
++
++
+ def test_ipaddress_integer_operations_v4():
+     assert IPAddress('192.0.2.0') + 1 == IPAddress('192.0.2.1')
+     assert 1 + IPAddress('192.0.2.0') == IPAddress('192.0.2.1')

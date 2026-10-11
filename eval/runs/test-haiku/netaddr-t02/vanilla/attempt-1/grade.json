@@ -1,0 +1,17 @@
+{
+  "task_id": "netaddr-t02",
+  "label": "test-haiku-vanilla-1",
+  "resolved": false,
+  "reason": "2 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+  "run_status": "ok",
+  "duration_s": 4.38,
+  "f2p_failed": [
+    "netaddr/tests/strategy/test_ipv4_strategy.py::test_valid_str[-0-False]",
+    "netaddr/tests/strategy/test_ipv6_strategy.py::test_strategy_ipv6_is_not_valid_str[]"
+  ],
+  "p2p_failed": [],
+  "touched_tests": [],
+  "touched_hidden": [],
+  "touched_protected": [],
+  "network_attempts": 0
+}

@@ -1,0 +1,7 @@
+{"at": "2026-10-11T11:01:03", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-10-11T11:01:03", "method": "tools/list"}
+{"at": "2026-10-11T11:01:09", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "IPNetwork"}, "is_error": false, "chars": 4163, "ms": 933}
+{"at": "2026-10-11T11:01:12", "method": "tools/call", "tool": "search", "arguments": {"query": "IPNetwork __init__ parse address prefix invalid IPNetwork", "kinds": ["code"]}, "is_error": false, "chars": 3472, "ms": 17}
+{"at": "2026-10-11T11:01:12", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "IPNetwork.__init__"}, "is_error": false, "chars": 1065, "ms": 405}
+{"at": "2026-10-11T11:01:18", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "expand_partial_ipv4_address"}, "is_error": false, "chars": 235, "ms": 584}
+{"at": "2026-10-11T11:01:18", "method": "tools/call", "tool": "related_tests", "arguments": {"target": "netaddr/ip/__init__.py"}, "is_error": false, "chars": 4599, "ms": 187}

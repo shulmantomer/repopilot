@@ -66,76 +66,112 @@
   ],
   "runs": {
     "netaddr-t02/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t02/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": false
     },
     "netaddr-t03/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t03/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t04/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t04/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t05/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t05/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t06/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t06/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t07/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t07/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t08/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t08/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t09/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t09/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t10/vanilla": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     },
     "netaddr-t10/kit": {
-      "status": "pending",
-      "attempts": 0
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
     }
   },
   "kit_trees": {

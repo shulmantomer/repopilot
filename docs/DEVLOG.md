@@ -1360,3 +1360,105 @@ Please run the test suite and report back the execution progress and final bench
     is a metric;
   - an infrastructure error stops the queue.
 
+### The 18 test runs
+- **All 18 ran in one go,** from about 10:47 to 11:02 including grading.
+  - No infrastructure errors, so no reruns.
+  - Every run ended normally, in 19 to 69 s of agent time, far inside the 15 minutes.
+- **The report:** [runs/test-haiku/REPORT.md](../eval/runs/test-haiku/REPORT.md).
+- **Checked before believing it:**
+  - **The audits:** all 18 are clean, with no violations, no blocked calls and nothing to
+    review.
+  - **The model:** `claude-haiku-5-5` is the only model in any run. No subagent requests, no
+    unpriced requests.
+  - **Tokens:** the per-request sums equal Claude Code's own totals in all 18 runs, and in the 8
+    pilot runs too. That's recorded in `verified-facts.md`.
+  - **The session context** arrived in all 9 kit runs, and in no vanilla run.
+  - **stderr** holds only the expected `unrecognized_model` notice.
+  - **The saved metrics recompute from the saved transcripts** (`test_eval_results`).
+  - **No profile paths** in any saved file, including inside the gzipped transcripts.
+
+**The results (PROTOCOL section 8):**
+- **H1, resolved:** kit 9 of 9, vanilla 8 of 9. **H1 holds in this sample, by one task.**
+- **The paired breakdown:**
+  - both arms resolved t03–t10 (8 tasks);
+  - the kit alone resolved t02;
+  - vanilla alone, none; neither, none.
+- **H2, efficiency:**
+
+  | Metric | kit median | vanilla median | Median difference (kit − vanilla) | Higher with the kit | On the 8 both resolved |
+  |---|---|---|---|---|---|
+  | Turns | 14 | 7 | +7 | 9 of 9 tasks | +6.5 |
+  | API requests | 10 | 6 | +4 | 8 of 9 tasks | +4 |
+  | Tokens | 295K | 164K | +127K | 8 of 9 tasks | +138K |
+  | Cost (computed) | $0.0080 | $0.0042 | +$0.0031 | 9 of 9 tasks | +$0.0034 |
+  | Wall time | 40.7 s | 24.9 s | +11.8 s | 9 of 9 tasks | +12.6 s |
+  | Files read before the first edit | 2 | 1 | 0 | 4 of 9 tasks (1 lower, 4 equal) | 0 |
+
+  First edit in a file the real fix changes: kit 9 of 9, vanilla 8 of 9, which is t02 again.
+
+  **H2 isn't supported.** Kit runs cost more turns, tokens, money and time in nearly every task.
+  They're better aimed only on the first-edit measure, and only by t02.
+- **Kit usage:**
+  - every kit run used the kit;
+  - `find_symbol`, 8 of 9;
+  - the `repopilot:fix-issue` skill, 7 of 9;
+  - `search`, 6 of 9;
+  - `related_tests`, 6 of 9;
+  - `get_conventions`, 0 of 9;
+  - the reviewer agent, 0 of 9.
+
+  So "the kit wasn't used" isn't the explanation for any result.
+- **Cost of the whole set:** $0.1195 at list prices (kit $0.0740, vanilla $0.0454). Claude Code's
+  unpriced estimates add up to $4.02.
+
+**What decides H1: t02.**
+- **The issue** names only `netaddr.valid_ipv4()` and `netaddr.valid_ipv6()`.
+- **What the vanilla run did:**
+  - Its greps showed it three things:
+    - both names are the strategy modules' `valid_str`, re-exported in `netaddr/__init__.py`;
+    - the two `raise` lines;
+    - an existing test, `test_strategy_ipv6_valid_str_exception_on_empty_string`, which
+      asserts that `ipv6.valid_str('')` raises.
+  - It wrapped the two names in `netaddr/__init__.py`, returning `False` for `''`. That leaves
+    the strategy functions, and so that test, as they were.
+  - It checked the result with the issue's reproduction and the whole suite: 322 passed.
+- **The hidden tests** call `netaddr.strategy.ipv4.valid_str('')` and `ipv6.valid_str('')`
+  directly. Those still raise, so 2 FAIL_TO_PASS tests fail.
+- **What the kit run did:**
+  - It took the skill, then ran `search` and `find_symbol` on both names.
+  - It edited the two `valid_str` functions, as the upstream fix does.
+  - It updated the old test that expected the exception, and ran the suite.
+- **How to read it:**
+  - The grade stands: the frozen grader decides, and nothing is regraded.
+  - It's an instance of section 9's "narrow hidden tests" threat. Section 9 names t07 as its
+    example, but t02 has the same shape.
+  - Vanilla's patch is a defensible reading of the issue: the repository's own test said the
+    strategy function raises. The upstream fix, and the kit run, changed that test instead.
+  - With one run per arm, a one-task difference can't be told apart from sampling noise
+    (section 9, "Small sample").
+  - The upside: the kit's workflow did aim at the definition, not the alias.
+- **The ceiling:** 17 of 18 runs resolved. Like the dev pilot, the test tasks are mostly within
+  Haiku's reach without help, which leaves H1 little room.
+
+**What went wrong, and how it was caught:**
+- **A wrong claim in my first draft of this entry.** I wrote that the vanilla t02 run didn't run
+  the suite. I had listed only the first 160 characters of each tool call, and the suite command
+  came later in the same Bash call. Printing the tool results showed it (322 passed), and the
+  entry was corrected before the commit.
+
+### Wrap-up
+- **Commits:**
+  - `c94c671`: v2 final, and the test-run checks;
+  - `db00fec`: the run set, before the first run;
+  - the 18 runs, the report and this entry, with this commit.
+
+  There is no remote.
+- **No new ADR.** Everything ran under PROTOCOL v1 with amendment v2.
+- **Open for Tomer:**
+  - how to present the result: H1 holds by one task, and H2 doesn't hold;
+  - whether anything follows on the kit's overhead. A kit change would mean a `kit-v2` and new
+    runs; the test tasks have now been seen, so those runs would be exploratory, not a new
+    confirmatory result;
+  - the remaining Phase 3 items: the `claude plugin eval` Q&A smoke test, and the plugin's own
+    `.mcp.json` route.
+

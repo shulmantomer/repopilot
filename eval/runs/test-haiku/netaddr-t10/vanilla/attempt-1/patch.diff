@@ -1,0 +1,72 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 3d5ad733cba77895c9aaafe4743fcebee8dfd5bc..e1b57bb3a3732794f35f703ed5494d07e24950a3 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -876,7 +876,7 @@ class IPListMixin(object):
+         return True
+ 
+ 
+-def parse_ip_network(module, addr, flags=0):
++def parse_ip_network(module, addr, flags=0, expand=False):
+     if isinstance(addr, tuple):
+         #   CIDR integer tuple
+         if len(addr) != 2:
+@@ -896,6 +896,9 @@ def parse_ip_network(module, addr, flags=0):
+             val1 = addr
+             val2 = None
+ 
++        if expand and module is _ipv4:
++            val1 = _ipv4.expand_partial_address(val1)
++
+         ip = IPAddress(val1, module.version, flags=INET_PTON)
+         value = ip._value
+ 
+@@ -965,7 +968,7 @@ class IPNetwork(BaseIP, IPListMixin):
+ 
+     __slots__ = ('_prefixlen',)
+ 
+-    def __init__(self, addr, version=None, flags=0):
++    def __init__(self, addr, version=None, flags=0, expand=False):
+         """
+         Constructor.
+ 
+@@ -987,6 +990,13 @@ class IPNetwork(BaseIP, IPListMixin):
+             IPNetwork('1.2.3.4/24')
+             >>> IPNetwork('1.2.3.4/24', flags=NOHOST)
+             IPNetwork('1.2.3.0/24')
++
++        :param expand: (optional) if True, abbreviated IPv4 addresses with
++            one to three octets are completed with zero octets before the
++            prefix is applied.
++
++            >>> IPNetwork('172.16/12', expand=True)
++            IPNetwork('172.16.0.0/12')
+         """
+         super(IPNetwork, self).__init__()
+ 
+@@ -1009,21 +1019,21 @@ class IPNetwork(BaseIP, IPListMixin):
+             module = addr._module
+             prefixlen = module.width
+         elif version == 4:
+-            value, prefixlen = parse_ip_network(_ipv4, addr, flags=flags)
++            value, prefixlen = parse_ip_network(_ipv4, addr, flags=flags, expand=expand)
+             module = _ipv4
+         elif version == 6:
+-            value, prefixlen = parse_ip_network(_ipv6, addr, flags=flags)
++            value, prefixlen = parse_ip_network(_ipv6, addr, flags=flags, expand=expand)
+             module = _ipv6
+         else:
+             if version is not None:
+                 raise ValueError('%r is an invalid IP version!' % version)
+             try:
+                 module = _ipv4
+-                value, prefixlen = parse_ip_network(module, addr, flags)
++                value, prefixlen = parse_ip_network(module, addr, flags, expand)
+             except AddrFormatError:
+                 try:
+                     module = _ipv6
+-                    value, prefixlen = parse_ip_network(module, addr, flags)
++                    value, prefixlen = parse_ip_network(module, addr, flags, expand)
+                 except AddrFormatError:
+                     pass
+ 

@@ -1,0 +1,13 @@
+diff --git a/netaddr/strategy/ipv4.py b/netaddr/strategy/ipv4.py
+index ea3f8abf0341d54c2679ba86ee2444781e7bc327..ac29feac98a7ab8186fe80c3408abb42e78ea597 100644
+--- a/netaddr/strategy/ipv4.py
++++ b/netaddr/strategy/ipv4.py
+@@ -95,6 +95,8 @@ def valid_str(addr, flags=0):
+     .. versionchanged:: 1.0.0
+         Returns ``False`` instead of raising :exc:`AddrFormatError` for empty strings.
+     """
++    if not isinstance(addr, str):
++        raise TypeError('string type expected, not %s' % type(addr))
+     try:
+         str_to_int(addr, flags)
+     except AddrFormatError:
