@@ -203,9 +203,9 @@ uncommitted.
   a frozen file.
 
 ### Amendment v2 (DRAFT, 2026-10-11)
-**Status: draft.**
-- **When it takes effect:** once Tomer approves it and the two blanks below are filled in: the
-  model's ID and the kit's tag. That happens before the first test-task run.
+**Status: draft, complete.**
+- **When it takes effect:** once Tomer approves it as final, before the first test-task run. The
+  model and the kit's tag were filled in on 2026-10-11, from his decisions after the dev pilot.
 - **The reasons** are in ADR-016 (the environment and cost) and ADR-017 (the runner's
   definitions).
 - **Results already produced:** none. Only dev runs have been made.
@@ -226,8 +226,12 @@ uncommitted.
        This was fixed in 2.1.295.
 
      The audit lists the symptoms of the last two (ADR-017).
-2. **The model:** `______`, picked by Tomer from the dev pilot (`runs/pilot-haiku/REPORT.md`).
-   **His reason:** `______`.
+2. **The model:** `claude-haiku-5-5`, picked by Tomer from the dev pilot
+   (`runs/pilot-haiku/REPORT.md`).
+   - **His reason:** it resolved every dev task, 4 of 4 in both arms, at the lowest cost. As the
+     weakest supported model, it leaves the most headroom on the test tasks.
+   - **No Sonnet run set.** The headroom rule triggered at the ceiling, and Tomer declined the
+     set: a stronger model could only also resolve all four.
 3. **The command line,** as the runner builds it (`runner.prepare_run`). Paths are shown as
    placeholders.
    ```text
@@ -293,5 +297,8 @@ uncommitted.
      - `error`: the session failed on its own.
    - **Resolved** means the grader resolved the patch, the audit found no violation, and the end
      state isn't `infra`.
-7. **The kit under test:** the tag `kit-v1` at `______`, created before the first test-task
-   run.
+7. **The kit under test** is the annotated tag `kit-v1`, created on 2026-10-11 at commit
+   `535c3ebd06`.
+   - **Its trees** are the ones the dev pilot ran with: `plugin` `22abc7b346`,
+     `src/repopilot` `6ead016a76`.
+   - **A test run set** must run on exactly these trees.

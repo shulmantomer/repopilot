@@ -524,3 +524,27 @@ consequences. A superseded record stays in place and is marked as such.
     event by event; the raw one stays in `.work`.
   - **Subagent-heavy runs undercount output tokens** a little, and their metrics say how many
     requests are inexact.
+
+## ADR-018: PROTOCOL amendment v2: the model and the kit under test
+- **Date:** 2026-10-11
+- **Status:** Proposed. The amendment's text is complete; it takes effect when Tomer approves it
+  as final, before any test-task run.
+- **Context:** The dev pilot (`eval/runs/pilot-haiku`, `claude-haiku-5-5`) resolved all 4 dev
+  tasks in both arms.
+  - **The kit:** it was used in every kit run, and it doubled the median turns and cost.
+  - **The headroom rule** (pre-declared): it triggered at this ceiling.
+- **Decision (Tomer, after the pilot):**
+  - **No Sonnet run set.** At the ceiling, a stronger model can only also resolve all four.
+  - **The model is `claude-haiku-5-5`.** It resolved every dev task at the lowest cost, and as the
+    weakest supported model it leaves the most headroom on the test tasks.
+  - **The kit is tagged as it ran:** `kit-v1`, an annotated local tag at `535c3ebd06`. Its kit
+    trees equal the pilot's. Trimming the workflow to these easy dev tasks would tune it to the
+    wrong tasks.
+  - **The rest of the amendment** comes from ADR-016 (the environment and cost) and ADR-017 (the
+    runner's definitions).
+- **Consequences:**
+  - **Test runs still need Tomer's OK:** 9 tasks × 2 arms = 18 runs.
+  - **The runner must check the run set:** a test run set must run on `kit-v1`'s trees and on
+    the model named in v2.
+  - **The headroom is unknown:** if Haiku reaches the ceiling on test tasks as well, H1 can't
+    separate the arms. H2's cost and turn comparisons still can.

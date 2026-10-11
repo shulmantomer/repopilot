@@ -1262,6 +1262,14 @@ the end states and the audit.
 - **A verified fact was wrong.** I had recorded that invoking a skill adds no message, but that
   session never invoked one. The fact is corrected.
 
+**STOP: Tomer's decisions** (2026-10-11, his answers verbatim):
+- **The headroom rule:** "No Sonnet set (Recommended)". At the ceiling, a stronger model can only
+  also resolve all four, so it can't show headroom.
+- **The model:** "claude-haiku-5-5 (Recommended)". The reason recorded with it: it resolved every
+  dev task at the lowest cost, and it leaves the most headroom.
+- **The kit:** "Tag it as is (Recommended)". The local annotated tag `kit-v1` goes on the kit the
+  pilot ran.
+
 ### Step 3: PROTOCOL amendment v2 (draft)
 - **Where:** PROTOCOL.md, section 10, marked DRAFT.
 - **What it records:**
@@ -1270,4 +1278,26 @@ the end states and the audit.
   - the kit's setup step, the cost method with its price table, and the metric definitions.
 - **Blanks:** the model ID with Tomer's reason, and the `kit-v1` commit. Both are filled in
   before any test run.
+- **Filled in after Tomer's decisions:**
+  - **The model:** `claude-haiku-5-5`, with his reason.
+  - **No Sonnet set.**
+  - **The kit:** `kit-v1`, a local annotated tag at `535c3ebd06` with Tomer as tagger. Its kit
+    trees equal the pilot's.
+- **Status:** complete, and waiting for Tomer to approve it as final.
+- **Decisions:** ADR-018.
+
+### Phase 3 wrap-up
+- **Commits:**
+  - `708fd19`: the runner and the pinned environment;
+  - `535c3eb`: the pilot and the v2 draft;
+  - the v2 blanks, ADR-018 and this entry, with this commit.
+
+  There is no remote.
+- **Tags:** `tasks-v1` and `kit-v1`.
+- **Before the test runs:**
+  - Tomer approves amendment v2 as final;
+  - the runner gains the test-run checks: `kit-v1`'s trees, and the model named in v2;
+  - Tomer gives his OK for the 18 test runs.
+- **Still to do later:** the `claude plugin eval` Q&A smoke test, and the plugin's own `.mcp.json`
+  route.
 
