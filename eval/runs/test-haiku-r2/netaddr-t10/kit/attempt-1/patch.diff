@@ -1,0 +1,64 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 3d5ad733cba77895c9aaafe4743fcebee8dfd5bc..79ea795473ef4d8543a575a7c7cb0d8913d519fe 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -965,7 +965,7 @@ class IPNetwork(BaseIP, IPListMixin):
+ 
+     __slots__ = ('_prefixlen',)
+ 
+-    def __init__(self, addr, version=None, flags=0):
++    def __init__(self, addr, version=None, flags=0, expand=False):
+         """
+         Constructor.
+ 
+@@ -987,12 +987,28 @@ class IPNetwork(BaseIP, IPListMixin):
+             IPNetwork('1.2.3.4/24')
+             >>> IPNetwork('1.2.3.4/24', flags=NOHOST)
+             IPNetwork('1.2.3.0/24')
++
++        :param expand: (optional) if True, an IPv4 address written with one to
++            three octets is completed with zero octets before the prefix is
++            applied. Defaults to False.
++
++            >>> IPNetwork('172.16/12', expand=True)
++            IPNetwork('172.16.0.0/12')
++
++        .. versionchanged:: 1.3.0
++            Added the ``expand`` argument.
+         """
+         super(IPNetwork, self).__init__()
+ 
+         if flags & ~NOHOST:
+             raise ValueError('Unrecognized IPAddress flags value: %s' % (flags,))
+ 
++        if expand and isinstance(addr, str) and ':' not in addr:
++            host, sep, prefix = addr.partition('/')
++            octets = host.split('.')
++            if 1 <= len(octets) <= 3:
++                addr = '.'.join(octets + ['0'] * (4 - len(octets))) + sep + prefix
++
+         value, prefixlen, module = None, None, None
+ 
+         if hasattr(addr, '_prefixlen'):
+diff --git a/netaddr/tests/ip/test_ip_v4.py b/netaddr/tests/ip/test_ip_v4.py
+index a55a540a21bd9c11cc133906b0c1ae5fa43ed163..54941a348c238da75b510ad501db3520b4a1079f 100644
+--- a/netaddr/tests/ip/test_ip_v4.py
++++ b/netaddr/tests/ip/test_ip_v4.py
+@@ -175,6 +175,17 @@ def test_ipnetwork_v4_constructor():
+     assert IPNetwork('192.168.0.15') == IPNetwork('192.168.0.15/32')
+ 
+ 
++def test_ipnetwork_v4_expand_abbreviated():
++    assert IPNetwork('172.16/12', expand=True) == IPNetwork('172.16.0.0/12')
++    assert IPNetwork('192.168.4/22', expand=True) == IPNetwork('192.168.4.0/22')
++    assert IPNetwork('10/8', expand=True) == IPNetwork('10.0.0.0/8')
++
++    with pytest.raises(AddrFormatError):
++        IPNetwork('172.16/12')
++    with pytest.raises(AddrFormatError):
++        IPNetwork('192.168.4/22', expand=False)
++
++
+ def test_ipaddress_integer_operations_v4():
+     assert IPAddress('192.0.2.0') + 1 == IPAddress('192.0.2.1')
+     assert 1 + IPAddress('192.0.2.0') == IPAddress('192.0.2.1')

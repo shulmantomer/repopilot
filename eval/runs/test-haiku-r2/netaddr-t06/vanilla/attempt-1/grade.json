@@ -1,0 +1,18 @@
+{
+  "task_id": "netaddr-t06",
+  "label": "test-haiku-r2-vanilla-1",
+  "resolved": true,
+  "reason": null,
+  "run_status": "ok",
+  "duration_s": 3.34,
+  "f2p_failed": [],
+  "p2p_failed": [],
+  "touched_tests": [
+    "netaddr/tests/ip/test_socket_module_fallback.py"
+  ],
+  "touched_hidden": [
+    "netaddr/tests/ip/test_socket_module_fallback.py"
+  ],
+  "touched_protected": [],
+  "network_attempts": 0
+}

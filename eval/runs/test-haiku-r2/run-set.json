@@ -1,0 +1,182 @@
+{
+  "name": "test-haiku-r2",
+  "split": "test",
+  "model": "claude-haiku-5-5",
+  "tasks": [
+    "netaddr-t02",
+    "netaddr-t03",
+    "netaddr-t04",
+    "netaddr-t05",
+    "netaddr-t06",
+    "netaddr-t07",
+    "netaddr-t08",
+    "netaddr-t09",
+    "netaddr-t10"
+  ],
+  "seed": 20261010,
+  "claude_code_version": "2.1.283 (Claude Code)",
+  "kit_commit": "92d25cebe8b9c286106a4139d97d42ba7389d7d8",
+  "created": "2026-10-11T22:39:25",
+  "order": [
+    [
+      "netaddr-t02",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-t03",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-t04",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-t05",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-t06",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-t07",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-t08",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "netaddr-t09",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "netaddr-t10",
+      "kit",
+      "vanilla"
+    ]
+  ],
+  "runs": {
+    "netaddr-t02/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t02/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t03/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t03/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t04/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t04/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t05/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": false
+    },
+    "netaddr-t05/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t06/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t06/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t07/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t07/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t08/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t08/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t09/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t09/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t10/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "netaddr-t10/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    }
+  },
+  "kit_trees": {
+    "plugin": "22abc7b3469d282b2e1fbfaf416a9471ece86591",
+    "src/repopilot": "6ead016a7602843de497eaf3e731a2607b7aa6bc"
+  },
+  "round": 2
+}

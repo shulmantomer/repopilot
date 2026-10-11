@@ -1,0 +1,57 @@
+diff --git a/netaddr/strategy/ipv4.py b/netaddr/strategy/ipv4.py
+index 255636af223d38f0b22acc86b231eab595ef8889..cd525edc6b7a495a7b422c0484129e0619fc2f0b 100644
+--- a/netaddr/strategy/ipv4.py
++++ b/netaddr/strategy/ipv4.py
+@@ -92,9 +92,6 @@ def valid_str(addr, flags=0):
+ 
+     :return: ``True`` if IPv4 address is valid, ``False`` otherwise.
+     """
+-    if addr == '':
+-        raise AddrFormatError('Empty strings are not supported!')
+-
+     validity = True
+ 
+     if flags & ZEROFILL:
+diff --git a/netaddr/strategy/ipv6.py b/netaddr/strategy/ipv6.py
+index 0d502b718fa3b3466c7cd3401a31e18908a10826..3b3e9a581e5ac06411633b7e8c91cdaf0dc80171 100644
+--- a/netaddr/strategy/ipv6.py
++++ b/netaddr/strategy/ipv6.py
+@@ -121,9 +121,6 @@ def valid_str(addr, flags=0):
+ 
+     :return: ``True`` if IPv6 address is valid, ``False`` otherwise.
+     """
+-    if addr == '':
+-        raise AddrFormatError('Empty strings are not supported!')
+-
+     try:
+         _inet_pton(AF_INET6, addr)
+     except:
+diff --git a/netaddr/tests/strategy/test_ipv4_strategy.py b/netaddr/tests/strategy/test_ipv4_strategy.py
+index e13c3b9b4a50e2c4d3ac27af4231167d223f6ef3..bad1d1169e0d353979eaa6af786c2d315aa38fc8 100644
+--- a/netaddr/tests/strategy/test_ipv4_strategy.py
++++ b/netaddr/tests/strategy/test_ipv4_strategy.py
+@@ -64,3 +64,8 @@ def test_strategy_inet_pton_behaviour():
+         ipv4.str_to_int('0177.1', flags=INET_PTON)
+ 
+     assert ipv4.str_to_int('127.0.0.1', flags=INET_PTON) == 2130706433
++
++
++def test_strategy_ipv4_valid_str_false_on_empty_string():
++    assert not ipv4.valid_str('')
++    assert not ipv4.valid_str('', flags=INET_PTON)
+diff --git a/netaddr/tests/strategy/test_ipv6_strategy.py b/netaddr/tests/strategy/test_ipv6_strategy.py
+index c38b80736debf0cd0555c74852d474ad2e10b61d..2f1a861b672b0674d67a8a9b8fc0e68b9174a30a 100644
+--- a/netaddr/tests/strategy/test_ipv6_strategy.py
++++ b/netaddr/tests/strategy/test_ipv6_strategy.py
+@@ -98,9 +98,8 @@ def test_strategy_ipv6_is_not_valid_str(str_value):
+     assert not ipv6.valid_str(str_value)
+ 
+ 
+-def test_strategy_ipv6_valid_str_exception_on_empty_string():
+-    with pytest.raises(AddrFormatError):
+-        ipv6.valid_str('')
++def test_strategy_ipv6_valid_str_false_on_empty_string():
++    assert not ipv6.valid_str('')
+ 
+ 
+ @pytest.mark.parametrize(

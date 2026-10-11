@@ -1,0 +1,39 @@
+diff --git a/netaddr/ip/__init__.py b/netaddr/ip/__init__.py
+index 42f937401fd5d15e7d8811e3c6ee5c4bf089da99..8450c6da3092e07fcac15527549e695aeb9f3d6f 100644
+--- a/netaddr/ip/__init__.py
++++ b/netaddr/ip/__init__.py
+@@ -822,15 +822,10 @@ class IPListMixin(object):
+             if self._module.version == 6:
+                 raise TypeError('IPv6 slices are not supported!')
+ 
+-            (start, stop, step) = index.indices(self.size)
+-
+-            if (start + step < 0) or (step > stop):
+-                #   step value exceeds start and stop boundaries.
+-                item = iter([IPAddress(self.first, self._module.version)])
+-            else:
+-                start_ip = IPAddress(self.first + start, self._module.version)
+-                end_ip = IPAddress(self.first + stop - step, self._module.version)
+-                item = iter_iprange(start_ip, end_ip, step)
++            item = (
++                IPAddress(self.first + i, self._module.version)
++                for i in range(*index.indices(self.size))
++            )
+         else:
+             try:
+                 index = int(index)
+diff --git a/netaddr/tests/ip/test_ip_v4.py b/netaddr/tests/ip/test_ip_v4.py
+index 88c1826335d8d557f5ea9f09fd5c5ac968df7869..f94f94adac49c918236bdd6d2652ac55984caabd 100644
+--- a/netaddr/tests/ip/test_ip_v4.py
++++ b/netaddr/tests/ip/test_ip_v4.py
+@@ -110,6 +110,10 @@ def test_ipnetwork_index_operations_v4():
+         [0, None, 4],
+         [0, -1, None],
+         [0, 4, None],
++        [2, 7, 3],
++        [0, None, 3],
++        [7, 1, -3],
++        [6, None, -4],
+     ],
+ )
+ def test_ipnetwork_slice_operations_v4(start, stop, step):

@@ -1,0 +1,13 @@
+diff --git a/netaddr/eui/__init__.py b/netaddr/eui/__init__.py
+index d9adb33e855155aeedad255a6c4c10e471c8aa2b..05072ba010947c90c3e83a7abf011db39067ee24 100644
+--- a/netaddr/eui/__init__.py
++++ b/netaddr/eui/__init__.py
+@@ -352,7 +352,7 @@ class EUI(BaseIdentifier):
+                 raise ValueError('cannot switch EUI versions using ' 'copy constructor!')
+             self._module = addr._module
+             self._value = addr._value
+-            self.dialect = addr.dialect
++            self.dialect = dialect if dialect is not None else addr.dialect
+             return
+ 
+         if version is not None:

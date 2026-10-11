@@ -1,52 +1,88 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="456" height="144" viewBox="0 0 456 144" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="144" viewBox="0 0 672 144" font-family="Segoe UI, Arial, Helvetica, sans-serif">
 <title>Resolved per run, task and arm (test-haiku rounds)</title>
-<rect x="0" y="0" width="456" height="144" fill="#ffffff"/>
-<text x="180.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t02</text>
-<text x="210.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t03</text>
-<text x="240.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t04</text>
-<text x="270.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t05</text>
-<text x="300.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t06</text>
-<text x="330.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t07</text>
-<text x="360.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t08</text>
-<text x="390.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t09</text>
-<text x="420.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t10</text>
-<text x="16" y="61" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">with the kit (9 of 9)</text>
+<rect x="0" y="0" width="672" height="144" fill="#ffffff"/>
+<text x="192.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t02</text>
+<text x="246.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t03</text>
+<text x="300.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t04</text>
+<text x="354.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t05</text>
+<text x="408.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t06</text>
+<text x="462.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t07</text>
+<text x="516.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t08</text>
+<text x="570.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t09</text>
+<text x="624.0" y="34" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">t10</text>
+<text x="16" y="61" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">with the kit (18 of 18)</text>
 <rect class="resolved" x="170" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
 <text x="180.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="200" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
-<text x="210.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="230" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
-<text x="240.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="260" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
-<text x="270.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="290" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
-<text x="300.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="320" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
-<text x="330.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="350" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
-<text x="360.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="380" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
-<text x="390.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="194" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="204.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="224" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="234.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="248" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="258.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="278" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="288.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="302" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="312.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="332" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="342.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="356" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="366.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="386" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="396.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
 <rect class="resolved" x="410" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
 <text x="420.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<text x="16" y="95" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">vanilla (8 of 9)</text>
+<rect class="resolved" x="440" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="450.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="464" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="474.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="494" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="504.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="518" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="528.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="548" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="558.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="572" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="582.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="602" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="612.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="626" y="46" width="20" height="20" rx="3" fill="#1f5f99"/>
+<text x="636.0" y="61" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<text x="16" y="95" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">vanilla (16 of 18)</text>
 <rect class="unresolved" x="170" y="80" width="20" height="20" rx="3" fill="#ffffff" stroke="#b42318" stroke-width="2"/>
 <text x="180.0" y="95" font-size="12" text-anchor="middle" fill="#b42318" font-weight="normal">✗</text>
-<rect class="resolved" x="200" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
-<text x="210.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="230" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
-<text x="240.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="260" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
-<text x="270.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="290" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
-<text x="300.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="320" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
-<text x="330.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="350" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
-<text x="360.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
-<rect class="resolved" x="380" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
-<text x="390.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="194" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="204.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="224" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="234.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="248" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="258.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="278" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="288.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="302" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="312.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="332" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="342.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="unresolved" x="356" y="80" width="20" height="20" rx="3" fill="#ffffff" stroke="#b42318" stroke-width="2"/>
+<text x="366.0" y="95" font-size="12" text-anchor="middle" fill="#b42318" font-weight="normal">✗</text>
+<rect class="resolved" x="386" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="396.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
 <rect class="resolved" x="410" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
 <text x="420.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="440" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="450.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="464" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="474.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="494" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="504.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="518" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="528.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="548" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="558.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="572" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="582.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="602" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="612.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
+<rect class="resolved" x="626" y="80" width="20" height="20" rx="3" fill="#d0751f"/>
+<text x="636.0" y="95" font-size="12" text-anchor="middle" fill="#ffffff" font-weight="normal">✓</text>
 <text x="16" y="132" font-size="11" text-anchor="start" fill="#5b6472" font-weight="normal">One box per run, in round order.   ✓ the hidden tests pass   ✗ they don&#x27;t</text>
 </svg>

@@ -1,0 +1,50 @@
+{
+  "end_state": "completed",
+  "end_reason": null,
+  "exit_code": 0,
+  "turns": 5,
+  "api_requests": 5,
+  "subagent_requests": 0,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "tokens": {
+    "input": 10,
+    "output": 1551,
+    "cache_read": 113563,
+    "cache_write_5m": 0,
+    "cache_write_1h": 8747
+  },
+  "inexact_output_requests": 0,
+  "cost_usd": 0.003662,
+  "unpriced_requests": 0,
+  "prices_read_on": "2026-10-10",
+  "claude_code_estimate_usd": 0.1237486,
+  "claude_code_cost_basis": {
+    "claude-haiku-5-5": "unknown"
+  },
+  "claude_code_tokens": {
+    "claude-haiku-5-5": {
+      "input": 10,
+      "output": 1551,
+      "cache_read": 113563,
+      "cache_write": 8747
+    }
+  },
+  "wall_time_s": 17.9,
+  "tool_calls": {
+    "Grep": 1,
+    "Read": 1,
+    "Edit": 1,
+    "Bash": 1
+  },
+  "files_read_before_first_edit": 1,
+  "first_edit": "netaddr/ip/__init__.py",
+  "first_edit_in_fix_files": true,
+  "kit": {
+    "mcp_calls": {},
+    "skills": {},
+    "reviewer_calls": 0,
+    "session_context": false
+  }
+}

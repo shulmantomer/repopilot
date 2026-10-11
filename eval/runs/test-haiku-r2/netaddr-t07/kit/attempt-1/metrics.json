@@ -1,0 +1,58 @@
+{
+  "end_state": "completed",
+  "end_reason": null,
+  "exit_code": 0,
+  "turns": 14,
+  "api_requests": 11,
+  "subagent_requests": 0,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "tokens": {
+    "input": 22,
+    "output": 3509,
+    "cache_read": 319381,
+    "cache_write_5m": 0,
+    "cache_write_1h": 18172
+  },
+  "inexact_output_requests": 0,
+  "cost_usd": 0.008585,
+  "unpriced_requests": 0,
+  "prices_read_on": "2026-10-10",
+  "claude_code_estimate_usd": 0.2795202,
+  "claude_code_cost_basis": {
+    "claude-haiku-5-5": "unknown"
+  },
+  "claude_code_tokens": {
+    "claude-haiku-5-5": {
+      "input": 22,
+      "output": 3509,
+      "cache_read": 319381,
+      "cache_write": 18172
+    }
+  },
+  "wall_time_s": 45.3,
+  "tool_calls": {
+    "Skill": 1,
+    "mcp__repo-knowledge__find_symbol": 2,
+    "Grep": 2,
+    "Read": 2,
+    "mcp__repo-knowledge__related_tests": 1,
+    "Bash": 2,
+    "Edit": 2
+  },
+  "files_read_before_first_edit": 1,
+  "first_edit": "netaddr/strategy/ipv4.py",
+  "first_edit_in_fix_files": true,
+  "kit": {
+    "mcp_calls": {
+      "find_symbol": 2,
+      "related_tests": 1
+    },
+    "skills": {
+      "repopilot:fix-issue": 1
+    },
+    "reviewer_calls": 0,
+    "session_context": true
+  }
+}
