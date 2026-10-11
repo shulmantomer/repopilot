@@ -87,6 +87,7 @@ try {
         try { $table.Style = 'Grid Table 4 - Accent 1'; $styled++ } catch { $table.Style = 'Table Grid' }
         $table.Range.Font.Size = 9
         $table.Rows.Item(1).HeadingFormat = -1
+        $table.Rows.AllowBreakAcrossPages = 0  # a row moves to the next page whole
         $table.AutoFitBehavior(2)  # wdAutoFitWindow
         Write-Output "step: table $styled styled"
     }

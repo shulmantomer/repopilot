@@ -21,6 +21,7 @@ RESULTS = {
         }
     },
     "retrieval": {"modes": {"bm25": {"recall@5": 0.8, "mrr@10": 0.5547}}},
+    "p": {"half": 0.5, "small": 0.003906, "holm": 0.019531, "one": 1.0},
 }
 
 
@@ -37,6 +38,9 @@ RESULTS = {
         ("{{bugfix.test.paired.both|tasks}}", "t03, t04"),
         ("{{bugfix.test.paired.kit_only|tasks}}", "t02"),
         ("about {{bugfix.test.totals.estimate_over_cost|x0}}", "about 34 times"),
+        ("p = {{p.half|p}}, {{p.small|p}}, {{p.holm|p}}, {{p.one|p}}", "p = 0.5, 0.004, 0.02, 1"),
+        ("{{p.small|p3}}", "0.004"),
+        ("{{bugfix.test.paired.both|count}} tasks", "2 tasks"),
     ],
 )
 def test_placeholders_take_their_numbers_from_the_results(template, expected):
@@ -91,13 +95,14 @@ def test_the_draft_fills_completely(results):
 
 def test_no_wrapped_line_turns_into_a_numbered_list(results):
     # In pandoc's Markdown, a line that starts with "9. " opens a numbered list, even mid-
-    # paragraph; a placeholder at the start of a wrapped line can produce one.
+    # paragraph, and so does a line that is only "9." (an empty item, and the number is lost).
+    # A placeholder at the start of a wrapped line can produce either.
     source = (REPO_ROOT / writeup.SOURCE).read_text(encoding="utf-8")
     filled = writeup.fill(source, results, figures=Path("png"))
     in_code = False
     for line in filled.splitlines():
         in_code = in_code != line.lstrip().startswith("```")
-        assert in_code or not re.match(r"^\s*\d+[.)]\s", line), line
+        assert in_code or not re.match(r"^\s*\d+[.)](\s|$)", line), line
 
 
 def make_docx(path: Path, text: str, author: str = writeup.AUTHOR) -> Path:

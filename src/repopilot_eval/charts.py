@@ -110,19 +110,22 @@ def outcomes(block: dict) -> str:
     """One box per run: a column of boxes per task and arm, one box per round."""
     tasks, numbers = block["tasks"], block["rounds"]
     resolved = {(row["task"], row["arm"], row["round"]): row["resolved"] for row in block["rows"]}
-    box, inner, gap, left, top = 20, 4, 10, 170, 46
+    # Wide and short, so the page shrinks it: kept narrow, with larger text than the other charts.
+    box, inner, gap, left, top, size, row = 18, 3, 10, 92, 52, 15, 44
     cell = len(numbers) * box + (len(numbers) - 1) * inner
-    width = left + len(tasks) * (cell + gap) + 16
+    width = left + len(tasks) * (cell + gap) + 6
     body = []
     for i, task in enumerate(tasks):
         x = left + i * (cell + gap)
-        body.append(_text(x + cell / 2, top - 12, _short(task), anchor="middle", fill=MUTED))
+        body.append(
+            _text(x + cell / 2, top - 14, _short(task), size=size, anchor="middle", fill=MUTED)
+        )
     for j, arm in enumerate(("kit", "vanilla")):
-        y = top + j * (box + 14)
+        y = top + j * row
         count = sum(1 for key, ok in resolved.items() if key[1] == arm and ok)
-        label = "with the kit" if arm == "kit" else "vanilla"
         runs = len(tasks) * len(numbers)
-        body.append(_text(16, y + 15, f"{label} ({count} of {runs})", weight="600"))
+        body.append(_text(12, y + 13, arm, size=size, weight="600"))
+        body.append(_text(12, y + 30, f"{count} of {runs}", size=13, fill=MUTED))
         colour = KIT if arm == "kit" else VANILLA
         for i, task in enumerate(tasks):
             for k, number in enumerate(numbers):
@@ -132,16 +135,20 @@ def outcomes(block: dict) -> str:
                         f'<rect class="resolved" x="{x}" y="{y}" width="{box}" height="{box}" '
                         f'rx="3" fill="{colour}"/>'
                     )
-                    body.append(_text(x + box / 2, y + 15, "✓", anchor="middle", fill=PAPER))
+                    body.append(
+                        _text(x + box / 2, y + 14, "✓", size=13, anchor="middle", fill=PAPER)
+                    )
                 else:
                     body.append(
                         f'<rect class="unresolved" x="{x}" y="{y}" width="{box}" height="{box}" '
                         f'rx="3" fill="{PAPER}" stroke="{MISS}" stroke-width="2"/>'
                     )
-                    body.append(_text(x + box / 2, y + 15, "✗", anchor="middle", fill=MISS))
-    height = top + 2 * (box + 14) + 30
-    note = "One box per run, in round order.   ✓ the hidden tests pass   ✗ they don't"
-    body.append(_text(16, height - 12, note, size=11, fill=MUTED))
+                    body.append(
+                        _text(x + box / 2, y + 14, "✗", size=13, anchor="middle", fill=MISS)
+                    )
+    height = top + 2 * row + 26
+    note = "One box per run, in round order.  ✓ resolved  ✗ unresolved (hidden tests or audit)"
+    body.append(_text(12, height - 10, note, size=13, fill=MUTED))
     return _svg(width, int(height), "Resolved per run, task and arm (test-haiku rounds)", body)
 
 

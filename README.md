@@ -4,10 +4,11 @@ A Claude Code kit that a team drops into a repository so Claude Code works like 
 already knows the codebase, its history and the team's conventions. It comes with the evals
 that test whether it actually helps.
 
-> **Status:** a proof of concept, evaluated under a pre-registered
-> protocol on one repository (netaddr), 9 bug fixes and one run per task in each arm. It shows
-> the mechanism and the evaluation method; measuring the effect needs repeated runs, more bugs
-> and other benchmarks. The write-up is
+> **Status:** a proof of concept, evaluated on one repository (netaddr)
+> and 9 bug fixes, with three runs per task in each arm: a first round under a pre-registered
+> protocol, and two more under a follow-up fixed before they ran. It measures the kit's cost and
+> shows how much single runs vary; measuring its benefit needs more bugs and other repositories.
+> The write-up is
 > [docs/writeup/RepoPilot-writeup.docx](docs/writeup/RepoPilot-writeup.docx), built from
 > `WRITEUP.md`; every number in it comes from
 > [docs/results/results.json](docs/results/results.json).
@@ -28,16 +29,23 @@ that test whether it actually helps.
   - smoke tests for isolation, the kit over both MCP routes, and `claude plugin eval`.
 
 ## Results, in brief
-On 9 test tasks with one run per arm (Claude Code 2.1.283, `claude-haiku-5-5`):
-- **More tasks resolved with the kit: holds in this sample, by one task.** The kit resolved 9 of
-  9 and vanilla 8 of 9. The difference is t02, where the hidden tests check functions that
-  vanilla's reasonable fix left unchanged.
-- **Cheaper and better aimed with the kit: rejected.** The kit took more turns, money and time in
-  every task.
+On 9 test tasks, each run three times per arm (Claude Code 2.1.283, `claude-haiku-5-5`):
+- **More tasks resolved with the kit: not separable.**
+  - The kit resolved 27 of 27 runs and vanilla 24 of 27. A sign-flip test over tasks gives
+    p = 0.5.
+  - Two of vanilla's misses were audit violations, not wrong fixes: Claude Code moved a slow
+    check script to the background, and had the agent read its output outside the checkout.
+  - By the grader alone, 27 and 26.
+- **Cheaper and better aimed with the kit: rejected.** The kit took more turns, tokens and money
+  in all 9 tasks (p = 0.02 after Holm's adjustment). First edits, and the files read before
+  them, didn't differ.
+- **Single runs mislead.** Each round alone gave 9 against 8, but from different tasks, and round
+  1's t02 contrast didn't recur.
 - **Retrieval:** BM25 is the default (ADR-013). Hybrid search found one more golden answer, not
   the two the rule required, and its embeddings took over eleven minutes to build on this laptop,
   against under two seconds for BM25's index.
-- **Checks:** every run's audit is clean, and the two arms' sessions differ only by the kit.
+- **Checks:** in every round, the two arms' sessions differ only by the kit. 52 of the 54 audits
+  are clean; the other two are the vanilla runs above.
 
 The details, caveats and charts are in the write-up and [docs/results/](docs/results/).
 
@@ -70,7 +78,7 @@ On Linux or macOS, create the venv with Python 3.12 and use `.venv/bin/` instead
 | `plugin/` | the Claude Code plugin: skills, the reviewer agent, the hooks, `.mcp.json` |
 | `src/repopilot_eval/` | the eval harness: task builder, grader, runner, audit, metrics, analysis, write-up |
 | `tests/` | unit and integration tests |
-| `eval/` | the frozen tasks, the [protocol](eval/PROTOCOL.md), every run, the golden set, the smoke tests |
+| `eval/` | the frozen tasks, the [protocol](eval/PROTOCOL.md) and its [follow-up](eval/PROTOCOL-rounds.md), every run, the golden set, the smoke tests |
 | `docs/results/` | `results.json`, the charts and the share page's datasets |
 | `docs/writeup/` | the write-up's source and its Word draft |
 | `docs/DEMO.md` | a runbook for recording the demo |

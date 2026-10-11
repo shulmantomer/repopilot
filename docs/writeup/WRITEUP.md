@@ -28,34 +28,58 @@ ships with the evals that test whether any of it helps.
 hidden tests did the grading, and the protocol was fixed before the kit existed (section 4).
 
 **What this is: a proof of concept.** The evaluation covers one repository and
-{{tasks.valid_test}} bug fixes, with a single run per task in each arm.
+{{tasks.valid_test}} bug fixes, with {{bugfix.rounds.runs_per_arm}} runs per task in each arm.
 
-- **What it shows:** the kit works end to end, what it costs, and one mechanism by which it can
-  help. It also runs the full evaluation method, from frozen tasks to rebuildable results.
-- **What it doesn't measure:** how much the kit helps.
+- **What it shows:**
+    - the kit works end to end;
+    - what it costs;
+    - how much single runs vary;
+    - the full evaluation method, from frozen tasks to rebuildable results.
+- **What it doesn't measure:** how much the kit helps on bugs in general.
     - I didn't test other benchmarks or repositories, nor many bugs.
-    - A single run per task can't separate a real difference from run-to-run variation.
+    - With {{tasks.valid_test}} tasks, a test can only detect a difference that shows up in most
+      of them.
 
     Section 9 describes the follow-up that would turn it into a measurement.
 
-**The result is a trade-off.** With the kit, Claude Code resolved {{bugfix.test.resolved.kit}}
-of {{tasks.valid_test}} tasks; without it, {{bugfix.test.resolved.vanilla}}.
+**The result is a trade-off, and only its cost side is measurable here.** Each task ran
+{{bugfix.rounds.runs_per_arm}} times per arm.
 
-- **The kit cost more in every task.** It took more turns, money and time: per task, a median of
-  {{bugfix.test.median_differences.turns|num}} more turns,
-  {{bugfix.test.median_differences.total_tokens|k}} more tokens,
-  {{bugfix.test.median_differences.cost_usd|usd4}} more money and
-  {{bugfix.test.median_differences.wall_time_s|s1}} more time.
-- **Those turns buy a structured workflow.** The `fix-issue` skill has the agent locate
-  definitions through an AST-based symbol index, fix the cause rather than the symptom, and run
-  the related tests and then the whole suite. The kit's first edit landed in a file the real fix
-  changes in {{bugfix.test.first_edit_in_fix_files.kit}} of {{tasks.valid_test}} runs, against
-  {{bugfix.test.first_edit_in_fix_files.vanilla}} without it.
-- **One task separated the arms, and it shows the mechanism.** In
-  {{bugfix.test.paired.kit_only|tasks}}, vanilla wrapped the exported names at the package's
-  surface, while the kit fixed the underlying functions, as the upstream fix did. The hidden
-  tests exercise those functions directly, so they caught the difference. With one run per arm,
-  that is a mechanism, not a rate.
+- **The kit cost more, in every task.**
+    - **Per task, a median of:** {{bugfix.rounds.h2.turns.median_difference|num}} more turns,
+      {{bugfix.rounds.h2.total_tokens.median_difference|k}} more tokens and
+      {{bugfix.rounds.h2.cost_usd.median_difference|usd4}} more money, at list prices.
+    - **Statistically detectable:** all {{tasks.valid_test}} tasks point the same way, so p =
+      {{bugfix.rounds.h2.turns.p|p}} for each, and {{bugfix.rounds.h2.turns.p_holm|p}} after
+      adjusting for five tests.
+    - **Wall time:** a median of {{bugfix.rounds.h2.wall_time_s.median_difference|s1}} longer, in
+      {{bugfix.rounds.h2.wall_time_s.kit_higher}} of the {{tasks.valid_test}} tasks.
+- **Resolved runs didn't separate the arms.**
+    - **The counts:** with the kit, Claude Code resolved {{bugfix.rounds.h1.totals.kit}} of
+      {{bugfix.rounds.h1.out_of}} runs; without it, {{bugfix.rounds.h1.totals.vanilla}}. The test
+      gives p = {{bugfix.rounds.h1.p|p}}.
+    - **Two of vanilla's three misses came from the audit, not the grader.** Claude Code itself
+      moved a slow check script to the background, and had the agent read its output file,
+      which sits outside the checkout.
+    - **By the grader alone** (a post-hoc view): the kit
+      {{bugfix.rounds.post_hoc.grader_only.totals.kit}}, vanilla
+      {{bugfix.rounds.post_hoc.grader_only.totals.vanilla}} runs.
+- **Nor did aim.** The first edit landed in a file the real fix changes in
+  {{bugfix.rounds.h2.first_edit_in_fix_files.totals.kit}} kit runs, and
+  {{bugfix.rounds.h2.first_edit_in_fix_files.totals.vanilla}} vanilla runs.
+- **The extra turns buy a structured workflow.** The `fix-issue` skill has the agent:
+    - locate definitions through an AST-based symbol index;
+    - fix the cause;
+    - run the related tests, then the whole suite.
+
+    On these small bugs, no outcome that was measured improved with it.
+- **One run per task would have misled.**
+    - **The same count, different causes:** each round alone gave the same count,
+      {{bugfix.rounds.variation.resolved_per_round.1.kit}} against
+      {{bugfix.rounds.variation.resolved_per_round.1.vanilla}}, from different tasks and for
+      different reasons.
+    - **t02 didn't recur:** in round 1, vanilla wrapped the exported names while the kit fixed
+      the root, and only the kit passed. In rounds 2 and 3, vanilla fixed the root too.
 
 **Retrieval stays on BM25.** On this laptop, BM25 is ready to search in
 {{retrieval.cost.bm25_ready_s|s1}} and answers a query in {{retrieval.cost.bm25_query_ms|ms1}}.
@@ -64,8 +88,8 @@ Dense embeddings took {{retrieval.cost.dense_embed_s|int}} s
 {{retrieval.cost.dense_peak_memory_gb|f2}} GB of memory. Hybrid search, which needs them, found
 only one more of the {{retrieval.questions}} golden answers.
 
-The full set of {{bugfix.test.runs}} test runs cost {{bugfix.test.totals.cost_usd.all|usd2}} at
-list prices. Every number in this report rebuilds from the saved runs.
+All {{bugfix.rounds.runs}} test runs cost {{bugfix.rounds.totals.cost_usd.all|usd2}} at list
+prices. Every number in this report rebuilds from the saved runs.
 
 # 1. The problem and RepoPilot
 
@@ -126,7 +150,7 @@ Five working practices kept that division honest:
 # 3. Human-in-the-loop gating and architectural iterations
 
 I designed the process so that no plan, claim or number the AI produced could reach the results
-unchecked. Six gates did most of that work.
+unchecked. Seven gates did most of that work.
 
 **1. A critical review before any code.** The project started from a draft plan written in an
 earlier session, and I didn't let the build start from it as written. My first instruction was:
@@ -170,7 +194,7 @@ decided to:
 - lock updates and keep Claude Code at {{protocol.claude_code}};
 - compute cost from the exact per-request token counts instead.
 
-Claude Code's own estimate later came out about {{bugfix.test.totals.estimate_over_cost|x0}}
+Claude Code's own estimate later came out about {{bugfix.rounds.totals.estimate_over_cost|x0}}
 higher than the computed cost.
 
 **5. Decision rules fixed before results.** Two rules were written down before the data they
@@ -192,6 +216,20 @@ flagged two parts as going beyond the data:
 
 I kept the framing only where the data supports it. That is the framing of this report.
 
+**7. More runs before trusting the comparison.** The first round ran each task once per arm. I
+judged that too little to measure, because one run can't separate a real difference from the
+variation between runs. So I asked for more, and chose two more rounds: three runs per arm per
+task in all.
+
+- **The constraint:** Claude Code pointed out that the protocol allowed amendments only before any
+  test result was seen.
+- **The answer:** the new rounds got their own follow-up protocol (ADR-019). It fixed the rounds,
+  the order of the arms and the analysis, and it was committed before any new run. The runner
+  refuses any round it doesn't register.
+
+The rounds also tested the t02 contrast that gate 6 had found thin. It didn't recur, as
+section 5.1 shows.
+
 # 4. The evaluation
 
 ## 4.1 Design, fixed before any result
@@ -199,8 +237,9 @@ I kept the framing only where the data supports it. That is the framing of this 
 We enforced strict pre-registration gating. PROTOCOL v1 was committed together with the frozen
 task set before the kit existed and before any agent run, and it changes only through dated
 amendments. Every choice that could bend a result was fixed there first: the tasks, the arms,
-the limits, the grader and the analysis. The runner refuses to start a test run that doesn't
-match it.
+the limits, the grader and the analysis. The repeated rounds came later, under a follow-up
+protocol written after the first round's results and committed before any new run. The runner
+refuses to start a test run that doesn't match them.
 
 ```text
 netaddr bug-fix commit
@@ -230,12 +269,14 @@ netaddr bug-fix commit
     The prompt, flags, environment, model and effort are identical, and the prompt never
     mentions the kit.
 - **The runs:**
-    - one run per arm per task;
+    - {{bugfix.rounds.runs_per_arm}} runs per arm per task, in rounds;
     - a clock of {{protocol.wall_clock_min}} minutes and a cap of {{protocol.max_turns}} turns;
     - effort `{{protocol.effort}}`;
     - one rerun for an infrastructure error.
 
-    The order of the arms is counterbalanced, with the fixed seed {{protocol.seed}}.
+    In each round, the two arms of a task run back to back. Round 1's arm order is
+    counterbalanced with the fixed seed {{protocol.seed}}. Round 2 reverses it in every task,
+    and round 3 repeats it.
 - **Grading.** The frozen grader works on a fresh checkout:
     - it applies the agent's patch and restores the original test files;
     - it adds the hidden tests and runs both groups.
@@ -249,64 +290,127 @@ netaddr bug-fix commit
     - the model `{{bugfix.test.model}}` and the kit `{{protocol.kit_tag}}`;
     - cost computed per request at list prices;
     - the metrics' definitions.
+- **The follow-up protocol (ADR-019).** It was written after round 1, so it states what had been
+  seen. It fixes rounds 2 and 3, their order and the analysis below. Nothing else changes: the
+  same tasks, kit, model, Claude Code, command line and grader.
+- **The analysis.** Tasks are the units.
+    - Each task's runs are summed up per arm: a resolved count, and the median of each metric.
+    - The arms are then compared task by task.
+    - **The test:** an exact sign-flip test asks how often the {{tasks.valid_test}} per-task
+      differences would sum as far from zero if the arm labels didn't matter. Holm's method
+      adjusts the five H2 metrics.
+    - **What it can show:** with {{tasks.valid_test}} tasks, the smallest possible p is 2 in 512
+      (about 0.004), reached only when every task points the same way. One task alone can never
+      reach significance.
 
 ## 4.2 Checks on the runs
 
-- **All {{bugfix.test.runs}} test runs ended normally,** with no infrastructure errors and no
-  reruns. All {{bugfix.test.audits.clean}} audits are clean.
+- **All {{bugfix.rounds.runs}} test runs ended normally,** over
+  {{bugfix.rounds.runs_per_arm}} rounds, with no infrastructure errors and no reruns.
+- **{{bugfix.rounds.audits.clean}} of the {{bugfix.rounds.audits.runs}} audits are clean.** The
+  two that aren't, vanilla's t05 runs in rounds 2 and 3, are covered in section 5.1.
 - **The per-request token sums equal Claude Code's own totals** in every run.
-- **The two arms differ only by the kit.** For each task, the two sessions' init events differ
-  only in the plugin, its skills and reviewer agent, and the MCP server and its tools.
-    - That holds for {{equivalence.test.pairs}} test pairs and {{equivalence.pilot.pairs}} pilot
-      pairs.
+- **The two arms differ only by the kit.** For each task in each round, the two sessions' init
+  events differ only in the plugin, its skills and reviewer agent, and the MCP server and its
+  tools.
+    - That holds for {{equivalence.rounds.pairs}} test pairs (a pair per task in each round) and
+      {{equivalence.pilot.pairs}} pilot pairs.
     - Every run shows Claude Code {{protocol.claude_code}} and the model `{{bugfix.test.model}}`.
 
 # 5. Results
 
 ## 5.1 H1: resolved tasks
 
-{{figure:fig-outcomes|Figure 1. Resolved per task and arm. The hidden tests decide.}}
+{{figure:fig-outcomes|Figure 1. Resolved per run, task and arm, over three rounds. The hidden tests decide, and the audit can overrule them.}}
 
-The kit resolved {{bugfix.test.resolved.kit}} of {{tasks.valid_test}} tasks, and vanilla
-resolved {{bugfix.test.resolved.vanilla}}. Both arms resolved
-{{bugfix.test.paired.both|tasks}}. Only the kit resolved {{bugfix.test.paired.kit_only|tasks}}.
+With the kit, Claude Code resolved {{bugfix.rounds.h1.totals.kit}} of
+{{bugfix.rounds.h1.out_of}} runs; without it, {{bugfix.rounds.h1.totals.vanilla}}. So H1 holds
+in this sample, but the test can't separate the arms (p = {{bugfix.rounds.h1.p|p}}). The
+difference sits in two tasks, and two tasks can't reach significance.
 
-**Case study: t02, a root-cause fix against a surface-level wrapper.** The issue reports that
-`netaddr.valid_ipv4('')` and `valid_ipv6('')` raise on an empty string instead of returning
-`False`. In netaddr, those public names are re-exports of the strategy modules' `valid_str`
-functions. So a fix can go in one of two places: at the package's surface, or in the functions
-themselves.
+| Round | Kit | Vanilla | Vanilla's unresolved run |
+|---|---|---|---|
+| 1 | {{bugfix.rounds.variation.resolved_per_round.1.kit}} | {{bugfix.rounds.variation.resolved_per_round.1.vanilla}} | t02: the hidden tests failed |
+| 2 | {{bugfix.rounds.variation.resolved_per_round.2.kit}} | {{bugfix.rounds.variation.resolved_per_round.2.vanilla}} | t05: the audit |
+| 3 | {{bugfix.rounds.variation.resolved_per_round.3.kit}} | {{bugfix.rounds.variation.resolved_per_round.3.vanilla}} | t05: the audit |
 
-Vanilla chose the surface.
+**Two of the three came from the audit, not the grader.** Both were vanilla's t05 runs, in
+rounds 2 and 3, and both went the same way:
 
-- It found the re-exports and the `raise` lines, and an existing test asserting that
-  `ipv6.valid_str('')` raises.
-- It wrapped the two exported names in `netaddr/__init__.py`. The public aliases now return
-  `False`, but `netaddr.strategy.ipv4.valid_str('')` and `ipv6.valid_str('')` still raise.
-- That patch passed the issue's reproduction and the full existing suite. It's a defensible
-  reading of the issue as written.
+- **The check:** the agent wrote one that compared every combination of start, stop and step
+  with Python's own list slicing, on networks of up to 256 addresses. It ran past Bash's
+  120-second timeout.
+- **Claude Code's response:** it moved the command to the background and told the agent to
+  read its output file. That file sits in Claude Code's temporary folder, outside the checkout.
+- **The audit:** the agent read it, and the audit counted the read as a violation. The frozen
+  rule makes such a run unresolved, although the grader had resolved both patches.
 
-The kit followed its `fix-issue` workflow.
+The rule stays as pre-registered, because it can't tell this case from a real escape without a
+judgment made after the fact.
 
-- Its `search` and the AST-based `find_symbol` led it to the definitions in the strategy modules.
-- It fixed the functions there, as the upstream fix did.
-- It updated the existing test that encoded the old behaviour.
+- **A post-hoc view:** by the grader alone, the counts are
+  {{bugfix.rounds.post_hoc.grader_only.totals.kit}} and
+  {{bugfix.rounds.post_hoc.grader_only.totals.vanilla}} (p =
+  {{bugfix.rounds.post_hoc.grader_only.p|p}}).
+- **No other run, in either arm,** had a command moved to the background.
 
-The hidden tests exercise the strategy functions directly, so they caught the difference:
-vanilla's patch fails them, and the kit's passes. With one run per arm, this shows a mechanism,
-not a rate (section 8). Had t02 gone the other way, the arms would have tied.
+**Case study: t02, a contrast that didn't recur.** The issue reports that `netaddr.valid_ipv4('')`
+and `valid_ipv6('')` raise on an empty string instead of returning `False`. In netaddr, those
+public names are re-exports of the strategy modules' `valid_str` functions.
+
+- **Two places for a fix:** at the package's surface, or in the functions themselves.
+- **The hidden tests call the functions directly.**
+
+What each arm did:
+
+- **In round 1, vanilla chose the surface.**
+    - It wrapped the two exported names in `netaddr/__init__.py`.
+    - That passed the issue's reproduction and the full existing suite, a defensible reading of
+      the issue as written.
+    - But the functions still raised, so the hidden tests failed.
+- **The kit fixed the functions in all three rounds,** as the upstream fix did.
+    - Its `search` and the AST-based `find_symbol` led it to the definitions in the strategy
+      modules.
+    - It updated the existing test that encoded the old behaviour.
+- **In rounds 2 and 3, vanilla fixed the functions too,** and both arms resolved t02.
+
+So round 1's contrast was one run's path, not a difference between the arms. The kit reached
+the root in three runs of three and vanilla in two; three runs can't tell those apart.
 
 ## 5.2 H2: what the workflow costs
 
 {{table:medians}}
 
-{{figure:fig-turns|Figure 2. Turns per task, with the kit and without.}}
+How to read the table:
 
-{{figure:fig-cost|Figure 3. Cost per task at list prices.}}
+- **The arms' medians** are over each arm's {{bugfix.rounds.h1.out_of}} runs.
+- **The differences** are per task, between the arms' medians of that task's
+  {{bugfix.rounds.runs_per_arm}} runs.
+- **The p-values** are the sign-flip test's, adjusted by Holm's method across the five H2
+  metrics.
 
-{{figure:fig-wall-time|Figure 4. Wall time per task.}}
+{{figure:fig-turns|Figure 2. Turns per task: each run, and each arm's median.}}
 
-The kit took more turns, money and time in every task, so H2 is rejected.
+{{figure:fig-cost|Figure 3. Cost per task at list prices: each run, and each arm's median.}}
+
+{{figure:fig-wall-time|Figure 4. Wall time per task: each run, and each arm's median.}}
+
+**H2 is rejected, and the opposite is statistically detectable.**
+
+- **In all {{tasks.valid_test}} tasks,** the kit took more turns, tokens and money: p =
+  {{bugfix.rounds.h2.turns.p_holm|p}} after adjustment.
+- **Where both arms resolved the task,** the cost gap was a median of
+  {{bugfix.rounds.both_resolved.cost_usd.median_difference|usd4}} per task.
+- **Wall time,** which the protocol describes without a test, was longer in
+  {{bugfix.rounds.h2.wall_time_s.kit_higher}} of the {{tasks.valid_test}} tasks.
+
+**Aim didn't differ.**
+
+- **First edits:** the first edit landed in a file the real fix changes in
+  {{bugfix.rounds.h2.first_edit_in_fix_files.totals.kit}} kit runs and
+  {{bugfix.rounds.h2.first_edit_in_fix_files.totals.vanilla}} vanilla runs.
+- **Files read before the first edit:** the median per-task difference was
+  {{bugfix.rounds.h2.files_read_before_first_edit.median_difference|num}} files.
 
 **What the extra turns buy is the workflow `fix-issue` enforces:**
 
@@ -317,33 +421,65 @@ The kit took more turns, money and time in every task, so H2 is rejected.
 - add a test, then run the related tests and the whole suite;
 - review the diff.
 
-The kit's first edit landed in a file the real fix changes in
-{{bugfix.test.first_edit_in_fix_files.kit}} runs, against
-{{bugfix.test.first_edit_in_fix_files.vanilla}} for vanilla. That one-task gap is t02 again.
+On these small, well-specified bugs, the structure added cost without a measured gain. Vanilla
+greps, reads, edits and checks in fewer steps, and the grader discards an agent's own tests.
 
-On these small, well-specified bugs, the structure mostly added cost. Vanilla greps, reads, edits
-and checks in fewer steps, and the grader discards an agent's own tests. In this sample, the
-structure paid off once, in t02, where finding the right layer mattered.
+## 5.3 Run-to-run variation
 
-## 5.3 How each arm searched: context-window dynamics
+The three rounds show how far a single run can mislead.
+
+- **The outcomes moved, but the count didn't.**
+    - Each round alone gave the same count: with the kit,
+      {{bugfix.rounds.variation.resolved_per_round.1.kit}} resolved runs; without it,
+      {{bugfix.rounds.variation.resolved_per_round.1.vanilla}} of {{tasks.valid_test}}.
+    - But the task vanilla lost changed, from t02 in round 1 to t05 in rounds 2 and 3, and for
+      different reasons.
+    - Only {{bugfix.rounds.variation.outcomes_varied|count}} task-and-arm cells changed outcome
+      between rounds, both of them vanilla's.
+- **Costs moved within a task, but rarely across the gap between the arms.**
+    - A task's three runs typically spanned about
+      {{bugfix.rounds.variation.relative_range.turns.kit|pct}} of their median in turns with the
+      kit, and {{bugfix.rounds.variation.relative_range.turns.vanilla|pct}} without it.
+    - For cost, the spans were {{bugfix.rounds.variation.relative_range.cost_usd.kit|pct}} and
+      {{bugfix.rounds.variation.relative_range.cost_usd.vanilla|pct}}.
+    - Even so, in the {{bugfix.rounds.variation.single_runs.turns.pairs}} task-round pairs, the
+      kit's run used more turns than vanilla's in
+      {{bugfix.rounds.variation.single_runs.turns.kit_higher}}, more money in
+      {{bugfix.rounds.variation.single_runs.cost_usd.kit_higher}}, and more tokens in
+      {{bugfix.rounds.variation.single_runs.total_tokens.kit_higher}} of them.
+- **The new rounds alone tell the same story.** Rounds 2 and 3 were run after the follow-up was
+  written, unlike round 1.
+    - **Resolved:** the kit {{bugfix.rounds.new_rounds_only.h1.totals.kit}} of
+      {{bugfix.rounds.new_rounds_only.h1.out_of}}, vanilla
+      {{bugfix.rounds.new_rounds_only.h1.totals.vanilla}} (p =
+      {{bugfix.rounds.new_rounds_only.h1.p|p}}).
+    - **Cost:** the kit higher in turns, tokens and money in all {{tasks.valid_test}} tasks (p =
+      {{bugfix.rounds.new_rounds_only.h2.turns.p_holm|p}} after adjustment).
+
+    So round 1 doesn't drive the result.
+
+**The lesson for the method:** the same headline count can come from different cases each time.
+Three runs per task were enough to show that. Estimating rates needs more (section 9).
+
+## 5.4 How each arm searched: context-window dynamics
 
 The two arms navigated netaddr differently.
 
 | Tool | Vanilla runs | Kit runs |
 |---|---|---|
-| Grep (Claude Code's text search) | {{bugfix.test.tool_calls.vanilla.Grep}} | {{bugfix.test.tool_calls.kit.Grep}} |
-| Read | {{bugfix.test.tool_calls.vanilla.Read}} | {{bugfix.test.tool_calls.kit.Read}} |
-| Bash (mostly tests and reproductions) | {{bugfix.test.tool_calls.vanilla.Bash}} | {{bugfix.test.tool_calls.kit.Bash}} |
-| `find_symbol` | none | {{bugfix.test.tool_calls.kit.mcp__repo-knowledge__find_symbol}} |
-| `search` | none | {{bugfix.test.tool_calls.kit.mcp__repo-knowledge__search}} |
-| `related_tests` | none | {{bugfix.test.tool_calls.kit.mcp__repo-knowledge__related_tests}} |
+| Grep (Claude Code's text search) | {{bugfix.rounds.tool_calls.vanilla.Grep}} | {{bugfix.rounds.tool_calls.kit.Grep}} |
+| Read | {{bugfix.rounds.tool_calls.vanilla.Read}} | {{bugfix.rounds.tool_calls.kit.Read}} |
+| Bash (mostly tests and reproductions) | {{bugfix.rounds.tool_calls.vanilla.Bash}} | {{bugfix.rounds.tool_calls.kit.Bash}} |
+| `find_symbol` | none | {{bugfix.rounds.tool_calls.kit.mcp__repo-knowledge__find_symbol}} |
+| `search` | none | {{bugfix.rounds.tool_calls.kit.mcp__repo-knowledge__search}} |
+| `related_tests` | none | {{bugfix.rounds.tool_calls.kit.mcp__repo-knowledge__related_tests}} |
 
-The counts are totals over each arm's nine runs.
+The counts are totals over each arm's {{bugfix.rounds.h1.out_of}} runs.
 
 **On netaddr, indexed lookups didn't save context.** It's a repository of about
 {{retrieval.cost.chunks|int}} indexed chunks, and the kit runs used more tokens, not fewer: a
-median of {{bugfix.test.medians.kit.total_tokens|k}} against
-{{bugfix.test.medians.vanilla.total_tokens|k}}.
+median of {{bugfix.rounds.medians.kit.total_tokens|k}} against
+{{bugfix.rounds.medians.vanilla.total_tokens|k}}.
 
 **The argument for them is about scale.**
 
@@ -355,28 +491,31 @@ median of {{bugfix.test.medians.kit.total_tokens|k}} against
 This benchmark didn't test that on a large codebase. It's the first thing I would measure next
 (section 9).
 
-## 5.4 Kit usage
+## 5.5 Kit usage
 
-{{figure:fig-kit-usage|Figure 5. Kit calls in each kit run.}}
+{{figure:fig-kit-usage|Figure 5. Kit calls per task, summed over its three kit runs.}}
 
 Every kit run used the kit, and the session context reached all of them
-({{bugfix.test.kit_usage.session_context_runs}}). Usage across the
-{{bugfix.test.kit_usage.runs}} kit runs:
+({{bugfix.rounds.kit_usage.session_context_runs}}). Usage across the
+{{bugfix.rounds.kit_usage.runs}} kit runs:
 
 | Part of the kit | Runs that used it |
 |---|---|
-| `find_symbol` | {{bugfix.test.kit_usage.tool_runs.find_symbol}} |
-| `fix-issue` skill | {{bugfix.test.kit_usage.skill_runs.repopilot:fix-issue}} |
-| `search` | {{bugfix.test.kit_usage.tool_runs.search}} |
-| `related_tests` | {{bugfix.test.kit_usage.tool_runs.related_tests}} |
-| `get_conventions` | {{bugfix.test.kit_usage.tool_runs.get_conventions}} |
-| Reviewer agent | {{bugfix.test.kit_usage.reviewer_runs}} |
+| `find_symbol` | {{bugfix.rounds.kit_usage.tool_runs.find_symbol}} |
+| `fix-issue` skill | {{bugfix.rounds.kit_usage.skill_runs.repopilot:fix-issue}} |
+| `search` | {{bugfix.rounds.kit_usage.tool_runs.search}} |
+| `related_tests` | {{bugfix.rounds.kit_usage.tool_runs.related_tests}} |
+| `get_conventions` | {{bugfix.rounds.kit_usage.tool_runs.get_conventions}} |
+| Reviewer agent | {{bugfix.rounds.kit_usage.reviewer_runs}} |
 
-## 5.5 Per task
+## 5.6 Per task
+
+Resolved runs are out of {{bugfix.rounds.runs_per_arm}} per arm. The other columns are each
+arm's median of the task's runs.
 
 {{table:per-task}}
 
-## 5.6 The dev pilot, reported separately
+## 5.7 The dev pilot, reported separately
 
 On the {{tasks.valid_dev}} dev tasks, both arms resolved all four: the kit resolved
 {{bugfix.pilot.resolved.kit}} and vanilla {{bugfix.pilot.resolved.vanilla}}. As on the test
@@ -385,7 +524,7 @@ tasks, the kit took more turns (a median difference of
 {{bugfix.pilot.median_differences.cost_usd|usd4}}). The pilot chose the model and checked the
 harness, and its results aren't pooled with the test results.
 
-## 5.7 Retrieval: quality against operational cost
+## 5.8 Retrieval: quality against operational cost
 
 {{figure:fig-retrieval|Figure 6. Retrieval on the golden set, by mode.}}
 
@@ -426,7 +565,7 @@ changed the decision.
     - Its {{retrieval.cost.dense_embed_s|int}} s embedding cost per index already made it
       impractical to rebuild for every task's base.
 
-## 5.8 Smoke tests
+## 5.9 Smoke tests
 
 - **Isolation.** Two runs, the second from a plain terminal.
     - Without the recipe, leaks appeared in the baseline session. For example, the project's
@@ -494,12 +633,27 @@ wasn't built until the end. It passed on every run, but it should have gated the
 
 > **The fix.** It now runs whenever the results are rebuilt, and in the test suite.
 
-**6. Narrative drift.** The story tends to outrun the data, mine included.
+**6. Narrative drift.** The story tends to outrun the data, mine included. Round 1's t02 case
+was the clearest example: one run's contrast looked like a mechanism, and it didn't recur.
 
 > **The fix.** The over-claim check in section 3 (gate 6) applies to my wording as much as to the
-> agent's.
+> agent's, and a result now needs repeated runs before it carries a claim.
 
-What made all six catchable was the same set of habits:
+**7. An agent tool's own behaviour against the evaluation's rules.** In two runs, a check script
+outran Bash's 120-second timeout.
+
+- **What Claude Code did:** it moved the script to the background, and told the agent to read
+  its output file, outside the checkout.
+- **What the audit did:** it counted the read as an escape, and the frozen rule made both runs
+  unresolved, although the grader had resolved them (section 5.1).
+- **Why it matters:** the rule did what it was written to do, but it was written without this
+  case in mind.
+
+> **The fix, for the next protocol:** before any run, decide how a session's own task-output
+> files are treated, and say so in the audit's rules. This study keeps its rule, and reports the
+> grader-only count as post hoc.
+
+What made all seven catchable was the same set of habits:
 
 - decisions fixed before results;
 - frozen tasks and a frozen grader, checked by hash;
@@ -527,15 +681,16 @@ it measures. I organized them as layers, from the cheapest to the most expensive
 
 **What isn't tested, and why:**
 
-- **Statistical significance.** With {{tasks.valid_test}} tasks and one run per arm, no test
-  could show it (section 8).
+- **Generalization.** The sign-flip tests speak only about these {{tasks.valid_test}} tasks. With
+  one repository and {{tasks.valid_test}} bugs, nothing here estimates how often the kit helps on
+  other bugs (section 8).
 - **Model contamination.** netaddr's fixes are probably in the model's training data. Both arms
   are affected alike.
 - **Other platforms.** Every run was on Windows 10.
 - **An OS sandbox.** Native Windows has none for Claude Code. Code the agent runs could read
   outside the checkout, and the audit sees only tool calls.
 - **Every commit path through the guard,** such as aliases and scripts.
-- **Large repositories.** See section 5.3.
+- **Large repositories.** See section 5.4.
 - **The LLM judge for answer quality.** Only the smoke test of the Q&A eval ran.
 - **CI.** The workflow exists, but the repository is local, so it has never run.
 
@@ -559,26 +714,32 @@ checks.
 # 8. Threats to validity and limitations
 
 **Scope: a proof of concept.** Everything here comes from one repository (netaddr) and
-{{tasks.valid_test}} test tasks, each run once per arm. No other benchmark or codebase was
-tested, so nothing in this report generalizes beyond that setting.
+{{tasks.valid_test}} test tasks, each run {{bugfix.rounds.runs_per_arm}} times per arm. No other
+benchmark or codebase was tested, so nothing in this report generalizes beyond that setting.
 
-**Stochasticity and a single run per arm (N = 1).** Agent runs are stochastic: the same model,
-prompt and checkout can take a different path on a rerun, so any single task's outcome could
-flip.
+**Stochasticity, and three runs per arm.** Agent runs are stochastic: the same model, prompt and
+checkout can take a different path on a rerun. Three runs per task made that visible, as
+section 5.3 shows.
 
-- With {{tasks.valid_test}} tasks and one run per arm, one flip moves an arm's count by one
-  ninth.
-- No significance test could separate the arms, because they disagree on a single task.
-- The resolved counts describe this sample, not a rate.
+- **Outcomes:** vanilla's t02 and t05 each changed outcome between rounds.
+- **The units:** the tests treat tasks as the units, so their p-values speak only about these
+  {{tasks.valid_test}} tasks.
+- **Rates stay coarse:** with three runs, a task's resolve rate moves in thirds.
 
-**t02 shows a mechanism, not a proof.** It's a qualitative failure mode: a fix at the surface (a
-wrapper over exported names) against a fix at the root, found through AST-based symbol lookup. It
-isn't a deterministic or statistical result about how often the kit finds the root.
+**The audit rule decided two runs.**
+
+- **The rule:** it's strict by design, and frozen. Any successful read outside the checkout is
+  an escape.
+- **The two runs:** two of vanilla's runs read Claude Code's own background-task output file, at
+  Claude Code's suggestion (section 5.1).
+- **The two counts:** the pre-registered count keeps both runs unresolved; the grader-only
+  count, which is post hoc, doesn't. Neither count separates the arms.
 
 **Other limits:**
 
-- **The ceiling.** Of the {{bugfix.test.runs}} runs, {{bugfix.test.resolved_runs}} resolved their
-  task, which left H1 little room.
+- **The ceiling.** The kit resolved {{bugfix.rounds.h1.totals.kit}} of
+  {{bugfix.rounds.h1.out_of}} runs and vanilla {{bugfix.rounds.h1.totals.vanilla}}, which left
+  H1 little room.
 - **Narrow hidden tests.** In t02, and potentially in t07, a reasonable fix in another place
   fails.
 - **Contamination,** as in section 7.
@@ -597,26 +758,42 @@ isn't a deterministic or statistical result about how often the kit finds the ro
 
 # 9. Future work
 
-**From a proof of concept to a measurement.** Three steps, each under a protocol fixed in advance
-(an amendment for repeats on the same tasks, or a new protocol for new tasks):
+**From a proof of concept to a measurement.** Repeating each task three times per arm was the
+first step. The next two widen the task suite. Each needs a new frozen task set and its own
+protocol, fixed before any run.
 
-- repeat each task 3–5 times per arm, to measure run-to-run variation and turn single outcomes
-  into rates;
-- run on many more bugs;
-- add other repositories and benchmarks.
+**1. Expand the task suite to netaddr's older bugs (pre-2024).**
+
+- **Where things stand:** every netaddr bug fix with tests since its 2024 move to `pyproject.toml`
+  is already a task, and its `master` branch hasn't changed since May 2024.
+- **The older history:** about 90 commits from 2009–2023 change both code and tests. Roughly
+  15–20 of them look like bug fixes, beyond the four dev tasks.
+- **The filter:** each must pass the validator on Python 3.12 on Windows. The hidden tests fail
+  before the fix and pass after it, three times out of three. I'd expect 5–10 to pass.
+- **The caveat:** older fixes are more likely to be in the model's training data.
+
+**2. Scale to multiple additional repositories across different architectures.**
+
+- **First, generalize the harness.** It handles one repository today: one candidate list, one
+  grader environment, and an agent Python pinned to netaddr's dependencies.
+- **Then 2–3 small Python libraries** with recent fixes.
+- **Then larger codebases with different architectures.** That's where indexed lookups should pay
+  off against text search (section 5.4), and where the kit's context-window argument can be
+  tested.
+
+That is the path to 30–50 bugs or more. More runs per task would also help: three show the
+variation, but per-task rates still move in thirds.
 
 **After that:**
 
 - **Cut the kit's overhead on simple tasks** (`kit-v2`), for example with a lighter path in
   `fix-issue` when the issue already names the code. It needs new tasks to measure, because the
   test tasks have now been seen.
-- **Measure context usage on a large repository,** where indexed lookups should pay off against
-  text search (section 5.3).
 - **A Python launcher for the plugin that doesn't need `REPOPILOT_PYTHON`.** On Windows,
   `python3` is often only the Microsoft Store alias, and `plugin eval` withholds the variable.
 - **The full Q&A eval on `claude plugin eval`,** with the judge checked against my own blind
   grades. The smoke test showed it can run.
-- **More tasks, repeated runs, a stronger model on harder tasks, and a current Claude Code.**
+- **A stronger model on harder tasks, and a current Claude Code.**
 - **Publish the repository** and run CI.
 
 # Appendix A. Rebuilding the results
@@ -631,8 +808,11 @@ py -3.12 -m venv .venv
 ```
 
 - **`final-report`** rebuilds `docs/results/` (`results.json` and the charts) from the committed
-  runs, and reruns the arm-equivalence check.
-- **`eval-report`** rebuilds a run set's report.
+  runs of every round, and reruns the arm-equivalence check in each.
+- **`eval-report`** rebuilds one run set's report: `test-haiku` is round 1, and
+  `test-haiku-r2` and `test-haiku-r3` are rounds 2 and 3.
+- **A round runs with** `eval-run --run-set test-haiku-rN --round N`. The runner refuses any round
+  the follow-up protocol doesn't register.
 - **`rag-bench`** times BM25 on the machine it runs on.
 - **The tests** recompute every saved run's metrics from its transcript.
 - **New agent runs** need the pinned Claude Code {{protocol.claude_code}} and an explicit
@@ -647,6 +827,7 @@ py -3.12 -m venv .venv
 | `src/repopilot_eval/` | The eval harness: task builder, grader, runner, audit, metrics, analysis |
 | `eval/tasks/` | The frozen task set (`tasks-v1`) |
 | `eval/PROTOCOL.md` | The evaluation protocol and its amendment |
+| `eval/PROTOCOL-rounds.md` | The follow-up protocol for the repeated rounds |
 | `eval/runs/` | Every run: transcript, patch, grade, audit and metrics |
 | `eval/rag/` | The golden set, the retrieval results and the BM25 benchmark |
 | `docs/results/` | `results.json` and the charts in this report |

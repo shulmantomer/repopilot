@@ -45,10 +45,12 @@ FORMATS: dict[str, Callable[[object], str]] = {
     "s0": lambda v: f"{v:.0f} s",
     "f2": lambda v: f"{v:.2f}",
     "f3": lambda v: f"{v:.3f}",
-    "p3": lambda v: f"{v:.3f}",  # a p-value
+    "p3": lambda v: f"{v:.3f}",  # a p-value in a table: 0.004, 0.500
+    "p": lambda v: f"{v:.3f}".rstrip("0").rstrip("."),  # a p-value in prose: 0.004, 0.5, 1
     "x0": lambda v: f"{v:.0f} times",
     "pct": lambda v: f"{v * 100:.0f}%",
     "tasks": lambda v: ", ".join(_short(task) for task in v),
+    "count": lambda v: str(len(v)),  # how many items a list holds
     "short": lambda v: _short(v),
 }
 _PLACEHOLDER = re.compile(r"\{\{([^{}|]+)(?:\|([^{}]+))?\}\}")

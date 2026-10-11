@@ -1937,3 +1937,128 @@ proof of concept, because it wasn't tested on other benchmarks or on many bugs.
 - **The previous entry said the document was still waiting to be published.** It was published
   before that commit; the entry now says so.
 
+
+---
+
+## 2026-10-11 · Repeated rounds: three runs per arm on the test tasks
+
+### Prompts (Tomer, verbatim)
+While the proof-of-concept framing was being rebuilt:
+```text
+so i think we need to do more iterations for the agents 
+and not run it one time for each
+```
+Then:
+```text
+and do you think it is possible to do more than 9 bugs? how much is it possible and how much time it will take?
+```
+His answers to the two planning questions (scope, and runs per arm):
+```text
+Let's go with option 1: "Repeats now, bugs next".
+
+Please:
+1. Run the additional repeat rounds on the 9 test tasks (to expand beyond N=1).
+2. Update results.json, recompute the metrics, and regenerate the charts.
+3. Update the write-up with the new multi-run numbers.
+4. Ensure Section 9 ("Future work") explicitly highlights expanding the task suite to older netaddr bugs (pre-2024) and scaling to multiple additional repositories across different architectures.
+5. Rebuild the final Word document.
+```
+```text
+3 in all: 2 new rounds
+```
+He approved the plan (`docs/plans/09-repeated-rounds.md`) before any code or run.
+
+### My answer on more bugs (the numbers section 9 now uses)
+- **netaddr's recent history is used up.** `master` hasn't changed since May 2024 (verified on
+  Phase 1), and every post-2024 bug fix with tests is already a task.
+- **Its older history:** about 90 commits from 2009–2023 change both code and tests. Roughly
+  15–20 look like bug fixes, beyond the 4 dev tasks. Many are from the Python 2 era, and each
+  must pass the validator on Python 3.12 on Windows. My estimate is 5–10 more tasks, unverified
+  until the validator runs.
+- **30–50 bugs or more** needs other repositories. The harness handles one repository today.
+- **Time:** a round of 9 tasks × 2 arms took about 15 minutes. Building tasks: about half a day
+  for netaddr's older fixes, and about a day for the first new repository.
+- **Standard benchmarks** such as SWE-bench need Docker and Linux images: not realistic on this
+  laptop soon.
+
+### What was built (pre-registered in `92d25ce`, before any new run)
+- **`eval/PROTOCOL-rounds.md`, a follow-up and not an amendment** (ADR-019). PROTOCOL section
+  10 allows amendments only before any test result is seen, and round 1's had been.
+- **The runner knows rounds:**
+  - a run set records its round, and even rounds reverse round 1's arm order;
+  - a test run set must be `test-haiku` or a round the follow-up registers;
+  - rounds 2 and 3 need the follow-up committed and unchanged.
+- **`rounds.py`:** the follow-up's analysis, with tasks as units, an exact sign-flip test and
+  Holm's adjustment.
+- **`results.json` gains `bugfix.rounds`;** the charts and the write-up's tables draw every
+  round.
+
+### The runs
+- **Round 2** (`test-haiku-r2`) and **round 3** (`test-haiku-r3`): 36 runs in about 30 minutes.
+  All ended normally, with no infrastructure errors and no reruns.
+- **The checks after each round:**
+  - the arm-equivalence check holds for all 27 pairs;
+  - the token sums match Claude Code's totals in all 62 saved runs;
+  - every run shows Claude Code 2.1.283 and `claude-haiku-5-5`.
+- **Audits:** 52 of 54 are clean. The two that failed are vanilla's t05 runs in rounds 2 and 3
+  (below).
+- **Each round was committed when it was complete:** `bafc4de` (round 2), `435cd74` (round 3).
+
+### Results over three rounds (the follow-up's analysis)
+- **H1:** the kit resolved 27 of 27 runs and vanilla 24 of 27, so p = 0.5.
+  - Each round alone gave 9 against 8.
+  - The vanilla miss was t02 in round 1 (the grader), and t05 in rounds 2 and 3 (the audit).
+- **Post hoc, the grader alone:** 27 against 26, so p = 1.
+- **H2:** the kit took more turns, tokens and money in all 9 tasks.
+  - Per task: +6 turns, +143K tokens, +$0.0025.
+  - p = 0.004 for each, and 0.02 after Holm.
+  - Files read before the first edit, and first edits in a fix file, don't differ.
+  - Wall time: +12.9 s, longer in 7 of 9 tasks (descriptive).
+- **t02:** vanilla fixed the root in rounds 2 and 3. Round 1's contrast didn't recur.
+- **The new rounds alone** give the same conclusions: 18 against 16 (p = 1), and H2 at p = 0.02.
+- **Cost:** all 54 runs cost $0.36 at list prices, of which $0.24 was the new rounds.
+
+### The write-up and the records
+- **`WRITEUP.md`:**
+  - the executive summary;
+  - section 3, with a seventh gate (the rounds);
+  - section 4;
+  - section 5: 5.1 and 5.2 rewritten, and 5.3 on run-to-run variation, which is new;
+  - section 6, with a seventh failure mode (the audit and Claude Code's background tasks);
+  - sections 7, 8 and 9 (Tomer's two expansions, named explicitly);
+  - the appendices.
+- **`README.md`** too.
+- **The document:** 17 pages, 9 tables and 6 figures, checked page by page in the PDF export.
+- **Not done:** the share page still shows round 1. Its calculations assume one run per task and
+  arm, so updating it is more than a data change; that's Tomer's call.
+
+### What went wrong, and how it was caught
+- **An audit violation in round 2, from Claude Code's own behaviour.** Vanilla's t05 run
+  ran a check script that outran Bash's 120 s timeout. Claude Code moved it to the background
+  and told the agent to Read its output file, which lives in Claude Code's temp folder, outside
+  the checkout.
+  - The frozen audit counts that as a violation, so the run is unresolved, as pre-registered.
+  - I stopped, read the transcript, confirmed what happened, and reported it before any
+    analysis.
+  - Round 3 ran unchanged, as the follow-up requires.
+  - The write-up reports the rule's result, and, labelled post hoc, the grader-only count.
+- **My edit scripts broke escapes three times.** The Bash tool passed `\\n` through as `\n`, so
+  Python wrote real newlines into string literals. Caught by a collection error, and by reading
+  the file before running it. Fixed with the Edit tool, which I used for such edits from then on.
+- **One expected value in my own new test was wrong:** a sign-flip p of 0.5 where it's 1. Caught
+  by working the example by hand before running it.
+- **The runner's default seed is today's date.** The round's dry run needed `--seed 20261010`
+  explicitly; the protocol check would have refused it otherwise.
+- **Headless Edge made no screenshot from Git Bash.** The same call works from PowerShell, which
+  the write-up build uses.
+- **Four numbers vanished from the document.** A placeholder at the start of a wrapped line filled
+  to a bare `26.`, and pandoc read it as an empty numbered-list item. The test looked for `N. `,
+  not a bare `N.` at the end of a line. Caught by reading the PDF export. The test now catches
+  both, and the four lines are rewrapped.
+- **Figure 1 was wrong for the audit cases.** Its legend said that ✗ meant "the hidden tests
+  fail". Caught while checking the chart; it now says "unresolved (hidden tests or audit)". Its
+  labels were also too small for the page, so it's narrower now.
+- **A table row split across a page break** in section 7. The Word pass now keeps each row whole.
+
+### Decisions
+- ADR-019: repeated rounds as a pre-registered follow-up.
