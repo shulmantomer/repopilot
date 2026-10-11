@@ -565,3 +565,38 @@ consequences. A superseded record stays in place and is marked as such.
     the model named in v2.
   - **The headroom is unknown:** if Haiku reaches the ceiling on test tasks as well, H1 can't
     separate the arms. H2's cost and turn comparisons still can.
+
+## ADR-019: Repeated rounds on the test tasks, as a pre-registered follow-up
+- **Date:** 2026-10-11
+- **Status:** Accepted. Tomer chose two new rounds on 2026-10-11, before any of them ran.
+- **Context:**
+  - With one run per task in each arm (PROTOCOL v1, section 5), the eval can't separate a real
+    difference from run-to-run variation.
+  - After round 1, Tomer asked for more runs per arm: 3 per arm per task in all, so 36 new runs.
+  - PROTOCOL section 10 allows amendments only before any test-task result is seen, and round
+    1's results had been seen.
+- **Decision:**
+  - **A follow-up protocol, not an amendment:** `eval/PROTOCOL-rounds.md`.
+    - It says what was seen when it was written, and fixes the rounds and the analysis.
+    - It's committed before any new run. The runner refuses rounds 2 and 3 unless it is
+      committed and unchanged.
+  - **Each round is a run set** (`test-haiku-r2`, `test-haiku-r3`), so the runner, the grader,
+    the audit and the reports work unchanged. Round 1 is `test-haiku`.
+  - **The order:** round 2 reverses round 1's arm order in every task, and round 3 repeats it.
+    In the new rounds, each arm goes first once per task, so neither arm always runs first if
+    conditions drift within a pair.
+  - **Round 1 is pooled,** with the new rounds also reported alone as a check:
+    - it ran under the same pinned conditions;
+    - the rounds were added because one run can't measure variation, not because of the
+      direction of round 1's result;
+    - their number was fixed before any new run, with no stopping rule.
+  - **The test:** an exact sign-flip test over tasks.
+    - Tasks, not runs, are the units, because the runs of one task aren't independent.
+    - It needs no distributional assumption. With 9 tasks it reaches p = 2/512 when every task
+      points the same way, and one task alone can't reach significance.
+    - Holm's method adjusts the five H2 metrics.
+- **Consequences:**
+  - The write-up reports three runs per arm, with the tests. Round 1's own report stays as it
+    was.
+  - Round 1 resolved 17 of 18 runs. At that ceiling, H1's test will likely stay inconclusive;
+    measuring H1 needs more bugs, and harder ones (the next plan).

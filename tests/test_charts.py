@@ -51,15 +51,22 @@ def test_the_charts_are_byte_stable(results):
 
 
 def test_the_outcome_grid_shows_each_run_once(results):
+    block = results["bugfix"]["rounds"]
     svg = all_charts(results)["fig-outcomes"]
 
-    assert svg.count('class="resolved"') == 17 and svg.count('class="unresolved"') == 1
+    resolved = sum(block["h1"]["totals"].values())
+    assert svg.count('class="resolved"') == resolved
+    assert svg.count('class="unresolved"') == block["runs"] - resolved
 
 
-def test_the_paired_charts_draw_both_arms_for_every_task(results):
+def test_the_paired_charts_draw_every_run_and_both_medians_for_every_task(results):
+    block = results["bugfix"]["rounds"]
+    runs_per_arm = len(block["tasks"]) * block["runs_per_arm"]
     for name in ("fig-turns", "fig-cost", "fig-wall-time"):
         svg = all_charts(results)[name]
         assert svg.count('class="kit"') == 9 and svg.count('class="vanilla"') == 9, name
+        assert svg.count('class="kit-run"') == runs_per_arm, name
+        assert svg.count('class="vanilla-run"') == runs_per_arm, name
 
 
 def test_the_retrieval_chart_marks_the_chosen_mode(results):

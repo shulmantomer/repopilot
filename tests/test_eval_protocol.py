@@ -4,8 +4,15 @@ from pathlib import Path
 
 import pytest
 
+from gitfixture import FixtureRepo
 from repopilot_eval import cli
-from repopilot_eval.protocol import TEST_SEED, amendment_v2, problems_for_test_runs
+from repopilot_eval.protocol import (
+    TEST_SEED,
+    amendment_v2,
+    follow_up,
+    problems_for_test_runs,
+    round_run_set,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEST_TASKS = [f"netaddr-t{n:02d}" for n in range(2, 11)]
@@ -44,6 +51,7 @@ def problems(**overrides):
         "kit_tag_trees": TREES,
         "head_trees": TREES,
         "runset_trees": TREES,
+        "run_set": "test-haiku",
     }
     return problems_for_test_runs(**{**fields, **overrides})
 
@@ -63,6 +71,7 @@ def test_a_run_set_that_matches_the_protocol_passes():
         ({"tasks": TEST_TASKS[:3]}, "exactly"),
         ({"tasks": list(reversed(TEST_TASKS))}, "exactly"),
         ({"seed": 7}, "seed 20261010"),
+        ({"run_set": "test-haiku-again"}, "test-haiku"),
     ],
 )
 def test_each_mismatch_is_named(overrides, expected):
@@ -84,3 +93,77 @@ def test_a_run_set_stops_at_its_first_infrastructure_error(monkeypatch, capsys):
 
     assert calls == [("t1", "kit")] and code == 1
     assert "--rerun t1 kit" in capsys.readouterr().out
+
+
+FOLLOW_UP = """# Follow-up protocol: repeated rounds on the test tasks
+
+- **Status: in force from 2026-10-11, before any new run.**
+- **The new rounds:** round 2 as run set `test-haiku-r2`, then round 3 as `test-haiku-r3`.
+"""
+
+
+def test_the_follow_up_is_read_from_its_status_and_rounds_lines():
+    draft = FOLLOW_UP.replace("in force from", "DRAFT, not in force before")
+
+    assert follow_up(FOLLOW_UP).in_force is True and follow_up(FOLLOW_UP).rounds == (2, 3)
+    assert follow_up(draft).in_force is False
+    assert follow_up(None).in_force is False and follow_up(None).rounds == ()
+    assert [round_run_set(n) for n in (1, 2, 3)] == ["test-haiku", "test-haiku-r2", "test-haiku-r3"]
+
+
+def test_the_real_follow_up_registers_rounds_two_and_three():
+    text = (REPO_ROOT / "eval" / "PROTOCOL-rounds.md").read_text(encoding="utf-8")
+
+    assert follow_up(text).in_force is True and follow_up(text).rounds == (2, 3)
+
+
+def round_problems(**overrides):
+    fields = {
+        "round_number": 2,
+        "run_set": "test-haiku-r2",
+        "follow_up_text": FOLLOW_UP,
+        "follow_up_committed": True,
+    }
+    return problems(**{**fields, **overrides})
+
+
+def test_a_registered_round_on_the_committed_follow_up_passes():
+    assert round_problems() == []
+    assert round_problems(round_number=3, run_set="test-haiku-r3") == []
+
+
+@pytest.mark.parametrize(
+    "overrides, expected",
+    [
+        ({"follow_up_text": None}, "isn't in force"),
+        ({"follow_up_text": FOLLOW_UP.replace("in force from", "DRAFT")}, "isn't in force"),
+        ({"follow_up_committed": False}, "committed"),
+        ({"round_number": 4, "run_set": "test-haiku-r4"}, "round 4 isn't registered"),
+        ({"run_set": "test-haiku-2"}, "test-haiku-r2"),
+    ],
+)
+def test_each_round_mismatch_is_named(overrides, expected):
+    found = round_problems(**overrides)
+
+    assert len(found) == 1 and expected in found[0], found
+
+
+def test_a_round_still_needs_everything_round_one_needs():
+    found = round_problems(seed=7, model="claude-sonnet-5-5")
+
+    assert len(found) == 2
+
+
+def test_the_follow_up_must_be_tracked_and_unchanged(tmp_path):
+    repo = FixtureRepo(tmp_path / "repo")
+    repo.write("README.md", "x\n")
+    repo.commit("start")
+    path = repo.path / "eval" / "PROTOCOL-rounds.md"
+    path.parent.mkdir()
+    path.write_text(FOLLOW_UP, encoding="utf-8")
+
+    assert cli.committed_unchanged(repo.path, path) is False  # untracked
+    repo.commit("follow-up")
+    assert cli.committed_unchanged(repo.path, path) is True
+    path.write_text(FOLLOW_UP + "edited\n", encoding="utf-8")
+    assert cli.committed_unchanged(repo.path, path) is False

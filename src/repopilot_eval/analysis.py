@@ -15,6 +15,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from repopilot_eval import rounds
 from repopilot_eval.agentenv import RECIPE_EFFORT
 from repopilot_eval.kitarm import SERVER
 from repopilot_eval.kitsmoke import AGENT as KIT_AGENT
@@ -191,9 +192,6 @@ def bugfix_summary(root: Path, rel: Path) -> dict:
         values = [run["metrics"].get(key) or 0 for (_t, a), run in runs.items() if arm in (None, a)]
         return round(sum(values), 6)
 
-    def used(row: dict, name: str, group: str) -> bool:
-        return bool((row["kit"].get(group) or {}).get(name))
-
     cost, estimate = total("cost_usd"), total("claude_code_estimate_usd")
     rows = [
         {
@@ -234,16 +232,7 @@ def bugfix_summary(root: Path, rel: Path) -> dict:
             arm: sum(1 for row in rows if row["arm"] == arm and row["first_edit_in_fix_files"])
             for arm in ARM_ORDER
         },
-        "kit_usage": {
-            "runs": len(kit_rows),
-            "runs_using_the_kit": sum(
-                1 for row in kit_rows if row["kit"].get("mcp_calls") or row["kit"].get("skills")
-            ),
-            "skill_runs": {s: sum(used(r, s, "skills") for r in kit_rows) for s in KIT_SKILLS},
-            "tool_runs": {t: sum(used(r, t, "mcp_calls") for r in kit_rows) for t in KIT_TOOLS},
-            "reviewer_runs": sum(1 for row in kit_rows if row["kit"].get("reviewer_calls")),
-            "session_context_runs": sum(1 for row in kit_rows if row["kit"].get("session_context")),
-        },
+        "kit_usage": rounds.kit_usage(kit_rows),
         "totals": {
             "cost_usd": {arm: total("cost_usd", arm) for arm in ARM_ORDER}
             | {"all": total("cost_usd")},
@@ -421,17 +410,40 @@ def record_summary(root: Path) -> dict:
     }
 
 
+def rounds_equivalence(root: Path, dirs: dict[int, Path]) -> dict:
+    """The arm-equivalence check in every round, with each finding named by its round."""
+    checks = {number: equivalence(root / rel) for number, rel in sorted(dirs.items())}
+    return {
+        "source": [rel.as_posix() for _number, rel in sorted(dirs.items())],
+        "pairs": sum(check["pairs"] for check in checks.values()),
+        "unexpected": {
+            f"round {number}: {task}": found
+            for number, check in checks.items()
+            for task, found in check["unexpected"].items()
+        },
+        "problems": {
+            f"round {number}: {run}": found
+            for number, check in checks.items()
+            for run, found in check["problems"].items()
+        },
+        "kit_only_fields": sorted(set().union(*(c["kit_only_fields"] for c in checks.values()))),
+    }
+
+
 def build_results(root: Path) -> dict:
+    dirs = rounds.round_dirs(root)
     return {
         "about": "Rebuilt from committed data by `python -m repopilot_eval final-report`.",
         "protocol": protocol_summary(),
         "tasks": task_summary(root),
         "records": record_summary(root),
-        "bugfix": {name: bugfix_summary(root, rel) for name, rel in RUN_SETS.items()},
+        "bugfix": {name: bugfix_summary(root, rel) for name, rel in RUN_SETS.items()}
+        | {"rounds": rounds.rounds_summary(root, dirs)},
         "equivalence": {
             name: {"source": rel.as_posix(), **equivalence(root / rel)}
             for name, rel in RUN_SETS.items()
-        },
+        }
+        | {"rounds": rounds_equivalence(root, dirs)},
         "retrieval": retrieval_summary(root),
         "smoke": smoke_summary(root),
     }

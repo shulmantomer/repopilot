@@ -6,6 +6,9 @@ so a set resumes where it stopped, for example after a usage limit.
 
 An infrastructure error gets one rerun, and only on request (``--rerun TASK ARM``), after its
 cause clears (PROTOCOL section 6, step 6).
+
+A round repeats a run set's tasks (``eval/PROTOCOL-rounds.md``). Even rounds reverse the drawn arm
+order and odd rounds keep it, so over two new rounds each arm goes first once in every task.
 """
 
 from __future__ import annotations
@@ -40,6 +43,14 @@ def draw_order(tasks: Sequence[str], seed: int) -> list[tuple[str, str, str]]:
     ]
 
 
+def round_order(tasks: Sequence[str], seed: int, round_number: int) -> list[tuple[str, str, str]]:
+    """``draw_order`` for round 1 and every odd round; reversed in each task for even rounds."""
+    order = draw_order(tasks, seed)
+    if round_number % 2:
+        return order
+    return [(task, second, first) for task, first, second in order]
+
+
 @dataclass
 class RunSet:
     name: str
@@ -53,6 +64,7 @@ class RunSet:
     order: list[list[str]]  # [task, first arm, second arm]
     runs: dict[str, dict] = field(default_factory=dict)  # "task/arm" -> status
     kit_trees: dict[str, str] = field(default_factory=dict)  # kit folder -> git tree at the start
+    round: int = 1  # manifests from before rounds existed are round 1
 
 
 def create_runset(
@@ -66,10 +78,11 @@ def create_runset(
     claude_code_version: str,
     kit_commit: str,
     kit_trees: dict[str, str] | None = None,
+    round_number: int = 1,
 ) -> RunSet:
     if path.exists():
         raise RunSetError(f"run set {name} already exists: {path}")
-    order = [list(row) for row in draw_order(list(tasks), seed)]
+    order = [list(row) for row in round_order(list(tasks), seed, round_number)]
     runset = RunSet(
         name=name,
         split=split,
@@ -86,6 +99,7 @@ def create_runset(
             for arm in (first, second)
         },
         kit_trees=dict(kit_trees or {}),
+        round=round_number,
     )
     save_runset(path, runset)
     return runset

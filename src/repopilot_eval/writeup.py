@@ -1,4 +1,4 @@
-"""Phase 4's write-up (plan: docs/plans/08-phase4-writeup.md): a Word document from WRITEUP.md.
+"""The write-up (plans 08 and 09 in docs/plans/): a Word document from WRITEUP.md.
 
 - **The source** is ``docs/writeup/WRITEUP.md``. Every number in it is a ``{{key|format}}``
   placeholder into ``docs/results/results.json``, and its tables and figures are generated
@@ -45,6 +45,7 @@ FORMATS: dict[str, Callable[[object], str]] = {
     "s0": lambda v: f"{v:.0f} s",
     "f2": lambda v: f"{v:.2f}",
     "f3": lambda v: f"{v:.3f}",
+    "p3": lambda v: f"{v:.3f}",  # a p-value
     "x0": lambda v: f"{v:.0f} times",
     "pct": lambda v: f"{v * 100:.0f}%",
     "tasks": lambda v: ", ".join(_short(task) for task in v),
@@ -71,25 +72,29 @@ def _cell(value, fmt: str) -> str:
 
 
 def per_task(results: dict) -> str:
-    test = results["bugfix"]["test"]
-    rows = {(row["task"], row["arm"]): row for row in test["rows"]}
+    """Per task, over every round: resolved runs per arm, and each arm's medians."""
+    block = results["bugfix"]["rounds"]
+    n = block["runs_per_arm"]
+    h1, h2 = block["h1"]["per_task"], block["h2"]
     lines = [
-        "| Task | Kit | Vanilla | Turns (kit / vanilla) | Cost (kit / vanilla) "
+        "| Task | Resolved, kit | Resolved, vanilla | Turns (kit / vanilla) | Cost (kit / vanilla) "
         "| Wall time (kit / vanilla) | First edit in a fix file (kit / vanilla) |",
         "|---|---|---|---|---|---|---|",
     ]
-    yes = {True: "yes", False: "no"}
-    for task in test["tasks"]:
-        kit, vanilla = rows[(task, "kit")], rows[(task, "vanilla")]
+    for task in block["tasks"]:
+        first = h2["first_edit_in_fix_files"]["per_task"][task]
         lines.append(
-            f"| {_short(task)} | {yes[kit['resolved']]} | {yes[vanilla['resolved']]} "
-            f"| {kit['turns']} / {vanilla['turns']} "
-            f"| {_cell(kit['cost_usd'], 'usd4')} / {_cell(vanilla['cost_usd'], 'usd4')} "
-            f"| {_cell(kit['wall_time_s'], 's1')} / {_cell(vanilla['wall_time_s'], 's1')} "
-            f"| {yes[kit['first_edit_in_fix_files']]} / "
-            f"{yes[vanilla['first_edit_in_fix_files']]} |"
+            f"| {_short(task)} | {h1[task]['kit']} of {n} | {h1[task]['vanilla']} of {n} "
+            f"| {_pair(h2, 'turns', task, 'num')} | {_pair(h2, 'cost_usd', task, 'usd4')} "
+            f"| {_pair(h2, 'wall_time_s', task, 's1')} "
+            f"| {first['kit']} / {first['vanilla']} of {n} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def _pair(h2: dict, metric: str, task: str, fmt: str) -> str:
+    medians = h2[metric]["medians"][task]
+    return f"{_cell(medians['kit'], fmt)} / {_cell(medians['vanilla'], fmt)}"
 
 
 MEDIAN_ROWS = (
@@ -102,24 +107,36 @@ MEDIAN_ROWS = (
 )
 
 
+def _signed(value, fmt: str) -> str:
+    return ("+" if value and value > 0 else "") + _cell(value, fmt)
+
+
 def medians(results: dict) -> str:
-    test = results["bugfix"]["test"]
-    n = len(test["tasks"])
+    """Each metric over every round: the arms' medians, the per-task differences and the tests."""
+    block = results["bugfix"]["rounds"]
     lines = [
         "| Metric | Kit median | Vanilla median | Median difference, kit − vanilla "
-        "| Kit higher | On the tasks both resolved |",
+        "| Kit higher | p, Holm-adjusted |",
         "|---|---|---|---|---|---|",
     ]
     for key, label, fmt in MEDIAN_ROWS:
-        diff = test["median_differences"][key]
-        both = test["median_differences_both_resolved"][key]
-        sign = "+" if diff and diff > 0 else ""
-        sign_both = "+" if both and both > 0 else ""
+        metric = block["h2"][key]
+        p = metric.get("p_holm")
         lines.append(
-            f"| {label} | {_cell(test['medians']['kit'][key], fmt)} "
-            f"| {_cell(test['medians']['vanilla'][key], fmt)} | {sign}{_cell(diff, fmt)} "
-            f"| {test['kit_higher'][key]} of {n} tasks | {sign_both}{_cell(both, fmt)} |"
+            f"| {label} | {_cell(block['medians']['kit'][key], fmt)} "
+            f"| {_cell(block['medians']['vanilla'][key], fmt)} "
+            f"| {_signed(metric['median_difference'], fmt)} "
+            f"| {metric['kit_higher']} of {metric['tasks']} tasks "
+            f"| {'not tested' if p is None else _cell(p, 'p3')} |"
         )
+    first = block["h2"]["first_edit_in_fix_files"]
+    lines.append(
+        f"| First edit in a fix file | {first['totals']['kit']} of {first['out_of']} runs "
+        f"| {first['totals']['vanilla']} of {first['out_of']} runs "
+        f"| {_signed(first['median_difference'], 'num')} runs per task "
+        f"| {first['kit_higher']} of {len(block['tasks'])} tasks "
+        f"| {_cell(first['p_holm'], 'p3')} |"
+    )
     return "\n".join(lines) + "\n"
 
 

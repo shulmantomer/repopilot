@@ -65,8 +65,19 @@ def test_the_per_task_table_has_a_row_per_task(results):
     table = writeup.TABLES["per-task"](results)
 
     lines = table.strip().splitlines()
+    block = results["bugfix"]["rounds"]
+    t02 = block["h1"]["per_task"]["netaddr-t02"]
     assert len(lines) == 2 + 9 and lines[0].startswith("| Task")
-    assert "t02" in lines[2] and "| no |" in lines[2]
+    n = block["runs_per_arm"]
+    assert lines[2].startswith(f"| t02 | {t02['kit']} of {n} | {t02['vanilla']} of {n} |")
+
+
+def test_the_medians_table_marks_what_was_tested(results):
+    lines = writeup.TABLES["medians"](results).strip().splitlines()
+
+    assert len(lines) == 2 + len(writeup.MEDIAN_ROWS) + 1
+    tested = [line for line in lines[2:] if not line.endswith("| not tested |")]
+    assert len(tested) == 5  # the five H2 metrics of the follow-up
 
 
 def test_the_draft_fills_completely(results):

@@ -59,7 +59,7 @@ def paired(outcomes: dict[tuple[str, str], bool], tasks: list[str]) -> dict[str,
     return groups
 
 
-def _value(metrics: dict, name: str) -> float | None:
+def metric_value(metrics: dict, name: str) -> float | None:
     if name == "total_tokens":
         tokens = metrics.get("tokens") or {}
         return sum(tokens.values()) if tokens else None
@@ -105,7 +105,7 @@ def build_report(runset_dir: Path) -> dict:
                 "first_edit_in_fix_files": metrics.get("first_edit_in_fix_files"),
                 "inexact_output_requests": metrics.get("inexact_output_requests"),
                 "kit": metrics.get("kit") or {},
-                **{name: _value(metrics, name) for name in METRICS},
+                **{name: metric_value(metrics, name) for name in METRICS},
             }
     complete = [t for t in runset.tasks if (t, "kit") in rows and (t, "vanilla") in rows]
     outcomes = {key: row["resolved"] for key, row in rows.items()}

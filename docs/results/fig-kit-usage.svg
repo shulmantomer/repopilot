@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="730" height="336" viewBox="0 0 730 336" font-family="Segoe UI, Arial, Helvetica, sans-serif">
-<title>Kit usage per kit run (test-haiku)</title>
+<title>Kit usage per task, over 1 rounds (test-haiku)</title>
 <rect x="0" y="0" width="730" height="336" fill="#ffffff"/>
 <text x="122.0" y="42" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">fix-issue skill</text>
 <text x="230.0" y="42" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">search</text>
@@ -124,5 +124,5 @@
 <text x="554.0" y="297" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">–</text>
 <rect class="unused" x="610" y="280" width="104" height="24" rx="3" fill="#f2f4f7"/>
 <text x="662.0" y="297" font-size="12" text-anchor="middle" fill="#5b6472" font-weight="normal">–</text>
-<text x="16" y="326" font-size="11" text-anchor="start" fill="#5b6472" font-weight="normal">Calls per kit run; – means not used.</text>
+<text x="16" y="326" font-size="11" text-anchor="start" fill="#5b6472" font-weight="normal">Calls per task, summed over its 1 kit runs; – means not used.</text>
 </svg>

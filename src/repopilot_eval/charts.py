@@ -1,4 +1,7 @@
-"""Phase 4's charts (plan: docs/plans/08-phase4-writeup.md): SVG drawn from ``results.json``.
+"""The write-up's charts (plans 08 and 09 in docs/plans/): SVG drawn from ``results.json``.
+
+The bug-fix charts draw every round of the test tasks (``bugfix.rounds``): each run, and each
+task's median per arm.
 
 The SVG is drawn by our own code, with the standard library only:
 - one linear scale per chart, with ticks only on the axis;
@@ -103,41 +106,43 @@ def _legend(x: int, y: int) -> list[str]:
     ]
 
 
-def outcomes(test: dict) -> str:
-    tasks = test["tasks"]
-    resolved = {(row["task"], row["arm"]): row["resolved"] for row in test["rows"]}
-    cell, gap, left, top = 56, 8, 170, 46
+def outcomes(block: dict) -> str:
+    """One box per run: a column of boxes per task and arm, one box per round."""
+    tasks, numbers = block["tasks"], block["rounds"]
+    resolved = {(row["task"], row["arm"], row["round"]): row["resolved"] for row in block["rows"]}
+    box, inner, gap, left, top = 20, 4, 10, 170, 46
+    cell = len(numbers) * box + (len(numbers) - 1) * inner
     width = left + len(tasks) * (cell + gap) + 16
     body = []
     for i, task in enumerate(tasks):
         x = left + i * (cell + gap)
         body.append(_text(x + cell / 2, top - 12, _short(task), anchor="middle", fill=MUTED))
     for j, arm in enumerate(("kit", "vanilla")):
-        y = top + j * (cell * 0.6 + gap)
-        count = sum(1 for task in tasks if resolved[(task, arm)])
+        y = top + j * (box + 14)
+        count = sum(1 for key, ok in resolved.items() if key[1] == arm and ok)
         label = "with the kit" if arm == "kit" else "vanilla"
-        body.append(_text(16, y + 21, f"{label} ({count} of {len(tasks)})", weight="600"))
+        runs = len(tasks) * len(numbers)
+        body.append(_text(16, y + 15, f"{label} ({count} of {runs})", weight="600"))
         colour = KIT if arm == "kit" else VANILLA
         for i, task in enumerate(tasks):
-            x = left + i * (cell + gap)
-            h = round(cell * 0.6, 2)
-            if resolved[(task, arm)]:
-                body.append(
-                    f'<rect class="resolved" x="{x}" y="{y}" width="{cell}" height="{h}" '
-                    f'rx="4" fill="{colour}"/>'
-                )
-                body.append(_text(x + cell / 2, y + 22, "✓", size=16, anchor="middle", fill=PAPER))
-            else:
-                body.append(
-                    f'<rect class="unresolved" x="{x}" y="{y}" width="{cell}" height="{h}" '
-                    f'rx="4" fill="{PAPER}" stroke="{MISS}" stroke-width="2"/>'
-                )
-                body.append(_text(x + cell / 2, y + 22, "✗", size=16, anchor="middle", fill=MISS))
-    height = top + 2 * (cell * 0.6 + gap) + 34
-    body.append(
-        _text(16, height - 14, "✓ the hidden tests pass   ✗ they don't", size=11, fill=MUTED)
-    )
-    return _svg(width, int(height), "Resolved per task and arm (test-haiku)", body)
+            for k, number in enumerate(numbers):
+                x = left + i * (cell + gap) + k * (box + inner)
+                if resolved[(task, arm, number)]:
+                    body.append(
+                        f'<rect class="resolved" x="{x}" y="{y}" width="{box}" height="{box}" '
+                        f'rx="3" fill="{colour}"/>'
+                    )
+                    body.append(_text(x + box / 2, y + 15, "✓", anchor="middle", fill=PAPER))
+                else:
+                    body.append(
+                        f'<rect class="unresolved" x="{x}" y="{y}" width="{box}" height="{box}" '
+                        f'rx="3" fill="{PAPER}" stroke="{MISS}" stroke-width="2"/>'
+                    )
+                    body.append(_text(x + box / 2, y + 15, "✗", anchor="middle", fill=MISS))
+    height = top + 2 * (box + 14) + 30
+    note = "One box per run, in round order.   ✓ the hidden tests pass   ✗ they don't"
+    body.append(_text(16, height - 12, note, size=11, fill=MUTED))
+    return _svg(width, int(height), "Resolved per run, task and arm (test-haiku rounds)", body)
 
 
 PAIRED = {
@@ -147,12 +152,18 @@ PAIRED = {
 }
 
 
-def paired(test: dict, name: str) -> str:
+def paired(block: dict, name: str) -> str:
+    """Per task: each run as a small dot (kit above, vanilla below), each arm's median as a
+    large dot, and a line between the two medians."""
     metric, label, fmt = PAIRED[name]
-    tasks = test["tasks"]
-    value = {(row["task"], row["arm"]): row[metric] for row in test["rows"]}
-    end, ticks = axis(max(value.values()))
-    left, right, top, row_h = 70, 700, 44, 28
+    tasks = block["tasks"]
+    runs: dict[tuple[str, str], list[float]] = {}
+    for row in block["rows"]:
+        if row[metric] is not None:
+            runs.setdefault((row["task"], row["arm"]), []).append(row[metric])
+    medians = block["h2"][metric]["medians"]
+    end, ticks = axis(max(v for values in runs.values() for v in values))
+    left, right, top, row_h = 70, 700, 44, 36
     width = right + 40
     x = Scale(0, end, left, right)
     bottom = top + len(tasks) * row_h
@@ -165,38 +176,52 @@ def paired(test: dict, name: str) -> str:
         body.append(_text(x(tick), bottom + 18, fmt(tick), size=11, anchor="middle", fill=MUTED))
     for i, task in enumerate(tasks):
         y = top + i * row_h + row_h / 2
-        kit, vanilla = value[(task, "kit")], value[(task, "vanilla")]
+        kit, vanilla = medians[task]["kit"], medians[task]["vanilla"]
         body.append(_text(16, y + 4, _short(task), fill=INK))
         body.append(
             f'<path d="M{x(vanilla)} {y} H{x(kit)}" fill="none" stroke="{SLATE}" stroke-width="2"/>'
         )
+        for arm, colour, dy in (("kit", KIT, -9), ("vanilla", VANILLA, 9)):
+            for value in runs.get((task, arm), []):
+                body.append(
+                    f'<circle class="{arm}-run" cx="{x(value)}" cy="{y + dy}" r="3" '
+                    f'fill="{colour}" fill-opacity="0.6"/>'
+                )
         body.append(f'<circle class="vanilla" cx="{x(vanilla)}" cy="{y}" r="6" fill="{VANILLA}"/>')
         body.append(f'<circle class="kit" cx="{x(kit)}" cy="{y}" r="6" fill="{KIT}"/>')
     body.append(_text(left, bottom + 40, label, size=12, fill=INK, weight="600"))
-    return _svg(width, int(bottom + 52), f"{label} per task, kit and vanilla (test-haiku)", body)
+    note = "Large dots: each arm's median per task. Small dots: runs, kit above, vanilla below."
+    body.append(_text(left, bottom + 58, note, size=11, fill=MUTED))
+    title = f"{label} per task, kit and vanilla, over {len(block['rounds'])} rounds (test-haiku)"
+    return _svg(width, int(bottom + 70), title, body)
 
 
-def kit_usage(test: dict) -> str:
+def kit_usage(block: dict) -> str:
+    """Per task, each part of the kit's calls, summed over the task's kit runs."""
     columns = [
         ("fix-issue skill", lambda kit: (kit.get("skills") or {}).get("repopilot:fix-issue", 0)),
         *((tool, lambda kit, t=tool: (kit.get("mcp_calls") or {}).get(t, 0)) for tool in KIT_TOOLS),
         ("reviewer agent", lambda kit: kit.get("reviewer_calls") or 0),
     ]
-    rows = [row for row in test["rows"] if row["arm"] == "kit"]
+    kits: dict[str, list[dict]] = {}
+    for row in block["rows"]:
+        if row["arm"] == "kit":
+            kits.setdefault(row["task"], []).append(row["kit"])
+    n = len(block["rounds"])
     left, top, cell_w, cell_h, gap = 70, 56, 104, 24, 4
     width = left + len(columns) * (cell_w + gap) + 12
     body = []
     for j, (title, _get) in enumerate(columns):
         cx = left + j * (cell_w + gap) + cell_w / 2
         body.append(_text(cx, top - 14, title, size=11, anchor="middle", fill=MUTED))
-    for i, row in enumerate(rows):
+    for i, task in enumerate(block["tasks"]):
         y = top + i * (cell_h + gap)
-        body.append(_text(16, y + 17, _short(row["task"])))
+        body.append(_text(16, y + 17, _short(task)))
         for j, (_title, get) in enumerate(columns):
             x = left + j * (cell_w + gap)
-            count = get(row["kit"])
+            count = sum(get(kit) for kit in kits.get(task, []))
             if count:
-                opacity = min(0.35 + 0.2 * count, 0.95)
+                opacity = min(0.35 + 0.2 * count / n, 0.95)  # shaded by calls per run
                 body.append(
                     f'<rect class="used" x="{x}" y="{y}" width="{cell_w}" height="{cell_h}" '
                     f'rx="3" fill="{KIT}" fill-opacity="{opacity:.2f}"/>'
@@ -208,9 +233,10 @@ def kit_usage(test: dict) -> str:
                     f'rx="3" fill="{EMPTY}"/>'
                 )
                 body.append(_text(x + cell_w / 2, y + 17, "–", anchor="middle", fill=MUTED))
-    height = top + len(rows) * (cell_h + gap) + 28
-    body.append(_text(16, height - 10, "Calls per kit run; – means not used.", size=11, fill=MUTED))
-    return _svg(width, int(height), "Kit usage per kit run (test-haiku)", body)
+    height = top + len(block["tasks"]) * (cell_h + gap) + 28
+    note = f"Calls per task, summed over its {n} kit runs; – means not used."
+    body.append(_text(16, height - 10, note, size=11, fill=MUTED))
+    return _svg(width, int(height), f"Kit usage per task, over {n} rounds (test-haiku)", body)
 
 
 def retrieval(results: dict) -> str:
@@ -256,11 +282,11 @@ def retrieval(results: dict) -> str:
 
 
 def render_all(results: dict) -> dict[str, str]:
-    test = results["bugfix"]["test"]
+    block = results["bugfix"]["rounds"]  # every round of the test tasks (eval/PROTOCOL-rounds.md)
     return {
-        "fig-outcomes": outcomes(test),
-        **{name: paired(test, name) for name in PAIRED},
-        "fig-kit-usage": kit_usage(test),
+        "fig-outcomes": outcomes(block),
+        **{name: paired(block, name) for name in PAIRED},
+        "fig-kit-usage": kit_usage(block),
         "fig-retrieval": retrieval(results["retrieval"]),
     }
 

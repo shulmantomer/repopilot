@@ -39,7 +39,12 @@ from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
 from repopilot_eval.gitenv import force_rmtree, git_ok, git_text
 from repopilot_eval.kitlint import kit_texts, leak_problems, static_problems
 from repopilot_eval.leaklint import blocking, load_material
-from repopilot_eval.protocol import KIT_TAG, PROTOCOL_FILE, problems_for_test_runs
+from repopilot_eval.protocol import (
+    FOLLOW_UP_FILE,
+    KIT_TAG,
+    PROTOCOL_FILE,
+    problems_for_test_runs,
+)
 from repopilot_eval.rag import (
     bm25_benchmark,
     check_golden,
@@ -558,10 +563,27 @@ def kit_trees(root: Path, rev: str = "HEAD") -> dict[str, str]:
     return {path: git_text(["rev-parse", f"{rev}:{path}"], cwd=root).strip() for path in KIT_PATHS}
 
 
+def committed_unchanged(root: Path, path: Path) -> bool:
+    """Whether ``path`` is committed and has no uncommitted changes."""
+    rel = (path.relative_to(root) if path.is_absolute() else path).as_posix()
+    if not git_ok(["ls-files", "--error-unmatch", "--", rel], cwd=root):
+        return False
+    return not git_text(["status", "--porcelain", "--", rel], cwd=root).strip()
+
+
 def _test_run_problems(
-    root: Path, cands: Candidates, args, *, model: str, tasks, seed: int, runset_trees
+    root: Path,
+    cands: Candidates,
+    args,
+    *,
+    model: str,
+    tasks,
+    seed: int,
+    runset_trees,
+    run_set: str,
+    round_number: int,
 ) -> list[str]:
-    """What stops a test run set: PROTOCOL amendment v2, the ``kit-v1`` tag, tasks and seed."""
+    """What stops a test run set: amendment v2, ``kit-v1``, tasks, seed, and its round."""
     tasks_dir = _under(root, args.tasks_dir)
     valid = sorted(
         entry["id"]
@@ -570,6 +592,7 @@ def _test_run_problems(
     )
     tag = f"refs/tags/{KIT_TAG}"
     tagged = git_ok(["rev-parse", "--verify", "--quiet", tag], cwd=root)
+    follow = root / FOLLOW_UP_FILE
     return problems_for_test_runs(
         protocol_text=(root / PROTOCOL_FILE).read_text(encoding="utf-8"),
         model=model,
@@ -579,6 +602,10 @@ def _test_run_problems(
         kit_tag_trees=kit_trees(root, tag) if tagged else None,
         head_trees=kit_trees(root),
         runset_trees=runset_trees,
+        run_set=run_set,
+        round_number=round_number,
+        follow_up_text=follow.read_text(encoding="utf-8") if follow.exists() else None,
+        follow_up_committed=committed_unchanged(root, follow),
     )
 
 
@@ -612,11 +639,14 @@ def cmd_eval_run(args, root: Path, cands: Candidates) -> int:
         runset = load_runset(path)
         if args.model and args.model != runset.model:
             raise ValueError(f"run set {runset.name} uses {runset.model}, not {args.model}")
+        if args.round is not None and args.round != runset.round:
+            raise ValueError(f"run set {runset.name} is round {runset.round}, not {args.round}")
     else:
         if not args.tasks or not args.model:
             raise ValueError("a new run set needs --tasks and --model")
         split = split_of(args.tasks)
         seed = args.seed if args.seed is not None else int(time.strftime("%Y%m%d"))
+        round_number = args.round if args.round is not None else 1
         if split == "test":
             kit_commit(root)  # refuses uncommitted kit changes
             found = _test_run_problems(
@@ -627,6 +657,8 @@ def cmd_eval_run(args, root: Path, cands: Candidates) -> int:
                 tasks=args.tasks,
                 seed=seed,
                 runset_trees=kit_trees(root),
+                run_set=args.run_set,
+                round_number=round_number,
             )
             if found:
                 raise ValueError("this test run set can't start: " + "; ".join(found))
@@ -640,8 +672,12 @@ def cmd_eval_run(args, root: Path, cands: Candidates) -> int:
             claude_code_version=CLAUDE_VERSION,
             kit_commit=kit_commit(root),
             kit_trees=kit_trees(root),
+            round_number=round_number,
         )
-        print(f"created run set {runset.name}: seed {runset.seed}, order {runset.order}")
+        print(
+            f"created run set {runset.name}: round {runset.round}, seed {runset.seed},"
+            f" order {runset.order}"
+        )
     kit_commit(root)  # refuses uncommitted kit changes
     if runset.split == "test":
         found = _test_run_problems(
@@ -652,6 +688,8 @@ def cmd_eval_run(args, root: Path, cands: Candidates) -> int:
             tasks=runset.tasks,
             seed=runset.seed,
             runset_trees=runset.kit_trees,
+            run_set=runset.name,
+            round_number=runset.round,
         )
         if found:
             raise ValueError(f"test run set {runset.name} can't run: " + "; ".join(found))
@@ -1006,6 +1044,9 @@ def build_parser() -> argparse.ArgumentParser:
     eval_run.add_argument("--tasks", nargs="+", metavar="TASK_ID", help="for a new run set")
     eval_run.add_argument("--model", help="the full model ID, for a new run set")
     eval_run.add_argument("--seed", type=int, help="the arm-order seed (default: today, YYYYMMDD)")
+    eval_run.add_argument(
+        "--round", type=int, help="for a new run set: its round (eval/PROTOCOL-rounds.md)"
+    )
     eval_run.add_argument("--limit", type=int, help="make at most this many runs now")
     eval_run.add_argument(
         "--rerun", nargs=2, metavar=("TASK", "ARM"), help="rerun one infrastructure error"

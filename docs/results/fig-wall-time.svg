@@ -1,55 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="740" height="348" viewBox="0 0 740 348" font-family="Segoe UI, Arial, Helvetica, sans-serif">
-<title>Wall time (s) per task, kit and vanilla (test-haiku)</title>
-<rect x="0" y="0" width="740" height="348" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="438" viewBox="0 0 740 438" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<title>Wall time (s) per task, kit and vanilla, over 1 rounds (test-haiku)</title>
+<rect x="0" y="0" width="740" height="438" fill="#ffffff"/>
 <circle cx="70" cy="18" r="5" fill="#1f5f99"/>
 <text x="80" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">with the kit</text>
 <circle cx="180" cy="18" r="5" fill="#d0751f"/>
 <text x="190" y="22" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">vanilla</text>
-<path d="M70.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="70.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">0 s</text>
-<path d="M227.5 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="227.5" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">20 s</text>
-<path d="M385.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="385.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">40 s</text>
-<path d="M542.5 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="542.5" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">60 s</text>
-<path d="M700.0 38 V296" fill="none" stroke="#d5dae1" stroke-width="1"/>
-<text x="700.0" y="314" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">80 s</text>
-<text x="16" y="62.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t02</text>
-<path d="M326.73 58.0 H390.51" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="326.73" cy="58.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="390.51" cy="58.0" r="6" fill="#1f5f99"/>
-<text x="16" y="90.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t03</text>
-<path d="M217.26 86.0 H263.73" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="217.26" cy="86.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="263.73" cy="86.0" r="6" fill="#1f5f99"/>
-<text x="16" y="118.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t04</text>
-<path d="M240.1 114.0 H318.06" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="240.1" cy="114.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="318.06" cy="114.0" r="6" fill="#1f5f99"/>
-<text x="16" y="146.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t05</text>
-<path d="M262.15 142.0 H403.9" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="262.15" cy="142.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="403.9" cy="142.0" r="6" fill="#1f5f99"/>
-<text x="16" y="174.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t06</text>
-<path d="M378.7 170.0 H422.8" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="378.7" cy="170.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="422.8" cy="170.0" r="6" fill="#1f5f99"/>
-<text x="16" y="202.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t07</text>
-<path d="M334.6 198.0 H439.34" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="334.6" cy="198.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="439.34" cy="198.0" r="6" fill="#1f5f99"/>
-<text x="16" y="230.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t08</text>
-<path d="M266.09 226.0 H376.34" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="266.09" cy="226.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="376.34" cy="226.0" r="6" fill="#1f5f99"/>
-<text x="16" y="258.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t09</text>
-<path d="M254.27 254.0 H347.2" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="254.27" cy="254.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="347.2" cy="254.0" r="6" fill="#1f5f99"/>
-<text x="16" y="286.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t10</text>
-<path d="M368.46 282.0 H614.16" fill="none" stroke="#6b7a90" stroke-width="2"/>
-<circle class="vanilla" cx="368.46" cy="282.0" r="6" fill="#d0751f"/>
-<circle class="kit" cx="614.16" cy="282.0" r="6" fill="#1f5f99"/>
-<text x="70" y="336" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">Wall time (s)</text>
+<path d="M70.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="70.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">0 s</text>
+<path d="M227.5 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="227.5" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">20 s</text>
+<path d="M385.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="385.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">40 s</text>
+<path d="M542.5 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="542.5" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">60 s</text>
+<path d="M700.0 38 V368" fill="none" stroke="#d5dae1" stroke-width="1"/>
+<text x="700.0" y="386" font-size="11" text-anchor="middle" fill="#5b6472" font-weight="normal">80 s</text>
+<text x="16" y="66.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t02</text>
+<path d="M326.73 62.0 H390.51" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="390.51" cy="53.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="326.73" cy="71.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="326.73" cy="62.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="390.51" cy="62.0" r="6" fill="#1f5f99"/>
+<text x="16" y="102.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t03</text>
+<path d="M217.26 98.0 H263.73" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="263.73" cy="89.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="217.26" cy="107.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="217.26" cy="98.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="263.73" cy="98.0" r="6" fill="#1f5f99"/>
+<text x="16" y="138.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t04</text>
+<path d="M240.1 134.0 H318.06" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="318.06" cy="125.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="240.1" cy="143.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="240.1" cy="134.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="318.06" cy="134.0" r="6" fill="#1f5f99"/>
+<text x="16" y="174.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t05</text>
+<path d="M262.15 170.0 H403.9" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="403.9" cy="161.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="262.15" cy="179.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="262.15" cy="170.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="403.9" cy="170.0" r="6" fill="#1f5f99"/>
+<text x="16" y="210.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t06</text>
+<path d="M378.7 206.0 H422.8" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="422.8" cy="197.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="378.7" cy="215.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="378.7" cy="206.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="422.8" cy="206.0" r="6" fill="#1f5f99"/>
+<text x="16" y="246.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t07</text>
+<path d="M334.6 242.0 H439.34" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="439.34" cy="233.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="334.6" cy="251.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="334.6" cy="242.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="439.34" cy="242.0" r="6" fill="#1f5f99"/>
+<text x="16" y="282.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t08</text>
+<path d="M266.09 278.0 H376.34" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="376.34" cy="269.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="266.09" cy="287.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="266.09" cy="278.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="376.34" cy="278.0" r="6" fill="#1f5f99"/>
+<text x="16" y="318.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t09</text>
+<path d="M254.27 314.0 H347.2" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="347.2" cy="305.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="254.27" cy="323.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="254.27" cy="314.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="347.2" cy="314.0" r="6" fill="#1f5f99"/>
+<text x="16" y="354.0" font-size="12" text-anchor="start" fill="#1d2430" font-weight="normal">t10</text>
+<path d="M368.46 350.0 H614.16" fill="none" stroke="#6b7a90" stroke-width="2"/>
+<circle class="kit-run" cx="614.16" cy="341.0" r="3" fill="#1f5f99" fill-opacity="0.6"/>
+<circle class="vanilla-run" cx="368.46" cy="359.0" r="3" fill="#d0751f" fill-opacity="0.6"/>
+<circle class="vanilla" cx="368.46" cy="350.0" r="6" fill="#d0751f"/>
+<circle class="kit" cx="614.16" cy="350.0" r="6" fill="#1f5f99"/>
+<text x="70" y="408" font-size="12" text-anchor="start" fill="#1d2430" font-weight="600">Wall time (s)</text>
+<text x="70" y="426" font-size="11" text-anchor="start" fill="#5b6472" font-weight="normal">Large dots: each arm&#x27;s median per task. Small dots: runs, kit above, vanilla below.</text>
 </svg>
