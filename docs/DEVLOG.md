@@ -2131,3 +2131,43 @@ In English: which prompts to use in the demo video so it runs smoothly, from the
   could be carried into the source.
 - **His edits removed the prompts table,** the write-up's main record of the prompts. I asked
   rather than assumed; he chose to keep it out.
+
+---
+
+## 2026-10-12 · The demo as annotated screenshots
+
+### Prompts (Tomer, verbatim)
+```text
+אני רוצה שהדמו יהיה פשוט צילומי מסך של מה הקלוד מדפיס ומה ההרצות שלי אתה חושב שאתה יכול לעשות בעצמך את הצילומי מסך האלו ולהוסיף? אני אראה לך דוגמה
+```
+I answered that I can't drive or capture his interactive terminal, and suggested he take the
+screenshots while running the demo, and I add the explanations. Then:
+```text
+טוב אני העליתי את התמונות בסוף הקובץ וורד אני רוצה שאתה תרשום הסבר קצר על כל תמונה שבעצם מסביר את הדמו את התהליך תרשום את זה כמובן באנגלית מה עשיתי בכל שלב בדמו מה הפלט מה זה אומר בעצם
+```
+In English: he added the screenshots at the end of the Word document. For each one, write a short
+English explanation of what he did, what the output was, and what it means.
+
+### What changed
+- **The 11 screenshots moved into the source:** `docs/writeup/demo/`, named in demo order.
+  - The build gains a `{{shot:...}}` placeholder.
+  - A test checks that every screenshot the source names exists.
+- **"Demo of the work",** his heading, closes the report:
+  - for each step, what he did, what the output shows and what it means;
+  - a numbered caption under each screenshot;
+  - a short summary.
+  - The demo line in the executive summary points to it.
+- **Checked against the record before writing:**
+  - **The fix:** the demo's two-line change is the same one as netaddr's upstream fix for this
+    bug (`2ce9c81`).
+  - **The guard:** it scans untracked files whenever a command adds files before committing
+    (`commit_guard.py`). That's why it blocked a commit that wouldn't have included the key.
+  - **The model:** the session ran Claude Sonnet 4.6, not the eval's Haiku 5.5, and the text
+    says so.
+- **The document:** 20 pages, 14 figures. A text diff shows that every paragraph of his that the
+  build doesn't reproduce verbatim is one of the changes he approved.
+
+**What went wrong, and how it was caught:**
+- **Screenshot 9 showed a user-profile path,** the pytest interpreter under the laptop's
+  account. Caught while reading the screenshots; it's blacked out, as the repository's rules
+  require.

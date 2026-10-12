@@ -895,9 +895,12 @@ def cmd_writeup(args, root: Path, cands: Candidates) -> int:
     work = root / writeup.WORK
     work.mkdir(parents=True, exist_ok=True)
     print(f"figures: {len(writeup.render_figures(root, work / 'png'))} PNGs from docs/results")
+    shots = writeup.copy_shots(root, work / writeup.DEMO_DIR.name)
+    print(f"screenshots: {len(shots)} from {writeup.DEMO_DIR.as_posix()}")
     source = (root / writeup.SOURCE).read_text(encoding="utf-8")
     filled = work / "WRITEUP.md"
-    filled.write_bytes(writeup.fill(source, results, figures=Path("png")).encode("utf-8"))
+    text = writeup.fill(source, results, figures=Path("png"), shots=shots)
+    filled.write_bytes(text.encode("utf-8"))
     raw = work / "raw.docx"
     writeup.run_pandoc(filled, raw)
     built = work / writeup.DOCUMENT.name

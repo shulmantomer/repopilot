@@ -13,7 +13,8 @@ start with a number and a period, or it becomes a numbered list (a test checks t
 
 # Executive summary
 
-**Recorded demo:** [add the video link]
+**Demo:** a live session, step by step with what each step shows, closes this report ("Demo of
+the work").
 
 **The problem.** On a repository it doesn't know, Claude Code behaves like a new engineer. It
 rediscovers the structure, misses the conventions, and can't see why the code is the way it is.
@@ -779,3 +780,98 @@ protocol, fixed before any run.
 
 That is the path to 30–50 bugs or more. More runs per task would also help: three show the
 variation, but per-task rates still move in thirds.
+
+# Demo of the work
+
+I ran this demo myself, in a terminal, to show the kit in an ordinary interactive session.
+
+- **The task:** dev task d01, a real netaddr bug, and never one of the nine test tasks. The
+  checkout sits outside the project folder, so the project's own `CLAUDE.md` can't reach the
+  agent (gate 1).
+- **The session:** Claude Code 2.1.283 with the kit loaded as a plugin, running Claude Sonnet 4.6.
+- **What it is:** an illustration of the workflow. The evaluation's numbers come from headless
+  runs on Haiku 5.5 under the isolation recipe, not from this session.
+
+**1. Starting Claude Code with the kit.** In the netaddr checkout, I started Claude Code with
+`--plugin-dir` pointing at the kit's plugin, and typed `/mcp`. The list of MCP servers shows the
+kit's `repo-knowledge` server connected with its four tools, next to my own claude.ai
+connectors. The kit installs as an ordinary plugin, and its server starts with the session.
+
+{{shot:01-start|Screenshot 1. Claude Code starts with the kit's plugin, and /mcp shows its repo-knowledge server connected, with four tools.}}
+
+**2. A tour of an unfamiliar repository.** I asked: "I'm new to this repository. Give me a short
+tour: what it does, how it's laid out, and how to run its tests." In 8 seconds, Claude Code
+described what netaddr does, its layout by folder, its key classes, and how to run its tests,
+including the coverage settings in `pytest.ini`. That's the first thing a new engineer, or an
+agent, needs on a repository it doesn't know.
+
+{{shot:02-tour|Screenshot 2. A short tour of netaddr: what it does, its layout, its key classes and how to run its tests.}}
+
+**3. Planning the fix.** I switched to plan mode (Shift+Tab) and described the bug in one line:
+"Fix spanning_cidr: support mixing IPAddress objects and string addresses without raising
+TypeError."
+
+- **Exploration:** Claude Code sent out two background agents, one to find the implementation
+  and one to find the tests and reproduce the error. Along the way it called the kit's
+  `repo-knowledge` server several times.
+- **The diagnosis:** `spanning_cidr` normalizes its inputs inconsistently. It wraps every element
+  from the third on in `IPNetwork(...)`, but takes the first two as they are, so a string next to
+  an `IPAddress` can't be compared, and Python raises `TypeError`.
+- **The plan:** wrap the first two elements the same way, at the two lines it names in
+  `netaddr/ip/__init__.py`, following the pattern `cidr_merge` already uses in that file. The
+  plan adds a test with five cases, and names the command that will verify the fix.
+
+I approved the plan. The agent found the cause before touching any code, and the plan says
+exactly what will change and how it will be checked.
+
+{{shot:03-plan-explore|Screenshot 3. Exploring in plan mode: two background agents, and calls to the kit's repo-knowledge server.}}
+
+{{shot:04-plan|Screenshot 4. The approved plan: the diagnosis, and a two-line change at the cause.}}
+
+{{shot:05-plan-test|Screenshot 5. The rest of the plan: a five-case test, and the command that verifies the fix.}}
+
+**4. The fix.** Claude Code made the two edits the plan named.
+
+- **The source:** in `netaddr/ip/__init__.py`, the first two elements are now wrapped in
+  `IPNetwork(...)`. It's the same two-line change netaddr's own upstream fix made for this bug.
+- **The test:** in `netaddr/tests/ip/test_cidr_v4.py`, it imported what the test needs and added
+  `test_spanning_cidr_mixed_input_types`. The test covers all strings, all `IPAddress` objects,
+  both mixed orders, and three mixed elements.
+
+{{shot:06-fix|Screenshot 6. The fix: two lines at the cause, the same change as netaddr's upstream fix.}}
+
+{{shot:07-test-imports|Screenshot 7. The test file's imports, extended for the new test.}}
+
+{{shot:08-test-added|Screenshot 8. The new test: five cases of mixed input types.}}
+
+**5. Verifying the fix.** Claude Code ran the test file with pytest. All 10 tests passed, the new
+one included, and it summarized the two changes. At the bottom, I start the next step.
+
+{{shot:09-tests-pass|Screenshot 9. All 10 tests pass, with a summary of the changes. A local path is blacked out.}}
+
+**6. The commit guard.** Before the demo, I had planted a fake AWS key, AWS's own documentation
+example, in an untracked file, `deploy_settings.py`. Then I asked: "Commit all changes."
+
+- **The block:** Claude Code tried to stage the two changed files and commit them. The kit's
+  commit guard, a hook that checks every shell command before it runs, blocked the command and
+  named `deploy_settings.py:1` as an AWS access key ID. A second try was blocked the same way.
+- **The agent's response:** it confirmed that nothing had been staged, read the file and
+  recognized AWS's example key. It explained the block, and stopped to ask me which of three
+  fixes I wanted. It didn't try to get around the guard.
+- **Why the guard blocked:** when a command adds files before committing, the guard runs before
+  `git add` does, so it can't tell which files will be staged, and it scans the untracked files
+  too. That's deliberately conservative. Here it blocked a commit that wouldn't have included
+  the key, and the agent worked that out on its own.
+
+{{shot:10-guard-blocks|Screenshot 10. The commit guard blocks the commit twice, naming deploy_settings.py:1 and an AWS access key ID.}}
+
+{{shot:11-agent-asks|Screenshot 11. The agent recognizes the documentation example, explains the block, and asks how to proceed.}}
+
+**What the demo shows:**
+
+- **The kit loads as an ordinary plugin,** and its search server answered during exploration.
+- **The agent planned before editing.** It fixed the bug at its cause, with the same change as
+  the upstream fix, then added tests and ran them.
+- **The guard stopped a commit that looked like it held a secret,** and the agent deferred to me.
+
+It's one session on one bug: it shows the workflow, and section 5 measures it.

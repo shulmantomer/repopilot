@@ -32,6 +32,7 @@ BUILD_RECORD = DOCUMENT.with_name("build.sha256")  # the hash of the last docume
 WORK = Path(".work") / "writeup"
 WORD_PASS = Path(__file__).with_name("word_finish.ps1")
 FIGURE_WIDTH = "6.2in"
+DEMO_DIR = Path("docs") / "writeup" / "demo"  # the demo's screenshots, as PNG
 AUTHOR = "Tomer Shulman"
 
 FORMATS: dict[str, Callable[[object], str]] = {
@@ -158,8 +159,22 @@ TABLES: dict[str, Callable[[dict], str]] = {
 }
 
 
-def fill(text: str, results: dict, *, figures: Path) -> str:
-    """Replace every placeholder; an unknown key, table or format raises ``KeyError``."""
+def shot_names(root: Path) -> set[str]:
+    """The demo's screenshots (``docs/writeup/demo/*.png``), by name."""
+    return {path.stem for path in (root / DEMO_DIR).glob("*.png")}
+
+
+def copy_shots(root: Path, out: Path) -> set[str]:
+    """Copy the demo's screenshots next to the filled source, where pandoc looks for them."""
+    out.mkdir(parents=True, exist_ok=True)
+    for path in (root / DEMO_DIR).glob("*.png"):
+        shutil.copyfile(path, out / path.name)
+    return shot_names(root)
+
+
+def fill(text: str, results: dict, *, figures: Path, shots: set[str] | None = None) -> str:
+    """Replace every placeholder; an unknown key, table, format or screenshot raises
+    ``KeyError``. Screenshots are checked only when ``shots`` names the ones there are."""
 
     def replace(match: re.Match) -> str:
         key, option = match.group(1).strip(), (match.group(2) or "").strip()
@@ -170,6 +185,12 @@ def fill(text: str, results: dict, *, figures: Path) -> str:
             if name not in charts.CHARTS:
                 raise KeyError(f"no chart {name}")
             image = (figures / f"{name}.png").as_posix()
+            return f"![{option}]({image}){{width={FIGURE_WIDTH}}}"
+        if key.startswith("shot:"):
+            name = key.removeprefix("shot:")
+            if shots is not None and name not in shots:
+                raise KeyError(f"no screenshot {name}")
+            image = (Path(DEMO_DIR.name) / f"{name}.png").as_posix()
             return f"![{option}]({image}){{width={FIGURE_WIDTH}}}"
         value = lookup(results, key)
         if option and option not in FORMATS:

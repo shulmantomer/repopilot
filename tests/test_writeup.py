@@ -60,6 +60,22 @@ def test_a_figure_becomes_a_captioned_image_that_fits_the_page():
     assert text == f"![Turns per task]({(Path('p') / 'fig-turns.png').as_posix()}){{width=6.2in}}"
 
 
+def test_a_screenshot_becomes_a_captioned_image_and_must_exist():
+    shots = {"01-start"}
+    text = writeup.fill("{{shot:01-start|The start}}", RESULTS, figures=Path("p"), shots=shots)
+
+    assert text == "![The start](demo/01-start.png){width=6.2in}"
+    with pytest.raises(KeyError, match="no screenshot 02-end"):
+        writeup.fill("{{shot:02-end|The end}}", RESULTS, figures=Path("p"), shots={"01-start"})
+
+
+def test_every_screenshot_the_draft_names_is_in_the_repository():
+    source = (REPO_ROOT / writeup.SOURCE).read_text(encoding="utf-8")
+    names = set(re.findall(r"\{\{shot:([^|}]+)", source))
+
+    assert names and names <= writeup.shot_names(REPO_ROOT)
+
+
 @pytest.fixture(scope="module")
 def results() -> dict:
     return json.loads((REPO_ROOT / "docs/results/results.json").read_text(encoding="utf-8"))
