@@ -7,6 +7,7 @@ characters.
 
 from __future__ import annotations
 
+import gc
 import threading
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -46,10 +47,12 @@ docstring, and every line that uses the name. Accepts a plain name (load_config)
 name, so other things with the same name can appear."""
 
 RELATED_TESTS = """\
-List the tests that exercise a file or a symbol, best matches first, with a ready-to-run pytest \
-command. When the project runs doctests, the command includes the module's doctests. Use it to \
-run the right tests before and after a change. target is a path from the repository root \
-(pkg/module.py) or a name (function, Class or Class.method)."""
+Find the tests that exercise a file or a symbol, best matches first, with a ready-to-run pytest \
+command. When the project runs doctests, the command includes the module's doctests. In a \
+project with data-driven tests ([case name] sections in *.test files), it also lists the cases \
+that mention a name, with the pytest node ids that run them. Use it to run the right tests \
+before and after a change. target is a path from the repository root (pkg/module.py), a name \
+(function, Class or Class.method), or a case name."""
 
 GET_CONVENTIONS = """\
 Summarize how this repository works, quoted from its config files with citations: supported \
@@ -169,6 +172,10 @@ class Toolbox:
                     self._engine = self._load_engine()
                 except Exception as exc:
                     raise ToolError(f"the search index isn't available: {exc}") from exc
+                # The engine is millions of long-lived objects; without this, every full
+                # garbage collection rescans them, which made the other tools 3-5x slower on
+                # a large repository.
+                gc.freeze()
             return self._engine
 
     def preload(self) -> None:

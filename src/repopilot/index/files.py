@@ -7,6 +7,7 @@ from pathlib import Path
 from repopilot.gitutil import git
 
 MAX_BYTES = 256 * 1024
+DATA_DIRS = ("test-data", "testdata")  # folders that hold data-driven test files
 _DOC_EXTENSIONS = (".rst", ".md", ".markdown")
 _DOC_STEMS = {"readme", "changelog", "changes", "history", "contributing", "news"}
 _CONFIG_NAMES = {
@@ -48,6 +49,8 @@ def classify(path: str) -> str | None:
         return "config"
     if name.endswith((".yml", ".yaml")) and (path.startswith(".github/") or len(parts) == 1):
         return "config"
+    if name.endswith(".test") and any(part in DATA_DIRS for part in parts[:-1]):
+        return "test"  # data-driven test cases (repopilot.cases)
     return None
 
 
@@ -65,19 +68,26 @@ def select_files(
 
     With ``untracked``, new files that git doesn't ignore count too.
     """
+    selected = []
+    for path in listed_paths(root, untracked):
+        kind = classify(path)
+        if kind is not None and readable(root, path, max_bytes):
+            selected.append((path, kind))
+    return selected
+
+
+def listed_paths(root: Path, untracked: bool = False) -> list[str]:
+    """The repository's tracked paths (and, with ``untracked``, new unignored ones), sorted."""
     args = ["ls-files", "-z"] + (
         ["--cached", "--others", "--exclude-standard"] if untracked else []
     )
-    selected = []
-    for path in sorted({p for p in git(root, *args).split("\0") if p}):
-        kind = classify(path)
-        if kind is None:
-            continue
-        file = inside(root, path)
-        if file is None or not file.is_file() or file.stat().st_size > max_bytes:
-            continue
-        with file.open("rb") as handle:
-            if b"\0" in handle.read(8192):
-                continue  # binary
-        selected.append((path, kind))
-    return selected
+    return sorted({p for p in git(root, *args).split("\0") if p})
+
+
+def readable(root: Path, path: str, max_bytes: int = MAX_BYTES) -> bool:
+    """Whether ``path`` is a regular text file inside ``root`` and no bigger than ``max_bytes``."""
+    file = inside(root, path)
+    if file is None or not file.is_file() or file.stat().st_size > max_bytes:
+        return False
+    with file.open("rb") as handle:
+        return b"\0" not in handle.read(8192)  # binary otherwise

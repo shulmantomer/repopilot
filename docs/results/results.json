@@ -29,8 +29,8 @@
       "docs/decisions.md",
       "docs/plans"
     ],
-    "adrs": 20,
-    "plans": 11
+    "adrs": 21,
+    "plans": 12
   },
   "bugfix": {
     "test": {

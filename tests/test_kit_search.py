@@ -1,10 +1,11 @@
+import dataclasses
 import math
 
 import pytest
 
 from repopilot.index.chunks import Chunk
-from repopilot.index.store import Index
-from repopilot.search.bm25 import BM25
+from repopilot.index.store import Index, bm25_statistics, load_index, save_index
+from repopilot.search.bm25 import BM25, BM25Statistics
 from repopilot.search.engine import SearchConfig, SearchEngine, mmr_rerank
 from repopilot.search.fuse import mmr, per_file_cap, rrf
 from repopilot.search.tokenize import tokenize
@@ -43,6 +44,30 @@ def test_bm25_breaks_ties_by_document_order():
     bm25 = BM25([["x"], ["x"], ["y"]])
 
     assert [doc for doc, _ in bm25.top(["x"], k=2)] == [0, 1]
+
+
+def test_bm25_from_saved_statistics_scores_exactly_like_bm25_from_tokens(tmp_path):
+    docs = [tokenize(text) for text in ("merge networks", "IPSet unions", "merged ip sets", "")]
+    built = BM25(docs)
+    built.statistics().save(tmp_path)
+
+    loaded = BM25.from_statistics(BM25Statistics.load(tmp_path))
+
+    for query in (["merg"], ["ip", "set", "merg", "missing"], [], ["network", "network"]):
+        assert loaded.scores(query) == built.scores(query)
+        assert loaded.top(query, k=10) == built.top(query, k=10)
+
+
+def test_an_index_saved_with_bm25_statistics_searches_like_a_tokenized_one(tmp_path):
+    with_stats = dataclasses.replace(INDEX, bm25=bm25_statistics(INDEX.chunks))
+    save_index(with_stats, tmp_path / "index")
+    loaded = load_index(tmp_path / "index")
+
+    assert loaded.bm25 is not None
+    for query in ("how are networks merged into cidr blocks?", "sets intersection", "subnet"):
+        fresh = SearchEngine(INDEX, SearchConfig(mode="bm25")).search(query, k=4)
+        saved = SearchEngine(loaded, SearchConfig(mode="bm25")).search(query, k=4)
+        assert saved == fresh
 
 
 def test_rrf_fuses_rankings_by_reciprocal_rank():

@@ -6,4 +6,4 @@ Code as the ``repo-knowledge`` MCP server. This package is the product; ``repopi
 the separate harness that measures it.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.1.0"

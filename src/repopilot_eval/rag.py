@@ -381,8 +381,10 @@ def _spread(values: list[float], digits: int) -> dict:
 def bm25_benchmark(checkout: Path, questions: list[str], *, builds: int = 5, repeats: int = 5):
     """Time the kit's BM25 path on this machine: index, engine, then every question's query.
 
-    - **index_s:** ``build_index``: chunking code, tests, docs and configs, and the history.
-    - **engine_s:** ``SearchEngine`` in BM25 mode: tokenizing the chunks for BM25's statistics.
+    - **index_s:** ``build_index``: chunking code, tests, docs and configs, and the history,
+      then (from kit-v1.1) tokenizing the chunks for BM25's statistics.
+    - **engine_s:** ``SearchEngine`` in BM25 mode: from kit-v1.1 it only takes over the saved
+      statistics, so it can round to 0.
     - **query_ms:** one ``search`` (k = 10, as the retrieval eval asks), after a warm-up query.
     - **index_peak_mb:** the Python heap's peak during one index build (``tracemalloc``).
     """

@@ -74,7 +74,10 @@ class SearchEngine:
         if self.config.mode != "bm25" and embedder is None:
             raise ValueError(f"mode {self.config.mode!r} needs an embedder")
         self.embedder = embedder
-        self.bm25 = BM25([tokenize(chunk.text) for chunk in index.chunks])
+        if index.bm25 is not None:
+            self.bm25 = BM25.from_statistics(index.bm25)
+        else:
+            self.bm25 = BM25([tokenize(chunk.text) for chunk in index.chunks])
         self._vectors: list[tuple[float, ...]] | None = None
 
     def vectors(self) -> list[tuple[float, ...]]:

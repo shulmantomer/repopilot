@@ -2239,3 +2239,75 @@ yes commit it and continue with the protocol
   - t05 and t06: a standard import line that any reproduction needs.
   - t07: names `astroid.helpers`, because a hidden test checks `is_subtype` directly. This is a
     spec risk, left for Tomer's review.
+
+---
+
+## 2026-11-03/04 · kit-v1.1: the kit at sympy's scale, and mypy's data-driven tests
+
+### Prompts (Tomer, verbatim)
+```text
+yes commit it and continue with the protocol
+```
+Before the protocol, a benchmark of the kit on mypy and sympy showed it too slow there. Asked
+whether astroid should wait so that all three repos run on one kit, Tomer chose "Fix kit first
+(Recommended)"; asked whether v1.1 should also cover mypy's data-driven tests, he chose "Speed +
+mypy tests". He approved the plan, `docs/plans/11-kit-v1.1.md`.
+
+### What changed
+- **Before any change,** `kit-equivalence` recorded `kit-v1`'s outputs and timings for fixed
+  calls on netaddr, astroid, mypy and sympy, through the real server.
+  - The calls were written first (`eval/kit-equivalence/calls.yaml`), with nothing from a test
+    task.
+  - At that point the kit's trees at HEAD were `kit-v1`'s.
+- **BM25 statistics are saved at index time** (index format 2), so the server loads them
+  instead of tokenizing every chunk.
+- **Per-file facts:**
+  - **What they hold:** definitions, name, attribute and import lines, and tests with their
+    names.
+  - **How they're kept:** cached by stat, and saved by `repopilot index`.
+  - **An exact text pre-filter:** a file is read for a name only if its text contains it.
+  - **One stat per file per call,** and the listing's checks trusted while a file is unchanged
+    since indexing.
+- **`gc.freeze()` after the engine loads** (below).
+- **mypy's data-driven tests** (`repopilot.cases`): case chunks in search, and in
+  `related_tests`, matching cases with pytest node ids read from each suite's `files`.
+- **Version 1.1.0** in the package, `pyproject.toml` and the plugin manifest.
+- **Tests:**
+  - `test_kit_facts.py`: the facts match the old tree walk, every name a file records is in its
+    text, and saved facts are used until a file changes;
+  - `test_kit_cases.py`: a mypy-shaped fixture with all four forms of `files`;
+  - two BM25 tests: saved statistics score exactly like tokens.
+
+### Results
+The details are in ADR-021.
+- **Outputs:**
+  - netaddr, astroid and sympy are byte-identical to `kit-v1`'s.
+  - mypy differs only because of the cases. A code-only search lists the same hits in another
+    order, because the cases join BM25's statistics.
+- **sympy, through the server:**
+  - the first search 36 → 1.9 s;
+  - `find_symbol` 44 → 3.9 s;
+  - `related_tests` 16 → 4.5 s.
+  - The index build grew to 128 s, before the clock.
+- **mypy:**
+  - 268 of 273 data files map to their suite;
+  - one node id from each of the 34 suites ran: 30 passed, 2 skipped, and 2 mypyc C-build
+    tests failed on this laptop's compiler.
+
+**What went wrong, and how it was caught:**
+- **Faster in a script, slower in the server.** After the facts, `find_symbol` took 1.9 s in a
+  fresh process but 6.2 s through the server. Reasoning about what differs (the loaded engine,
+  millions of objects) pointed to the garbage collector; `gc.freeze()` brought the server to
+  3.9 s.
+- **The first profile after the facts still showed about 9 stats per file per call** and two
+  listings per `find_symbol`. Each file is now stat'ed once per call, and the repo listed once.
+- **The plan predicted that mypy's only differences would be the new case hits.** A code-only
+  search changed too, by ranking (BM25's corpus statistics). It's recorded in ADR-021, not
+  hidden.
+- **`kit-lint` flagged "List"** in the `related_tests` text, an identifier in an undrawn
+  astroid task. The sentence now starts with "Find".
+- **A hand-written node id** (`ASTDiffSuite`) didn't run; it was a guess, not the kit's output.
+  So the check became one kit-generated id from every suite.
+- **The full suite failed `test_rag_bench`.** The benchmark's `engine_s` is now about 0,
+  because tokenizing moved into the index build. The benchmark's definition and its test now say
+  so. The committed `bm25-benchmark.json` (kit-v1) is unchanged.

@@ -19,6 +19,7 @@ from repopilot.index.chunks import KINDS
 from repopilot.index.store import Index, build_index, load_index, save_index
 from repopilot.mcp_server import Server, serve
 from repopilot.search.engine import MODES, SearchConfig, SearchEngine
+from repopilot.symbols import save_facts, use_saved_facts
 from repopilot.tools import Toolbox, render_hits
 
 DEFAULT_MODE = "bm25"  # ADR-013
@@ -82,9 +83,13 @@ def cmd_index(args) -> int:
 
         index = add_vectors(index, load_embedder(cache_dir=args.model_cache))
     save_index(index, args.out)
+    files = save_facts(root, args.out)
     counts = ", ".join(f"{count} {kind}" for kind, count in sorted(index.counts().items()))
     seconds = time.monotonic() - started
-    print(f"indexed {index.head[:12]}: {len(index.chunks)} chunks ({counts}) in {seconds:.1f} s")
+    print(
+        f"indexed {index.head[:12]}: {len(index.chunks)} chunks ({counts}) and the symbols of "
+        f"{files} Python files in {seconds:.1f} s"
+    )
     print(f"saved to {args.out}")
     return 0
 
@@ -110,6 +115,8 @@ def cmd_serve(args) -> int:
     except Exception as exc:
         _warn(f"no git repository with a commit to serve: {exc}")
         return 2
+    if args.index is not None:
+        use_saved_facts(args.index)
     toolbox = Toolbox(root, engine_loader(root, args.index, args.mode, args.model_cache))
     toolbox.preload()
     sys.stdin.reconfigure(encoding="utf-8")

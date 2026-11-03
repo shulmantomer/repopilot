@@ -782,6 +782,34 @@ def cmd_eval_report(args, root: Path, cands: Candidates) -> int:
     return 0
 
 
+def cmd_kit_equivalence(args, root: Path, cands: Candidates) -> int:
+    """Record the kit's outputs for the fixed calls on a checkout, or compare two recordings."""
+    from repopilot_eval import kitequiv
+
+    if args.compare:
+        old, new = (json.loads(Path(p).read_text(encoding="utf-8")) for p in args.compare)
+        found = kitequiv.differences(old, new)
+        for call in found:
+            print(f"differs: {call}")
+        print(f"{len(old['calls'])} calls, {len(found)} differ")
+        return 1 if found else 0
+    if not args.repo or not args.ws or not args.out:
+        raise ValueError("kit-equivalence needs --repo, --ws and --out (or --compare A B)")
+    calls = kitequiv.load_calls(root / kitequiv.CALLS_FILE, args.repo)
+    index_dir = _under(root, args.work_dir) / "kit-equivalence" / f"{args.repo}-index"
+    if index_dir.exists():
+        force_rmtree(index_dir)
+    record = kitequiv.run_calls(Path(sys.executable), args.ws.resolve(), index_dir, calls)
+    out = args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes((json.dumps(record, indent=2) + "\n").encode("utf-8"))
+    print(
+        f"index {record['index_s']} s; "
+        + ", ".join(f"{c['tool']} {c['seconds']} s" for c in record["calls"])
+    )
+    return 0
+
+
 def _print_kit_smoke_report(root: Path, report: dict) -> int:
     json_path, md_path = kitsmoke.write_results(root, report, key=report["key"])
     for name, check in report["checks"].items():
@@ -972,6 +1000,7 @@ COMMANDS = {
     "rag-bench": cmd_rag_bench,
     "kit-lint": cmd_kit_lint,
     "kit-smoke": cmd_kit_smoke,
+    "kit-equivalence": cmd_kit_equivalence,
     "qa-smoke": cmd_qa_smoke,
     "final-report": cmd_final_report,
     "writeup": cmd_writeup,
@@ -1094,6 +1123,14 @@ def build_parser() -> argparse.ArgumentParser:
     writeup_cmd.add_argument(
         "--force", action="store_true", help="overwrite the document even if it was edited"
     )
+
+    kit_equiv = commands.add_parser(
+        "kit-equivalence", help="record the kit's outputs for fixed calls, or compare two runs"
+    )
+    kit_equiv.add_argument("--repo", help="the calls to make: a key of calls.yaml")
+    kit_equiv.add_argument("--ws", type=Path, help="the checkout to index and serve")
+    kit_equiv.add_argument("--out", type=Path, help="where to write the recording")
+    kit_equiv.add_argument("--compare", nargs=2, type=Path, metavar=("OLD", "NEW"))
 
     kit_smoke = commands.add_parser("kit-smoke", help="the kit smoke test (one agent run)")
     kit_smoke.add_argument("--task", required=True, help="dev task whose base to use")

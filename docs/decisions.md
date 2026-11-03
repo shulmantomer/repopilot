@@ -637,3 +637,70 @@ consequences. A superseded record stays in place and is marked as such.
     can still resolve; netaddr's full-suite grading caught that, and the write-up must say so.
   - **The kit is unchanged for astroid:** its index builds in 3.9 s. Step 3 of the plan is
     revisited for mypy and sympy.
+
+## ADR-021: kit-v1.1, the kit at sympy's scale and with mypy's data-driven tests
+- **Date:** 2026-11-04
+- **Status:** Accepted. Tomer chose on 2026-11-03 to build it before any eval v2 run, and to
+  include mypy's tests (`docs/plans/11-kit-v1.1.md`).
+- **Context:**
+  - **Measured at each repo's HEAD, `kit-v1` was too slow above astroid's size.** On sympy:
+    - the server's first search waited 36 s for the engine;
+    - `find_symbol` took 44 s;
+    - `related_tests` took 16 s.
+  - **Where the time went:**
+    - every server start tokenized all 105k chunks again for BM25;
+    - every `find_symbol` and `related_tests` call parsed and walked all 1,608 Python files.
+  - **mypy's tests are mostly data-driven:** 12,475 `[case name]` sections in 273 `*.test` files.
+    The kit skipped them, so `related_tests` found nothing for mypy's code.
+- **Decision:**
+  - **BM25 statistics saved at index time** (index format 2): the postings as flat arrays, which
+    the server loads instead of tokenizing.
+  - **Per-file facts:** one pass per Python file gives its definitions, the lines of each name
+    as a name, attribute or import, and its tests with the names they use.
+    - They are cached by (mtime, size), so the tools still follow edits.
+    - `python -m repopilot index` saves them with each file's stat; the server uses them while
+      the file is unchanged.
+  - **A text pre-filter:** a file is read for a name only if its text contains the name. It is
+    exact: a file that never spells a name can't define or use it, which a test checks.
+  - **`gc.freeze()` after the engine loads.** Without it, every full garbage collection rescans
+    the engine's millions of objects, which made the other tools 3–5 times slower in the
+    server than in a fresh process.
+  - **Data-driven cases (`repopilot.cases`):**
+    - `*.test` files under a `test-data`/`testdata` folder are tests, and each case is one
+      search chunk.
+    - `related_tests` lists the cases that mention a name, with pytest node ids. Each node id
+      comes from the suite that collects the file, read statically from the suite's `files`.
+    - For a source file, `related_tests` says where the cases are and how to find them.
+- **Verification:**
+  - **Equivalence:** `kit-equivalence` drives the real server with fixed calls written before
+    the change (`eval/kit-equivalence/calls.yaml`), on each repo's HEAD
+    (`eval/kit-equivalence/results/`).
+    - netaddr, astroid and sympy: all 21 outputs are byte-identical to `kit-v1`'s.
+    - mypy: 4 of 7 differ, all because of the cases.
+      - An error-message search now ranks matching cases first.
+      - `related_tests` adds the cases and the pointer to them.
+      - A code-only search returns the same code hits, in a different order: the cases join
+        BM25's corpus statistics, which shifts term weights a little. This happens only in a
+        repository with `[case` files.
+  - **Speed, through the server** (v1 → v1.1):
+
+    | | sympy | mypy |
+    |---|---|---|
+    | server ready (first search) | 36 → 1.9 s | 17 → 2.2 s |
+    | `find_symbol` | 44 / 18 → 3.9 / 1.8 s | 12 / 6 → 0.5 / 0.7 s |
+    | `related_tests` (path / name) | 16 / 12 → 4.5 / 0.5 s | 1.6 / 3.2 → 2.6 / 1.2 s |
+
+  - **mypy's node ids:**
+    - 268 of the 273 data files map to a suite. The other 5 are added to suites only under
+      Python-version conditions, so they are listed without a command.
+    - One generated node id from each of the 34 suites (seeded draw) ran in mypy's own pytest:
+      - 30 passed and 2 were skipped by mypy;
+      - 2 failed for this laptop, not for the id: they are mypyc tests that compile a C
+        extension, and the old Visual Studio 14 compiler here fails that step.
+- **Consequences:**
+  - **The index build takes longer:** 128 s on sympy, against 37 s. It happens before the
+    clock starts (amendment v2, item 4), and the runner allows 600 s.
+  - **The tag is `kit-v1.1`.** All three eval v2 repos run on it. netaddr's results stay on
+    `kit-v1`, and the two kits give identical outputs on netaddr.
+  - **The eval harness still has to map hidden `*.test` files to node ids** before mypy's tasks
+    can be graded. That is mypy-rung work, not part of the kit.

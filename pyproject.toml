@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "repopilot"
-version = "0.1.0"
+version = "1.1.0"
 description = "A Claude Code kit that gives Claude a working knowledge of a repository, with evals that measure whether it helps."
 readme = "README.md"
 requires-python = ">=3.12"

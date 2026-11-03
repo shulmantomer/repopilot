@@ -1,0 +1,39 @@
+# The fixed tool calls for the kit-v1 / kit-v1.1 equivalence check (docs/plans/11-kit-v1.1.md).
+# Written on 2026-11-03, before kit-v1.1 existed, from general names in each repository at the
+# mirror's HEAD. Nothing here comes from a test task: no test task's files, symbols or issue
+# wording (astroid's test tasks touch protocols.py, helpers.py, brain_namedtuple_enum.py,
+# brain_builtin_inference.py and scoped_nodes.py, so none of those is named).
+#
+#   .venv\Scripts\python.exe -m repopilot_eval kit-equivalence --repo <name> --out <file.json>
+netaddr:
+  - [search, {query: "parse an IPv6 address with zero-filled groups"}]
+  - [search, {query: "merge a list of CIDR networks", kinds: [code]}]
+  - [find_symbol, {name: cidr_merge}]
+  - [find_symbol, {name: IPAddress.is_loopback}]
+  - [related_tests, {target: netaddr/ip/sets.py}]
+  - [related_tests, {target: cidr_merge}]
+  - [get_conventions, {}]
+astroid:
+  - [search, {query: "import a module from a file path"}]
+  - [search, {query: "cache of built modules", kinds: [code]}]
+  - [find_symbol, {name: AstroidManager}]
+  - [find_symbol, {name: Const.bool_value}]
+  - [related_tests, {target: astroid/manager.py}]
+  - [related_tests, {target: bool_value}]
+  - [get_conventions, {}]
+mypy:
+  - [search, {query: "incompatible types in assignment"}]
+  - [search, {query: "join of two tuple types", kinds: [code]}]
+  - [find_symbol, {name: TypeChecker}]
+  - [find_symbol, {name: is_subtype}]
+  - [related_tests, {target: mypy/checker.py}]
+  - [related_tests, {target: is_subtype}]
+  - [get_conventions, {}]
+sympy:
+  - [search, {query: "simplify returns nan"}]
+  - [search, {query: "determinant of a matrix", kinds: [code]}]
+  - [find_symbol, {name: simplify}]
+  - [find_symbol, {name: Matrix.det}]
+  - [related_tests, {target: sympy/simplify/simplify.py}]
+  - [related_tests, {target: nsimplify}]
+  - [get_conventions, {}]
