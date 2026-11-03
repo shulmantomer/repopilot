@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t04
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 14666601dcbec0c0e7e2f299a269fa8b40f277db
+  fix: 8bb408fcf1781e684f39df0677ec7a3b55eced6c
+  fix_subject: Fix classmethod inference boundnode leak (#3106)
+source_issue: null
+files:
+  test:
+  - tests/test_inference.py
+  source:
+  - astroid/protocols.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_inference.py::test_classmethod_returned_tuple_subscript_ignores_unrelated_boundnode
+pass_to_pass:
+  file: p2p.txt
+  count: 472
+issue:
+  file: issue.md
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

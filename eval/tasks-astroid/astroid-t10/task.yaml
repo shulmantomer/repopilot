@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t10
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 87716135b7f90b5e299624c21116760bf6d09b68
+  fix: 04ba439945ad52eb8e83242f67becbcedd696e9c
+  fix_subject: Avoid inferring functional Enums with non-string names (#3212)
+source_issue: null
+files:
+  test:
+  - tests/brain/test_enum.py
+  source:
+  - astroid/brain/brain_namedtuple_enum.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/brain/test_enum.py::EnumBrainTest::test_enum_func_form_non_string_class_name_no_crash
+pass_to_pass:
+  file: p2p.txt
+  count: 34
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

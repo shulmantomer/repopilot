@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-d02
+split: dev
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 8d69d074dcafb11504ba58c4eecfbf2ffa591504
+  fix: 3381af9ad9034c77e45edc7b79b43d8df8449ade
+  fix_subject: Fix starred inference in a for loop when the star isn't last
+source_issue: null
+files:
+  test:
+  - tests/test_protocols.py
+  source:
+  - astroid/protocols.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_protocols.py::ProtocolTests::test_assigned_stmts_starred_for_not_last
+pass_to_pass:
+  file: p2p.txt
+  count: 33
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

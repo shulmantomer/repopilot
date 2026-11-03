@@ -1,0 +1,35 @@
+schema_version: 1
+id: astroid-t05
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: a68e42c5d4fc0f693f1e486f72a712cc14b754f3
+  fix: 331e9d925f159fee4acec5e46180a7c6265a5674
+  fix_subject: Fix crash on bytes field names in functional Enum/namedtuple
+source_issue: null
+files:
+  test:
+  - tests/brain/test_enum.py
+  source:
+  - astroid/brain/brain_namedtuple_enum.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/brain/test_enum.py::EnumBrainTest::test_enum_func_form_bytes_field_names_no_crash
+pass_to_pass:
+  file: p2p.txt
+  count: 33
+issue:
+  file: issue.md
+  specified: null
+  acknowledged:
+  - finding: hidden-test-line:from enum import Enum
+    reason: The standard import any reproduction of the functional Enum API needs; it says nothing about
+      the fix.
+  reviewed_by: null
+  reviewed_on: null

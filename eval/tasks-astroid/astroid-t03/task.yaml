@@ -1,0 +1,35 @@
+schema_version: 1
+id: astroid-t03
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 4c5dfcd1d7318f4c64a995be19b0d7b56913a712
+  fix: 14666601dcbec0c0e7e2f299a269fa8b40f277db
+  fix_subject: Fix typing.self resolution when inheriting (#3057)
+source_issue: null
+files:
+  test:
+  - tests/test_objects.py
+  source:
+  - astroid/brain/brain_builtin_inference.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_objects.py::SuperTests::test_super_classmethod_three_level_chain_return_type
+- tests/test_objects.py::SuperTests::test_super_follows_the_mro_of_the_calling_class
+- tests/test_objects.py::SuperTests::test_super_in_a_mixin_uses_the_mro_of_the_class_using_it
+- tests/test_objects.py::SuperTests::test_super_method_three_level_chain_return_type
+pass_to_pass:
+  file: p2p.txt
+  count: 25
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

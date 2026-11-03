@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t08
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 85773464a3010b49b02d156ab920375653139fed
+  fix: 3316637086cdc6c0841448f67cdebff10ee39eaf
+  fix_subject: Fix crash on a dataclass base that annotates __init__ (#3206)
+source_issue: null
+files:
+  test:
+  - tests/brain/test_dataclasses.py
+  source:
+  - astroid/brain/brain_dataclasses.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/brain/test_dataclasses.py::test_dataclass_base_with_annotated_init_no_crash
+pass_to_pass:
+  file: p2p.txt
+  count: 88
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

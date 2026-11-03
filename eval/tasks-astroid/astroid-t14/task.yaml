@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t14
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: a25e9eafa58cb5e10e008194a63573324ed22212
+  fix: e45ca828354aff9bff19a5d2e57988b1e515eb01
+  fix_subject: Fix crash inferring random.sample() when an element is not a source node (#3311)
+source_issue: null
+files:
+  test:
+  - tests/brain/test_brain.py
+  source:
+  - astroid/brain/brain_random.py
+  ignored:
+  - doc/whatsnew/fragments/3310.bugfix
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/brain/test_brain.py::RandomSampleTest::test_no_crash_on_instance_element
+pass_to_pass:
+  file: p2p.txt
+  count: 148
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

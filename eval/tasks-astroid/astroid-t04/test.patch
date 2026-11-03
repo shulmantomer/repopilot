@@ -1,0 +1,33 @@
+diff --git a/tests/test_inference.py b/tests/test_inference.py
+index c1c3539ed7d0592212d1b9c5ba1590a5607fc538..2164de9da7a4400ef51282835dbe4402a81c83d7 100644
+--- a/tests/test_inference.py
++++ b/tests/test_inference.py
+@@ -6462,6 +6462,28 @@ def test_inference_is_limited_to_the_boundnode(code, instance_name) -> None:
+     assert inferred.name == instance_name
+ 
+ 
++def test_classmethod_returned_tuple_subscript_ignores_unrelated_boundnode() -> None:
++    node = extract_node("""
++    class A:
++        def b(self):
++            return 0
++
++        @classmethod
++        def c(cls):
++            return cls(), 0
++
++    class D:
++        def e(self):
++            self.f = A.c()[0]
++            self.f #@
++    """)
++
++    inferred = next(node.infer())
++
++    assert isinstance(inferred, Instance)
++    assert inferred.name == "A"
++
++
+ def test_property_inference() -> None:
+     code = """
+     class A:

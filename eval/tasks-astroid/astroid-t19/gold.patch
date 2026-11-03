@@ -1,0 +1,13 @@
+diff --git a/astroid/nodes/scoped_nodes/scoped_nodes.py b/astroid/nodes/scoped_nodes/scoped_nodes.py
+index 66c24b83ddea30e0cc03ccb2c125bf7db130829e..fef129f429dd67f6af58006e24bfba7f531d1735 100644
+--- a/astroid/nodes/scoped_nodes/scoped_nodes.py
++++ b/astroid/nodes/scoped_nodes/scoped_nodes.py
+@@ -1614,7 +1614,7 @@ class FunctionDef(
+                 )
+             metaclass = next(call_args[0].infer(context), None)
+             if isinstance(metaclass, ClassDef):
+-                class_bases = [_infer_last(x, context) for x in caller.args[1:]]
++                class_bases = [_infer_last(x, context) for x in call_args[1:]]
+                 new_class = ClassDef(
+                     name="temporary_class",
+                     lineno=0,

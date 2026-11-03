@@ -1,0 +1,35 @@
+schema_version: 1
+id: astroid-t18
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: b53c6963aea7fe465b321b741855394d8fa58639
+  fix: 37ec2fe95e737e159e36f933ba08e85b82ed4d0f
+  fix_subject: Do not crash on an argument that repeats the name of a variadic one (#3260)
+source_issue: null
+files:
+  test:
+  - tests/test_nodes.py
+  source:
+  - astroid/nodes/node_classes.py
+  ignored:
+  - doc/whatsnew/fragments/3259.bugfix
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- 'tests/test_nodes.py::test_arguments_default_value_name_shared_with_vararg[def f(x, *, y, **y): ...]'
+- 'tests/test_nodes.py::test_arguments_default_value_name_shared_with_vararg[def f(x, *y, y): ...]'
+- tests/test_nodes.py::test_arguments_default_value_positional_shares_vararg_name
+- tests/test_nodes.py::test_infer_argument_sharing_vararg_name
+pass_to_pass:
+  file: p2p.txt
+  count: 215
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

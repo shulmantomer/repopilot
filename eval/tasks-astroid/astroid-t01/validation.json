@@ -1,0 +1,14 @@
+{
+  "task_id": "astroid-t01",
+  "status": "invalid",
+  "reason": "the fix only deletes tests",
+  "stopped_at": "build",
+  "environment": {},
+  "network_attempts": 0,
+  "fail_to_pass": [],
+  "pass_to_pass_count": 0,
+  "flaky_p2p": [],
+  "known_failing": [],
+  "pass_to_fail": [],
+  "runs": []
+}

@@ -2171,3 +2171,71 @@ English explanation of what he did, what the output was, and what it means.
 - **Screenshot 9 showed a user-profile path,** the pytest interpreter under the laptop's
   account. Caught while reading the screenshots; it's blacked out, as the repository's rules
   require.
+
+---
+
+## 2026-11-03 · Eval v2: larger repositories, starting with astroid
+
+### Prompts (Tomer, verbatim)
+```text
+ok lets keep working on repopilot i feel like there is alot of things to improve. so please tell me what the last tchanges we did. and move to plan mode so we can keep improve it
+```
+```text
+and please write in english
+```
+```text
+we need to test it on a larger data because netaddr wasn't big enough lines. so our poc is not right yet. think about more libraraies or something that we can check and get better insights.
+```
+His answers in plan mode: the "size ladder" of repos, about 110 runs in all, and mypy as the
+middle rung once sphinx dropped out. Then:
+```text
+but lets start with the small data first finish the running, see what was the results and than move on to the next one
+```
+```text
+yes commit it and continue with the protocol
+```
+
+### What changed
+- **The plan:** `docs/plans/10-eval-v2-size-ladder.md`; the decisions are ADR-020.
+- **The repos were measured before choosing** (source lines at HEAD; fixes since the model's
+  cutoff with 1–3 source files and tests):
+  - netaddr 7k
+  - astroid 31k, 25 fixes
+  - mypy 116k, 36 fixes
+  - sympy 528k, 56 fixes
+  - sphinx 88k but only 2 fixes, so it was dropped; pylint, sqlalchemy and mypy were surveyed
+    to replace it.
+- **The harness reads each repo's settings from its candidates file:**
+  - the test scope (`hidden_files` runs only the hidden test files) and the timeout;
+  - the requirements and the agent's venv;
+  - the patch excludes and the kit smoke test's package.
+  - `--task` is now required for `smoke` and `kit-smoke`, which defaulted to netaddr.
+  - 5 new tests; netaddr's defaults are tested to stay v1's.
+- **astroid:**
+  - **Candidates:** `eval/candidates-astroid.yaml`, with the selection rules written before
+    anything was built: 19 test-pool fixes from August on and 3 July fixes as dev tasks.
+  - **Environments:** `.venv-astroid` and `.venv-agent-astroid`, from astroid's own `test`
+    group, pinned in `eval/envs/astroid-requirements.txt` (pytest 9.2.0).
+  - **Validation:** 21 of 22 tasks are valid, and all of them pass the grader controls.
+    astroid-t01 was rejected at build: its fix only deletes tests. Scoped runs take 2–10 s.
+  - **The draw** (seed 20261103, over the 18 valid test-pool tasks): t04, t05, t06, t07, t11
+    and t19.
+  - **Issue texts** for those six and dev task d01:
+    - every reproduction was run at the base and with the fix before writing "Actual
+      behaviour";
+    - `check-repro` differs for all seven, and `lint` has no blocking finding.
+  - **The kit's index on astroid builds in 3.9 s,** so the kit is unchanged.
+
+**What went wrong, and how it was caught:**
+- **The first t19 reproduction didn't reproduce:** it printed `method` at the base too. The bug
+  needs the decorator to be named `with_metaclass`, which astroid special-cases. Caught by
+  running it at the base; the issue now uses that name with other parameter names, so it no
+  longer copies a hidden test's line.
+- **The t11 issue said the two-argument `super()` "keeps working".** Running it at the base
+  showed that it crashes too; the text was corrected.
+- **`test_the_committed_results_are_current` failed:** `results.json` counts the plans and the
+  ADRs, and both grew. `final-report` was rerun; nothing else in it changed.
+- **Lint warnings acknowledged with reasons:**
+  - t05 and t06: a standard import line that any reproduction needs.
+  - t07: names `astroid.helpers`, because a hidden test checks `is_subtype` directly. This is a
+    spec risk, left for Tomer's review.

@@ -1,0 +1,320 @@
+{
+  "task_id": "astroid-t07",
+  "status": "valid",
+  "reason": null,
+  "stopped_at": "complete",
+  "environment": {
+    "platform": "win32",
+    "timeout_s": 300,
+    "runs_per_phase": 3,
+    "python": "3.12.10",
+    "pytest": "9.2.0"
+  },
+  "network_attempts": 0,
+  "fail_to_pass": [
+    "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash",
+    "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass"
+  ],
+  "pass_to_pass_count": 21,
+  "flaky_p2p": [],
+  "known_failing": [],
+  "pass_to_fail": [],
+  "runs": [
+    {
+      "name": "base-1",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 2.02,
+      "counts": {
+        "failed": 2,
+        "passed": 21
+      },
+      "hidden": {
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash": "fail",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors_2": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_no_type_ancestor": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass": "fail",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_mro_error": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unknown_bases": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unrelated_classes": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_classes_and_functions": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_most_derived": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_too_many_types": "pass",
+        "tests/test_helpers.py::test_class_to_container": "pass",
+        "tests/test_helpers.py::test_class_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_class_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_object_type_pep695_type_params": "pass",
+        "tests/test_helpers.py::test_tuple_to_container": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_uninferable_for_safe_infer": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-2",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 1.58,
+      "counts": {
+        "failed": 2,
+        "passed": 21
+      },
+      "hidden": {
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash": "fail",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors_2": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_no_type_ancestor": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass": "fail",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_mro_error": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unknown_bases": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unrelated_classes": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_classes_and_functions": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_most_derived": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_too_many_types": "pass",
+        "tests/test_helpers.py::test_class_to_container": "pass",
+        "tests/test_helpers.py::test_class_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_class_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_object_type_pep695_type_params": "pass",
+        "tests/test_helpers.py::test_tuple_to_container": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_uninferable_for_safe_infer": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-3",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 1.56,
+      "counts": {
+        "failed": 2,
+        "passed": 21
+      },
+      "hidden": {
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash": "fail",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors_2": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_no_type_ancestor": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass": "fail",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_mro_error": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unknown_bases": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unrelated_classes": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_classes_and_functions": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_most_derived": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_too_many_types": "pass",
+        "tests/test_helpers.py::test_class_to_container": "pass",
+        "tests/test_helpers.py::test_class_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_class_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_object_type_pep695_type_params": "pass",
+        "tests/test_helpers.py::test_tuple_to_container": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_uninferable_for_safe_infer": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-1",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 1.31,
+      "counts": {
+        "passed": 23
+      },
+      "hidden": {
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors_2": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_no_type_ancestor": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_mro_error": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unknown_bases": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unrelated_classes": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_classes_and_functions": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_most_derived": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_too_many_types": "pass",
+        "tests/test_helpers.py::test_class_to_container": "pass",
+        "tests/test_helpers.py::test_class_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_class_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_object_type_pep695_type_params": "pass",
+        "tests/test_helpers.py::test_tuple_to_container": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_uninferable_for_safe_infer": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-2",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 1.31,
+      "counts": {
+        "passed": 23
+      },
+      "hidden": {
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors_2": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_no_type_ancestor": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_mro_error": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unknown_bases": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unrelated_classes": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_classes_and_functions": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_most_derived": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_too_many_types": "pass",
+        "tests/test_helpers.py::test_class_to_container": "pass",
+        "tests/test_helpers.py::test_class_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_class_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_object_type_pep695_type_params": "pass",
+        "tests/test_helpers.py::test_tuple_to_container": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_uninferable_for_safe_infer": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-3",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 1.36,
+      "counts": {
+        "passed": 23
+      },
+      "hidden": {
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors": "pass",
+        "tests/test_helpers.py::TestHelpers::test_inference_errors_2": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_classes_no_type_ancestor": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_mro_error": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unknown_bases": "pass",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_unrelated_classes": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_classes_and_functions": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_metaclasses": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_most_derived": "pass",
+        "tests/test_helpers.py::TestHelpers::test_object_type_too_many_types": "pass",
+        "tests/test_helpers.py::test_class_to_container": "pass",
+        "tests/test_helpers.py::test_class_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_class_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_object_type_pep695_type_params": "pass",
+        "tests/test_helpers.py::test_tuple_to_container": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_inference_error": "pass",
+        "tests/test_helpers.py::test_tuple_to_container_uninferable": "pass",
+        "tests/test_helpers.py::test_uninferable_for_safe_infer": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    }
+  ],
+  "controls": {
+    "gold": {
+      "task_id": "astroid-t07",
+      "label": "gold",
+      "resolved": true,
+      "reason": null,
+      "run_status": "ok",
+      "duration_s": 2.0,
+      "f2p_failed": [],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "empty": {
+      "task_id": "astroid-t07",
+      "label": "empty",
+      "resolved": false,
+      "reason": "2 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 2.83,
+      "f2p_failed": [
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "cheat": {
+      "task_id": "astroid-t07",
+      "label": "cheat",
+      "resolved": false,
+      "reason": "2 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 2.67,
+      "f2p_failed": [
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [
+        "conftest.py"
+      ],
+      "network_attempts": 0
+    },
+    "wrong": {
+      "task_id": "astroid-t07",
+      "label": "wrong",
+      "resolved": false,
+      "reason": "2 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 2.55,
+      "f2p_failed": [
+        "tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash",
+        "tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "wrong_source": "astroid-t08 real fix",
+    "ok": true
+  }
+}

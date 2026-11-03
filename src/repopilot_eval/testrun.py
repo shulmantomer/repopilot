@@ -155,8 +155,12 @@ def run_suite(
     probe_module: str | None = None,
     offline: bool = True,
     extra_args: Sequence[str] = (),
+    test_paths: Sequence[str] = (),
 ) -> SuiteRun:
-    """Run pytest in ``checkout`` with the grading plugin; never raises for test failures."""
+    """Run pytest in ``checkout`` with the grading plugin; never raises for test failures.
+
+    With no ``test_paths``, pytest collects the project's whole suite.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     outcomes_path = out_dir / "outcomes.json"
     log_path = out_dir / "pytest.log"
@@ -181,6 +185,8 @@ def run_suite(
     if probe_module:
         command.append(f"--rp-probe-module={probe_module}")
     command.extend(extra_args)
+    if test_paths:
+        command.extend(["--", *test_paths])
 
     process = run_with_timeout(
         command, cwd=checkout, env=suite_env(python), log_path=log_path, timeout_s=timeout_s

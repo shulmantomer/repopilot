@@ -1,0 +1,19 @@
+diff --git a/astroid/interpreter/objectmodel.py b/astroid/interpreter/objectmodel.py
+index c9ef4bf00a6d14fcece5acb2bf0b8543f22ea990..6ff493c711049d9964a0d56a5fce817c0d1993b9 100644
+--- a/astroid/interpreter/objectmodel.py
++++ b/astroid/interpreter/objectmodel.py
+@@ -744,7 +744,13 @@ class ContextManagerModel(ObjectModel):
+ class BoundMethodModel(FunctionModel):
+     @property
+     def attr___func__(self):
+-        return self._instance._proxied._proxied
++        # Proxy depth varies: an instance method accessed through an instance
++        # proxies another method proxy, a classmethod on its class or a lambda
++        # class attribute proxies the function directly.
++        proxied = self._instance._proxied
++        while isinstance(proxied, bases.UnboundMethod):
++            proxied = proxied._proxied
++        return proxied
+ 
+     @property
+     def attr___self__(self):

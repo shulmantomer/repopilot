@@ -1,0 +1,14 @@
+{
+  "code": "import astroid\n\nnode = astroid.extract_node(\"items[1:5]\")\nprint(node.slice.qname())\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 1,
+    "output": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"<run>\\repro.py\", line 4, in <module>\n    print(node.slice.qname())\n          ^^^^^^^^^^^^^^^^\nAttributeError: 'Slice' object has no attribute 'qname'. Did you mean: 'frame'?"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "builtins.slice"
+  },
+  "differs": true
+}

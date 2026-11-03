@@ -1,0 +1,34 @@
+schema_version: 1
+id: astroid-t17
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: b83f3873a518f5d9426622d50c84c2aabd2c8eeb
+  fix: 27314d058aa503181b0bc53baf0ca0e2af66da57
+  fix_subject: Fix RecursionError on live containers that contain themselves (#3348)
+source_issue: null
+files:
+  test:
+  - tests/test_nodes.py
+  - tests/test_raw_building.py
+  source:
+  - astroid/nodes/node_classes.py
+  ignored:
+  - doc/whatsnew/fragments/10459.bugfix
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_nodes.py::ConstNodeTest::test_self_referencing_containers
+- tests/test_raw_building.py::RawBuildingTC::test_module_object_with_self_referencing_containers
+pass_to_pass:
+  file: p2p.txt
+  count: 230
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t02
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 9d437b7369a327c2069bc9909d336ebf94454b5a
+  fix: 24027e6062254955be73e5701cacaa7f6e8d31a2
+  fix_subject: Avoid enum transform crash for extension classes (#3163)
+source_issue: null
+files:
+  test:
+  - tests/brain/test_enum.py
+  source:
+  - astroid/brain/brain_namedtuple_enum.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/brain/test_enum.py::EnumBrainTest::test_enum_predicate_does_not_raise_for_extension_class
+pass_to_pass:
+  file: p2p.txt
+  count: 32
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

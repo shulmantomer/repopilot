@@ -1,0 +1,14 @@
+{
+  "code": "import astroid\n\nnode = astroid.extract_node(\"\"\"\ndef configure(kind=type):\n    def with_metaclass(kind, *parents):\n        return kind\n\n    class Service:\n        @with_metaclass\n        def run(self):  #@\n            pass\n\"\"\")\nprint(node.type)\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 1,
+    "output": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"<run>\\repro.py\", line 13, in <module>\n    print(node.type)\n          ^^^^^^^^^\n  File \"~\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\functools.py\", line 998, in __get__\n    val = self.func(instance)\n          ^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\scoped_nodes\\scoped_nodes.py\", line 1369, in type\n    _type = _infer_decorator_callchain(inferred)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\scoped_nodes\\scoped_nodes.py\", line 854, in _infer_decorator_callchain\n    result = next(node.infer_call_result(node.parent), None)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\scoped_nodes\\scoped_nodes.py\", line 1617, in infer_call_result\n    class_bases = [_infer_last(x, context) for x in caller.args[1:]]\n                                                    ~~~~~~~~~~~^^^^\nTypeError: 'Arguments' object is not subscriptable"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "method"
+  },
+  "differs": true
+}

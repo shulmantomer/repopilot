@@ -1,0 +1,14 @@
+{
+  "code": "import astroid\n\nnode = astroid.extract_node(\"\"\"\nfrom enum import Enum\nEnum(\"Color\", b\"RED GREEN\")  #@\n\"\"\")\nprint(next(node.infer()))\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 1,
+    "output": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"<run>\\repro.py\", line 7, in <module>\n    print(next(node.infer()))\n          ^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\node_ng.py\", line 140, in infer\n    for result in self._explicit_inference(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\inference_tip.py\", line 67, in inner\n    raise e from None\n  File \"<checkout>\\astroid\\inference_tip.py\", line 64, in inner\n    result = _cache[func, node, context] = list(func(node, context))\n                                                ^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\brain\\brain_namedtuple_enum.py\", line 366, in infer_enum\n    class_node = infer_func_form(\n                 ^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\brain\\brain_namedtuple_enum.py\", line 94, in infer_func_form\n    attributes: list[str] = names.value.replace(\",\", \" \").split()\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: a bytes-like object is required, not 'str'"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "Uninferable"
+  },
+  "differs": true
+}

@@ -1,0 +1,35 @@
+schema_version: 1
+id: astroid-t06
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 331e9d925f159fee4acec5e46180a7c6265a5674
+  fix: 5952c15802a041ab59ad29155734bd1accec55d7
+  fix_subject: Fix crash on non-name assignment targets in typing.NamedTuple body
+source_issue: null
+files:
+  test:
+  - tests/brain/test_brain.py
+  source:
+  - astroid/brain/brain_namedtuple_enum.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/brain/test_brain.py::TypingBrain::test_namedtuple_class_form_assignment_targets
+pass_to_pass:
+  file: p2p.txt
+  count: 147
+issue:
+  file: issue.md
+  specified: null
+  acknowledged:
+  - finding: hidden-test-line:from typing import NamedTuple
+    reason: The standard import any reproduction of a class-form NamedTuple needs; it says nothing about
+      the fix.
+  reviewed_by: null
+  reviewed_on: null

@@ -1,0 +1,24 @@
+diff --git a/astroid/brain/brain_namedtuple_enum.py b/astroid/brain/brain_namedtuple_enum.py
+index f8fce6f4874731dc5ae8a476e1efd49218d051c8..5e7813426dc14b41c818dc490e623d9ef0eaa1d7 100644
+--- a/astroid/brain/brain_namedtuple_enum.py
++++ b/astroid/brain/brain_namedtuple_enum.py
+@@ -16,6 +16,7 @@ from astroid import arguments, bases, nodes, util
+ from astroid.builder import AstroidBuilder, _extract_single_node, extract_node
+ from astroid.context import InferenceContext
+ from astroid.exceptions import (
++    AstroidError,
+     AstroidTypeError,
+     AstroidValueError,
+     InferenceError,
+@@ -654,7 +655,10 @@ def _get_namedtuple_fields(node: nodes.Call) -> str:
+ 
+ def _is_enum_subclass(cls: nodes.ClassDef) -> bool:
+     """Return whether cls is a subclass of an Enum."""
+-    return cls.is_subtype_of("enum.Enum")
++    try:
++        return cls.is_subtype_of("enum.Enum")
++    except AstroidError:
++        return False
+ 
+ 
+ def register(manager: AstroidManager) -> None:

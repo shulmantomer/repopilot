@@ -31,6 +31,26 @@ class RepoSpec:
     protected_patterns: tuple[str, ...] = ("pytest.ini", "tox.ini", "conftest.py", "*/conftest.py")
     # Extra arguments for every graded test run, after the project's own pytest configuration.
     pytest_args: tuple[str, ...] = ()
+    # "suite" runs the whole test suite; "hidden_files" runs only the task's hidden test files,
+    # for repositories whose full suite is too slow to run 6 times per task (eval v2).
+    test_scope: Literal["suite", "hidden_files"] = "suite"
+    timeout_s: float = 60.0
+    requirements: str = ""  # the grader's and agent's pins; "": eval/envs/<name>-requirements.txt
+    agent_venv: str = ".venv-agent"
+    workspace_package: str = ""  # the kit smoke test's citation check; "" means "<probe_module>/"
+    patch_excludes: tuple[str, ...] = (".coverage",)  # PROTOCOL v1, section 6, step 3
+
+    @property
+    def requirements_path(self) -> str:
+        return self.requirements or f"eval/envs/{self.name}-requirements.txt"
+
+    @property
+    def package_prefix(self) -> str:
+        return self.workspace_package or f"{self.probe_module}/"
+
+    def test_paths(self, hidden_test_files: list[str]) -> tuple[str, ...]:
+        """The pytest path arguments of a graded run: none (the whole suite) or the hidden files."""
+        return tuple(hidden_test_files) if self.test_scope == "hidden_files" else ()
 
 
 NETADDR = RepoSpec(

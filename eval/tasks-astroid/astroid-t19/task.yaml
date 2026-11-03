@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t19
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 3621e69fe87490690cbae48716df99758cb17478
+  fix: 72b26ab0b0ebba4388622b5479816f372a0a3b4e
+  fix_subject: Fix crash inferring a with_metaclass call from a function caller (#3338)
+source_issue: null
+files:
+  test:
+  - tests/test_inference.py
+  source:
+  - astroid/nodes/scoped_nodes/scoped_nodes.py
+  ignored:
+  - doc/whatsnew/fragments/3336.bugfix
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_inference.py::InferenceTest::test_infer_call_result_with_metaclass_function_caller
+pass_to_pass:
+  file: p2p.txt
+  count: 502
+issue:
+  file: issue.md
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

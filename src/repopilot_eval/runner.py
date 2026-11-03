@@ -62,7 +62,6 @@ uncommitted.
 CLAUDE_VERSION = "2.1.283 (Claude Code)"  # pinned (ADR-016)
 MAX_TURNS = 50
 WALL_CLOCK_S = 900.0  # 15 minutes; the process tree is killed at the limit
-PATCH_EXCLUDES = (".coverage",)  # PROTOCOL v1, section 6, step 3
 
 
 class VersionMismatch(RuntimeError):
@@ -252,9 +251,15 @@ def reaudit(
 
 def finish(config: EvalConfig, runset_name: str, prepared: Prepared, run: ClaudeRun) -> dict:
     task, ws, logs, arm = prepared.task, prepared.ws, prepared.logs, prepared.arm
-    patch = capture_diff(ws, task.base_sha, exclude=PATCH_EXCLUDES)
+    patch = capture_diff(ws, task.base_sha, exclude=config.spec.patch_excludes)
     (logs / "patch.diff").write_bytes(patch)
-    grading = EvalSettings(config.mirror, config.grade_python, config.root / ".work", config.root)
+    grading = EvalSettings(
+        config.mirror,
+        config.grade_python,
+        config.root / ".work",
+        config.root,
+        config.spec.timeout_s,
+    )
     label = f"{runset_name}-{arm}-{prepared.attempt}"
     grade = grade_patch(prepared.task_dir, patch, grading, config.spec, label=label)
     lines = _read(logs / "stream.jsonl").splitlines()

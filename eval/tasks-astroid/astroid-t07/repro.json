@@ -1,0 +1,14 @@
+{
+  "code": "import astroid\n\nnode = astroid.extract_node(\"\"\"\nclass Plugin(metaclass=print):\n    pass\n\nPlugin | None  #@\n\"\"\")\nprint(next(node.infer()))\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 1,
+    "output": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"<run>\\repro.py\", line 9, in <module>\n    print(next(node.infer()))\n          ^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\node_ng.py\", line 160, in infer\n    for i, result in enumerate(self._infer(context=context)):\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\decorators.py\", line 62, in inner\n    yield next(generator)\n          ^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\decorators.py\", line 42, in wrapped\n    for res in _func(node, context):\n               ^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\_base_nodes.py\", line 367, in _filter_operation_errors\n    for result in infer_callable(context):\n                  ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\node_classes.py\", line 1558, in _infer_binop\n    yield from self._infer_binary_operation(\n  File \"<checkout>\\astroid\\nodes\\_base_nodes.py\", line 678, in _infer_binary_operation\n    methods = flow_factory(\n              ^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\_base_nodes.py\", line 626, in _get_binop_flow\n    elif helpers.is_subtype(left_type, right_type):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\helpers.py\", line 221, in is_subtype\n    return _type_check(type1=type2, type2=type1)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\helpers.py\", line 209, in _type_check\n    if not all(map(has_known_bases, (type1, type2))):\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\helpers.py\", line 194, in has_known_bases\n    for base in klass.bases:\n                ^^^^^^^^^^^\nAttributeError: 'FunctionDef' object has no attribute 'bases'"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "Uninferable"
+  },
+  "differs": true
+}

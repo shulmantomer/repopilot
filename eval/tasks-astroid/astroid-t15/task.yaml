@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t15
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: ac2be15571c09e9eae9053599dd8e9ec72a2fa52
+  fix: 09c3282b92bfc2617ccbe93114f802d76981a642
+  fix_subject: Fix crash inferring class subscription with uninferable __class_getitem__ (#3315)
+source_issue: null
+files:
+  test:
+  - tests/test_inference.py
+  source:
+  - astroid/nodes/scoped_nodes/scoped_nodes.py
+  ignored:
+  - doc/whatsnew/fragments/3312.bugfix
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_inference.py::InferenceTest::test_getitem_with_uninferable_class_getitem
+pass_to_pass:
+  file: p2p.txt
+  count: 483
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

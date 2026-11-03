@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-d01
+split: dev
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 0053ffc6699afe1c04456cebdbb002005fec3a49
+  fix: cf34ca737e4391bf803e769e406b0c7faa900707
+  fix_subject: 'fix: add qname method to Slice node class (#3137)'
+source_issue: null
+files:
+  test:
+  - tests/test_nodes.py
+  source:
+  - astroid/nodes/node_classes.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_nodes.py::test_slice_qname
+pass_to_pass:
+  file: p2p.txt
+  count: 203
+issue:
+  file: issue.md
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

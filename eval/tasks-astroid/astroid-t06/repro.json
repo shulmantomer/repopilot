@@ -1,0 +1,14 @@
+{
+  "code": "import astroid\n\nnode = astroid.extract_node(\"\"\"\nfrom typing import NamedTuple\n\nclass Pair(NamedTuple):\n    left, right = 1, 2\n\nPair()  #@\n\"\"\")\nprint(next(node.infer()))\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 1,
+    "output": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"<run>\\repro.py\", line 11, in <module>\n    print(next(node.infer()))\n          ^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\node_ng.py\", line 160, in infer\n    for i, result in enumerate(self._infer(context=context)):\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\decorators.py\", line 79, in inner\n    yield next(generator)\n          ^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\decorators.py\", line 42, in wrapped\n    for res in _func(node, context):\n               ^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\node_classes.py\", line 1763, in _infer\n    for callee in self.func.infer(context):\n                  ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\node_ng.py\", line 160, in infer\n    for i, result in enumerate(self._infer(context=context)):\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\decorators.py\", line 79, in inner\n    yield next(generator)\n          ^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\decorators.py\", line 42, in wrapped\n    for res in _func(node, context):\n               ^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\bases.py\", line 185, in _infer_stmts\n    for inf in stmt.infer(context=context):\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\node_ng.py\", line 140, in infer\n    for result in self._explicit_inference(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\inference_tip.py\", line 67, in inner\n    raise e from None\n  File \"<checkout>\\astroid\\inference_tip.py\", line 64, in inner\n    result = _cache[func, node, context] = list(func(node, context))\n                                                ^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\brain\\brain_namedtuple_enum.py\", line 575, in infer_typing_namedtuple_class\n    generated_class_node.locals[attr] = class_node.locals[attr]\n                                        ~~~~~~~~~~~~~~~~~^^^^^^\nKeyError: 'tuple'"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "Instance of __astroid_synthetic.Pair"
+  },
+  "differs": true
+}

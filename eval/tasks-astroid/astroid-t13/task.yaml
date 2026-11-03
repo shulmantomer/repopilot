@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t13
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 36aee9b5385e85792826c76a0743e5373c06d3e8
+  fix: 51eb16ac43d099ae9db3280ed1e2485cd0a3a7bb
+  fix_subject: Fix AttributeError when PEP 695 type parameter is named __slots__ (#3269)
+source_issue: null
+files:
+  test:
+  - tests/test_scoped_nodes.py
+  source:
+  - astroid/nodes/scoped_nodes/scoped_nodes.py
+  ignored:
+  - doc/whatsnew/fragments/3258.bugfix
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_scoped_nodes.py::ClassNodeTest::test_slots_pep695_type_param_named_slots
+pass_to_pass:
+  file: p2p.txt
+  count: 193
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

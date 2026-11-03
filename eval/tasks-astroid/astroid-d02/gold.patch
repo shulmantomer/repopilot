@@ -1,0 +1,21 @@
+diff --git a/astroid/protocols.py b/astroid/protocols.py
+index 4320f79ef3ffe123e9d616257c3b422e27836cc1..d4f4aebacc4732ddd8a73d557af19e7cf894cfa1 100644
+--- a/astroid/protocols.py
++++ b/astroid/protocols.py
+@@ -867,9 +867,15 @@ def starred_assigned_stmts(  # noqa: C901
+         last_element_index, last_element_length = lookups[-1]
+         is_starred_last = last_element_index == (last_element_length - 1)
+ 
++        # The elements after the starred one are counted back from the end of the
++        # iterable, whose length is unrelated to the target's.
+         lookup_slice = slice(
+             last_element_index,
+-            None if is_starred_last else (last_element_length - last_element_index),
++            (
++                None
++                if is_starred_last
++                else -(last_element_length - last_element_index - 1)
++            ),
+         )
+         last_lookup = lookup_slice
+ 

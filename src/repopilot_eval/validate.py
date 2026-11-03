@@ -205,6 +205,7 @@ def validate_task(
                 timeout_s=settings.timeout_s,
                 probe_module=spec.probe_module,
                 extra_args=spec.pytest_args,
+                test_paths=spec.test_paths(hidden),
             )
             result.runs.append(_record(name, run, hidden))
             result.stopped_at = name
@@ -317,6 +318,7 @@ def _grade_in(
         timeout_s=settings.timeout_s,
         probe_module=spec.probe_module,
         extra_args=spec.pytest_args,
+        test_paths=spec.test_paths(task.test_files),
     )
     decision = decide(
         run.status,

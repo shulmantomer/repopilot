@@ -1,0 +1,33 @@
+schema_version: 1
+id: astroid-t16
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 09c3282b92bfc2617ccbe93114f802d76981a642
+  fix: 858076172fa060205a2ab61cfd37bbfdb4ce2c7a
+  fix_subject: Fix crash when inferring Class.__bases__ without a parent (#3319)
+source_issue: null
+files:
+  test:
+  - tests/test_object_model.py
+  source:
+  - astroid/interpreter/objectmodel.py
+  ignored:
+  - doc/whatsnew/fragments/11491.bugfix
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_object_model.py::ClassModelTest::test_class_bases_has_module_root
+- tests/test_object_model.py::ClassModelTest::test_class_model
+pass_to_pass:
+  file: p2p.txt
+  count: 55
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

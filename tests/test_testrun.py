@@ -75,6 +75,21 @@ def wait_until_dead(pid: int, seconds: float) -> bool:
     return not pid_alive(pid)
 
 
+def test_test_paths_limit_the_run_to_those_files(tmp_path):
+    root = make_project(
+        tmp_path / "proj",
+        {
+            "pytest.ini": "[pytest]\n",
+            "test_a.py": "def test_a():\n    pass\n",
+            "test_b.py": "def test_b():\n    assert False\n",
+        },
+    )
+
+    run = run_suite(root, PYTHON, tmp_path / "out", timeout_s=60, test_paths=["test_a.py"])
+
+    assert run.tests == {"test_a.py::test_a": "passed"}
+
+
 def test_pid_alive_sees_a_running_process_and_its_end():
     # Guards the tree-kill test below against passing vacuously.
     proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])

@@ -1,0 +1,20 @@
+diff --git a/tests/brain/test_enum.py b/tests/brain/test_enum.py
+index 1c14d882881c25b42b6865c5c0f9253c97dffeb8..6c5193dc69a76f88c712f11b707e36fec0da81cf 100644
+--- a/tests/brain/test_enum.py
++++ b/tests/brain/test_enum.py
+@@ -195,6 +195,15 @@ class EnumBrainTest(unittest.TestCase):
+         # Inference must not raise ``TypeError``; it falls back to default.
+         assert next(node.infer()) is util.Uninferable
+ 
++    def test_enum_func_form_non_string_class_name_no_crash(self) -> None:
++        """A functional Enum with a non-string class name is invalid."""
++        node = builder.extract_node("""
++        from enum import Enum
++        Enum(1, "")  #@
++        """)
++        # Inference must not create a class with a non-string name.
++        assert next(node.infer()) is util.Uninferable
++
+     def test_enum_func_form_bytes_field_names_no_crash(self) -> None:
+         """A functional Enum whose field names are bytes is invalid.
+ 

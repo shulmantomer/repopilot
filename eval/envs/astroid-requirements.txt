@@ -1,0 +1,32 @@
+# Test environment for the astroid tasks (eval v2): astroid's own `test` dependency group from
+# pyproject.toml at HEAD (2026-11-03), resolved for Python 3.12 on Windows and pinned. numpy is
+# in that group only for Python < 3.12, so it is not installed.
+# astroid itself is deliberately NOT installed: the grader must import it from the task
+# checkout, and checks that it did.
+#
+#   py -3.12 -m venv .venv-astroid
+#   .venv-astroid\Scripts\python.exe -m pip install -r eval\envs\astroid-requirements.txt
+ast_serialize==0.13.1
+attrs==26.1.0
+colorama==0.4.6
+coverage==7.17.1
+iniconfig==2.3.1
+librt==0.16.0
+mypy==2.4.1
+mypy_extensions==1.2.0
+packaging==26.3
+pathspec==1.1.1
+pluggy==1.7.0
+Pygments==2.21.0
+PyQt6==6.12.0
+PyQt6-Qt6==6.12.0
+PyQt6_sip==13.13.0
+pytest==9.2.0
+pytest-cov==7.1.0
+python-dateutil==4.0.0
+regex==2026.9.29
+setuptools==81.0.0
+six==1.17.0
+typing_extensions==4.16.0
+tzdata==2026.6
+urllib3==1.26.20

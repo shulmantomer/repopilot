@@ -1,0 +1,30 @@
+schema_version: 1
+id: astroid-t01
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 2beb35bfdedc6d421d8cddb2086354d4045dc5de
+  fix: 687729cbf148c0e54d0287e974df623026606178
+  fix_subject: Fix regex.Pattern and regex.Match subscriptable inference (#3174)
+source_issue: null
+files:
+  test:
+  - tests/brain/test_regex.py
+  source:
+  - astroid/brain/brain_regex.py
+  ignored: []
+validation:
+  status: invalid
+  reason: the fix only deletes tests
+fail_to_pass: []
+pass_to_pass:
+  file: p2p.txt
+  count: 0
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

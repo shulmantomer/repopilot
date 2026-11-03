@@ -24,8 +24,6 @@ import yaml
 
 from repopilot_eval import analysis, charts, kitsmoke, qasmoke, smoke, writeup
 from repopilot_eval.agentenv import (
-    AGENT_VENV,
-    REQUIREMENTS,
     agent_env_problems,
     create_agent_env,
     git_layout,
@@ -100,13 +98,28 @@ def _under(root: Path, path: Path) -> Path:
 def load_candidates(path: Path, root: Path) -> Candidates:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     repo = data["repo"]
+    optional = {
+        key: (tuple(repo[key]) if isinstance(repo[key], list) else repo[key])
+        for key in (
+            "pytest_args",
+            "test_scope",
+            "timeout_s",
+            "requirements",
+            "agent_venv",
+            "workspace_package",
+            "patch_excludes",
+        )
+        if key in repo
+    }
+    if optional.get("test_scope", "suite") not in ("suite", "hidden_files"):
+        raise ValueError(f"{path}: test_scope must be suite or hidden_files")
     spec = RepoSpec(
         name=repo["name"],
         url=repo["url"],
         test_prefixes=tuple(repo["test_prefixes"]),
         source_prefixes=tuple(repo["source_prefixes"]),
         probe_module=repo["probe_module"],
-        pytest_args=tuple(repo.get("pytest_args", ())),
+        **optional,
     )
     return Candidates(spec, _under(root, Path(repo["mirror"])), list(data["tasks"]))
 
@@ -129,7 +142,8 @@ def _settings(args, root: Path, cands: Candidates) -> EvalSettings:
     python = args.python or default_python(root, cands.spec.name)
     if not python.exists():
         raise FileNotFoundError(f"test environment interpreter not found: {python}")
-    return EvalSettings(cands.mirror, python, _under(root, args.work_dir), root, args.timeout)
+    timeout = args.timeout if args.timeout is not None else cands.spec.timeout_s
+    return EvalSettings(cands.mirror, python, _under(root, args.work_dir), root, timeout)
 
 
 def cmd_build(args, root: Path, cands: Candidates) -> int:
@@ -392,21 +406,21 @@ def cmd_kit_lint(args, root: Path, cands: Candidates) -> int:
     return 1 if problems else 0
 
 
-def _agent_env_report(root: Path) -> tuple[dict, list[str]]:
-    info = inspect_python(venv_python(root / AGENT_VENV))
-    pytest_pin = pinned_version(root / REQUIREMENTS, "pytest")
+def _agent_env_report(root: Path, spec: RepoSpec) -> tuple[dict, list[str]]:
+    info = inspect_python(venv_python(root / spec.agent_venv))
+    pytest_pin = pinned_version(root / spec.requirements_path, "pytest")
     return info, agent_env_problems(info, python_version="3.12", pytest_version=pytest_pin)
 
 
 def cmd_agent_env(args, root: Path, cands: Candidates) -> int:
-    venv = root / AGENT_VENV
+    venv = root / cands.spec.agent_venv
     if args.create:
         # The project's rule: virtual environments are created with `py -3.12` on Windows.
         base = ["py", "-3.12"] if os.name == "nt" and shutil.which("py") else [sys.executable]
-        create_agent_env(venv, root / REQUIREMENTS, base)
+        create_agent_env(venv, root / cands.spec.requirements_path, base)
     elif not venv_python(venv).exists():
         raise FileNotFoundError(f"{venv} doesn't exist; create it with `agent-env --create`")
-    info, problems = _agent_env_report(root)
+    info, problems = _agent_env_report(root, cands.spec)
     print(json.dumps({key: info[key] for key in ("version", "pytest", "pip", "guard")}, indent=2))
     for problem in problems:
         print(f"problem: {problem}")
@@ -420,17 +434,18 @@ def cmd_smoke(args, root: Path, cands: Candidates) -> int:
     claude, git = shutil.which("claude"), shutil.which("git")
     if not claude or not git:
         raise FileNotFoundError("claude and git must both be on PATH")
-    if not venv_python(root / AGENT_VENV).exists():
-        raise FileNotFoundError(f"{AGENT_VENV} doesn't exist; create it with `agent-env --create`")
-    info, problems = _agent_env_report(root)
+    agent_venv = cands.spec.agent_venv
+    if not venv_python(root / agent_venv).exists():
+        raise FileNotFoundError(f"{agent_venv} doesn't exist; create it with `agent-env --create`")
+    info, problems = _agent_env_report(root, cands.spec)
     if problems:
-        raise ValueError(f"{AGENT_VENV} isn't ready: " + "; ".join(problems))
+        raise ValueError(f"{agent_venv} isn't ready: " + "; ".join(problems))
     task = load_task(_under(root, args.tasks_dir) / args.task)
     setup = smoke.SmokeSetup(
         root=root,
         claude=Path(claude),
         git=git_layout(Path(git)),
-        agent_python=venv_python(root / AGENT_VENV),
+        agent_python=venv_python(root / cands.spec.agent_venv),
         repo_python=Path(sys.executable),
         mirror=cands.mirror,
         base_sha=task.base_sha,
@@ -484,15 +499,15 @@ def cmd_kit_smoke(args, root: Path, cands: Candidates) -> int:
     claude, git = shutil.which("claude"), shutil.which("git")
     if not claude or not git:
         raise FileNotFoundError("claude and git must both be on PATH")
-    _info, problems = _agent_env_report(root)
+    _info, problems = _agent_env_report(root, cands.spec)
     if problems:
-        raise ValueError(f"{AGENT_VENV} isn't ready: " + "; ".join(problems))
+        raise ValueError(f"{cands.spec.agent_venv} isn't ready: " + "; ".join(problems))
     task = load_task(_under(root, args.tasks_dir) / args.task)
     setup = smoke.SmokeSetup(
         root=root,
         claude=Path(claude),
         git=git_layout(Path(git)),
-        agent_python=venv_python(root / AGENT_VENV),
+        agent_python=venv_python(root / cands.spec.agent_venv),
         repo_python=Path(sys.executable),
         mirror=cands.mirror,
         base_sha=task.base_sha,
@@ -511,7 +526,11 @@ def cmd_kit_smoke(args, root: Path, cands: Candidates) -> int:
         return 1
     if args.reevaluate:
         report = kitsmoke.evaluate_run(
-            setup, work / args.reevaluate, args.reevaluate, task_id=args.task
+            setup,
+            work / args.reevaluate,
+            args.reevaluate,
+            task_id=args.task,
+            package=cands.spec.package_prefix,
         )
         return _print_kit_smoke_report(root, report)
     run_id = smoke.new_run_id()
@@ -529,7 +548,9 @@ def cmd_kit_smoke(args, root: Path, cands: Candidates) -> int:
     print(f"{run_id}: running ({route.name} route)", flush=True)
     record = kitsmoke.run_session(setup, work / run_id, route)
     print(f"{run_id}: exit {record['exit_code']}, {record['duration_s']} s", flush=True)
-    report = kitsmoke.evaluate_run(setup, work / run_id, run_id, task_id=args.task)
+    report = kitsmoke.evaluate_run(
+        setup, work / run_id, run_id, task_id=args.task, package=cands.spec.package_prefix
+    )
     return _print_kit_smoke_report(root, report)
 
 
@@ -613,9 +634,9 @@ def _eval_config(root: Path, cands: Candidates, args, model: str) -> EvalConfig:
     claude, git = shutil.which("claude"), shutil.which("git")
     if not claude or not git:
         raise FileNotFoundError("claude and git must both be on PATH")
-    _info, problems = _agent_env_report(root)
+    _info, problems = _agent_env_report(root, cands.spec)
     if problems:
-        raise ValueError(f"{AGENT_VENV} isn't ready: " + "; ".join(problems))
+        raise ValueError(f"{cands.spec.agent_venv} isn't ready: " + "; ".join(problems))
     grade_python = default_python(root, cands.spec.name)
     if not grade_python.exists():
         raise FileNotFoundError(f"the grader's environment is missing: {grade_python}")
@@ -623,7 +644,7 @@ def _eval_config(root: Path, cands: Candidates, args, model: str) -> EvalConfig:
         root=root,
         claude_command=(claude,),
         git=git_layout(Path(git)),
-        agent_python=venv_python(root / AGENT_VENV),
+        agent_python=venv_python(root / cands.spec.agent_venv),
         repo_python=Path(sys.executable),
         grade_python=grade_python,
         mirror=cands.mirror,
@@ -986,7 +1007,9 @@ def build_parser() -> argparse.ArgumentParser:
             "--python", type=Path, help="test environment interpreter (default: .venv-<repo>)"
         )
         sub.add_argument(
-            "--timeout", type=float, default=DEFAULT_TIMEOUT_S, help="hard limit per test run, s"
+            "--timeout",
+            type=float,
+            help=f"hard limit per test run, s (default: the repo's, else {DEFAULT_TIMEOUT_S:g})",
         )
     validate = commands.choices["validate"]
     validate.add_argument("--only", nargs="+", metavar="TASK_ID")
@@ -1073,7 +1096,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     kit_smoke = commands.add_parser("kit-smoke", help="the kit smoke test (one agent run)")
-    kit_smoke.add_argument("--task", default="netaddr-d01", help="dev task whose base to use")
+    kit_smoke.add_argument("--task", required=True, help="dev task whose base to use")
     kit_smoke.add_argument("--model", default="claude-haiku-5-5")
     kit_smoke.add_argument("--max-turns", type=int, default=20)
     kit_smoke.add_argument("--timeout", type=float, default=300.0, help="wall clock, s")
@@ -1107,15 +1130,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     agent_env = commands.add_parser(
-        "agent-env", help="check (or --create) the agent's Python environment, .venv-agent"
+        "agent-env", help="check (or --create) the agent's Python environment (agent_venv)"
     )
-    agent_env.add_argument("--create", action="store_true", help="build .venv-agent first")
+    agent_env.add_argument("--create", action="store_true", help="build the environment first")
 
     smoke_cmd = commands.add_parser("smoke", help="the isolation smoke test (agent runs)")
     smoke_cmd.add_argument(
         "--sessions", nargs="+", default=list(smoke.SESSIONS), choices=list(smoke.SESSIONS)
     )
-    smoke_cmd.add_argument("--task", default="netaddr-d01", help="dev task whose base to use")
+    smoke_cmd.add_argument("--task", required=True, help="dev task whose base to use")
     smoke_cmd.add_argument("--model", default="claude-haiku-5-5")
     smoke_cmd.add_argument("--max-turns", type=int, default=20)
     smoke_cmd.add_argument("--timeout", type=float, default=300.0, help="wall clock per session, s")

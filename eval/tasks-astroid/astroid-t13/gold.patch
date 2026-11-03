@@ -1,0 +1,13 @@
+diff --git a/astroid/nodes/scoped_nodes/scoped_nodes.py b/astroid/nodes/scoped_nodes/scoped_nodes.py
+index 7a2b377b58522a4b104a6430703a9e6b393fcd89..f82cdc42a68b4c5273f94d624351d16f457758ce 100644
+--- a/astroid/nodes/scoped_nodes/scoped_nodes.py
++++ b/astroid/nodes/scoped_nodes/scoped_nodes.py
+@@ -2761,6 +2761,8 @@ class ClassDef(
+             return None
+         for slots in slots_attributes:
+             # check if __slots__ is a valid type
++            if not hasattr(slots, "getattr"):
++                continue
+             for meth in ITER_METHODS:
+                 try:
+                     slots.getattr(meth)

@@ -600,3 +600,40 @@ consequences. A superseded record stays in place and is marked as such.
     was.
   - Round 1 resolved 17 of 18 runs. At that ceiling, H1's test will likely stay inconclusive;
     measuring H1 needs more bugs, and harder ones (the next plan).
+
+## ADR-020: Eval v2, a size ladder of larger repositories, one repository at a time
+- **Date:** 2026-11-03
+- **Status:** Accepted. Tomer chose the repos, the budget and the order on 2026-11-03
+  (`docs/plans/10-eval-v2-size-ladder.md`).
+- **Context:**
+  - netaddr has about 7k source lines. In a repo that small, grep and reading files are enough,
+    so the PoC can't say whether the kit helps where it is meant to: in large codebases.
+  - The model under test, `claude-haiku-5-5`, has a June 2026 training data cutoff (Anthropic's
+    models overview, checked 2026-11-03). Fixes from before then may be in its training data.
+- **Decision:**
+  - **Repos, by source lines at HEAD:** astroid (31k), mypy (116k), sympy (528k), with netaddr
+    (7k) as the smallest rung.
+    - **sphinx was dropped:** it has only 2 fixes with tests since 2026-07-01.
+    - **mypy over sqlalchemy and pylint:** it sits evenly between astroid and sympy.
+  - **Tasks come only from fixes authored on or after 2026-07-01,** which also keeps them out of
+    SWE-bench.
+  - **Budget:** 6 test tasks per repo, 2 arms and 3 rounds, so 36 runs per repo, 108 in all.
+    - Each repo's test tasks are drawn from its valid test pool with a fixed seed, so the six
+      aren't hand-picked.
+  - **One repo at a time:** astroid end to end (tasks, runs, results), then mypy, then sympy.
+    - `eval/PROTOCOL-v2.md` fixes the hypotheses and the analysis for all three before any
+      astroid run, so astroid's results can't shape the later rounds.
+  - **The harness reads each repo's settings from its own candidates file**
+    (`eval/candidates-<repo>.yaml`), with its own task folder (`eval/tasks-<repo>/`).
+    - The settings: the test scope, the timeout, the requirements, the agent's venv, the patch
+      excludes and the smoke test's package.
+    - netaddr's files stay as frozen; the new keys' defaults are its v1 behaviour.
+  - **Graded runs on large repos collect only the hidden test files** (`test_scope:
+    hidden_files`).
+    - Validation and grading use the same scope, so FAIL_TO_PASS and PASS_TO_PASS stay
+      consistent.
+- **Consequences:**
+  - **PASS_TO_PASS covers only the hidden test files.** A patch that breaks a test elsewhere
+    can still resolve; netaddr's full-suite grading caught that, and the write-up must say so.
+  - **The kit is unchanged for astroid:** its index builds in 3.9 s. Step 3 of the plan is
+    revisited for mypy and sympy.

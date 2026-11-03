@@ -1,0 +1,32 @@
+schema_version: 1
+id: astroid-t09
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 3316637086cdc6c0841448f67cdebff10ee39eaf
+  fix: 1e71c7de1f3ac7d5f1bc92fec0e836b73eeba69e
+  fix_subject: Fix crash on a namedtuple field name that changes under NFKC normalization (#3204)
+source_issue: null
+files:
+  test:
+  - tests/test_regrtest.py
+  source:
+  - astroid/brain/brain_namedtuple_enum.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_regrtest.py::test_regression_infer_namedtuple_nfkc_normalized_fieldname
+pass_to_pass:
+  file: p2p.txt
+  count: 34
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

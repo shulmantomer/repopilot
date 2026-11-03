@@ -1,0 +1,36 @@
+schema_version: 1
+id: astroid-t07
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 5952c15802a041ab59ad29155734bd1accec55d7
+  fix: 8666418153dedaf3600c0009b24c9c4c21129433
+  fix_subject: Fix crash in has_known_bases() for a non-class metaclass
+source_issue: null
+files:
+  test:
+  - tests/test_helpers.py
+  source:
+  - astroid/helpers.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_helpers.py::TestHelpers::test_binop_with_function_metaclass_no_crash
+- tests/test_helpers.py::TestHelpers::test_is_subtype_supertype_function_metaclass
+pass_to_pass:
+  file: p2p.txt
+  count: 21
+issue:
+  file: issue.md
+  specified: null
+  acknowledged:
+  - finding: file-reference:astroid.helpers
+    reason: A hidden test checks is_subtype/is_supertype, public helpers; the issue must name them to
+      specify that behaviour. Spec risk, flagged for review.
+  reviewed_by: null
+  reviewed_on: null

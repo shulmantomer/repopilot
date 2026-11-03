@@ -1,0 +1,14 @@
+diff --git a/astroid/nodes/scoped_nodes/scoped_nodes.py b/astroid/nodes/scoped_nodes/scoped_nodes.py
+index f82cdc42a68b4c5273f94d624351d16f457758ce..d37401b357e2c2a9f7f3fdedef0f36c5f6d33563 100644
+--- a/astroid/nodes/scoped_nodes/scoped_nodes.py
++++ b/astroid/nodes/scoped_nodes/scoped_nodes.py
+@@ -2624,6 +2624,9 @@ class ClassDef(
+ 
+         method = methods[0]
+ 
++        if isinstance(method, util.UninferableBase):
++            return util.Uninferable
++
+         # Create a new callcontext for providing index as an argument.
+         new_context = bind_context_to_node(context, self)
+         new_context.callcontext = CallContext(args=[index], callee=method)

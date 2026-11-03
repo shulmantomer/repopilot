@@ -1,0 +1,14 @@
+{
+  "code": "import astroid\n\nnode = astroid.extract_node(\"\"\"\nclass Shape:\n    def area(self):\n        return 0\n\n    @classmethod\n    def create(cls):\n        return cls(), \"created\"\n\nclass Canvas:\n    def draw(self):\n        self.shape = Shape.create()[0]\n        self.shape  #@\n\"\"\")\nprint(next(node.infer()))\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "Instance of .Canvas"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "Instance of .Shape"
+  },
+  "differs": true
+}

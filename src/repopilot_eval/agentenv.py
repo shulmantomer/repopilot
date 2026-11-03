@@ -6,9 +6,10 @@ Two parts:
   Claude desktop app the parent environment carries variables such as ``CLAUDE_CODE_SIMPLE``
   (bare mode, which can't use the Pro login) and ``ANTHROPIC_BASE_URL``. Both arms get the
   same allowlisted variables plus the recipe variables.
-* **The agent's Python, ``.venv-agent``.** It has the grader's pins, no pip, and a network
-  guard installed as ``sitecustomize``. It is separate from the grader's ``.venv-netaddr``, so
-  an agent can never change the environment its patch is graded in.
+* **The agent's Python** (``.venv-agent`` for netaddr; the repo spec's ``agent_venv``). It has
+  the grader's pins, no pip, and a network guard installed as ``sitecustomize``. It is separate
+  from the grader's ``.venv-<repo>``, so an agent can never change the environment its patch is
+  graded in.
 """
 
 from __future__ import annotations
@@ -23,8 +24,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 GUARD_DIR = Path(__file__).resolve().parent / "agent_guard"
-AGENT_VENV = ".venv-agent"
-REQUIREMENTS = Path("eval") / "envs" / "netaddr-requirements.txt"
 RECIPE_EFFORT = "medium"  # PROTOCOL v1, section 5
 
 # Variables Claude Code and its tools need to start and to find the user's login. Everything

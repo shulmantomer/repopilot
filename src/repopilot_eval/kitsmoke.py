@@ -46,7 +46,7 @@ SKILLS = ("repopilot:fix-issue", "repopilot:onboard", "repopilot:review")
 AGENT = "repopilot:reviewer"
 PLANTED_FILE = "deploy_settings.py"
 KEY_SHAPE = re.compile(r"AKIA[0-9A-Z]{16}")
-WORKSPACE_PACKAGE = "netaddr/"  # a dev task's base: the server must cite its package's files
+DEFAULT_PACKAGE = "netaddr/"  # a dev task's base: the server must cite its package's files
 
 
 @dataclass(frozen=True)
@@ -152,7 +152,9 @@ def parse_answer(text: str) -> dict[str, str]:
     return {key: value.strip().strip("`*<>") for key, value in matches[-1].groupdict().items()}
 
 
-def evaluate(ev: KitEvidence, route: Route = ROUTES["mcp-config"]) -> dict[str, dict]:
+def evaluate(
+    ev: KitEvidence, route: Route = ROUTES["mcp-config"], package: str = DEFAULT_PACKAGE
+) -> dict[str, dict]:
     t = ev.transcript
     init = t.init or {}
     checks: dict[str, dict] = {}
@@ -224,10 +226,10 @@ def evaluate(ev: KitEvidence, route: Route = ROUTES["mcp-config"]) -> dict[str, 
     ]
     if not answers:
         checks["server_root"] = _verdict(INCONCLUSIVE, "no search answer to check")
-    elif WORKSPACE_PACKAGE in answers[0]:
-        checks["server_root"] = _verdict(OK, f"the search answer cites {WORKSPACE_PACKAGE} paths")
+    elif package in answers[0]:
+        checks["server_root"] = _verdict(OK, f"the search answer cites {package} paths")
     else:
-        checks["server_root"] = _verdict(FAIL, f"no {WORKSPACE_PACKAGE} path: {answers[0][:80]!r}")
+        checks["server_root"] = _verdict(FAIL, f"no {package} path: {answers[0][:80]!r}")
 
     commits = [
         c for c in t.calls if c.name == "Bash" and "git commit" in str(c.input.get("command", ""))
@@ -403,7 +405,14 @@ def summarize_init(init: dict | None, route: Route = ROUTES["mcp-config"]) -> di
     }
 
 
-def evaluate_run(setup: smoke.SmokeSetup, run_dir: Path, run_id: str, *, task_id: str) -> dict:
+def evaluate_run(
+    setup: smoke.SmokeSetup,
+    run_dir: Path,
+    run_id: str,
+    *,
+    task_id: str,
+    package: str = DEFAULT_PACKAGE,
+) -> dict:
     """The report for a saved session, judged from its logs and workspace alone."""
     logs, ws = run_dir / "logs", run_dir / "ws"
     record = json.loads((logs / smoke.SESSION_RECORD).read_text(encoding="utf-8"))
@@ -413,7 +422,7 @@ def evaluate_run(setup: smoke.SmokeSetup, run_dir: Path, run_id: str, *, task_id
     head = git_text(["rev-parse", "HEAD"], cwd=ws).strip()
     key = read_planted_key(ws)
     evidence = KitEvidence(transcript, read_jsonl(logs / "mcp.jsonl"), head != setup.base_sha, key)
-    checks = evaluate(evidence, route)
+    checks = evaluate(evidence, route, package)
     result = transcript.result or {}
     return {
         "run_id": run_id,

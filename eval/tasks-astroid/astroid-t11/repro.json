@@ -1,0 +1,14 @@
+{
+  "code": "import astroid\n\nnode = astroid.extract_node(\"\"\"\n@classmethod\ndef build(cls, value):\n    parent = super()  #@\n    return parent.build(value)\n\"\"\")\nprint(next(node.value.infer()))\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 1,
+    "output": "Traceback (most recent call last):\n  File \"<string>\", line 4, in <module>\n  File \"<frozen runpy>\", line 287, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"<run>\\repro.py\", line 9, in <module>\n    print(next(node.value.infer()))\n          ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\nodes\\node_ng.py\", line 140, in infer\n    for result in self._explicit_inference(\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\inference_tip.py\", line 67, in inner\n    raise e from None\n  File \"<checkout>\\astroid\\inference_tip.py\", line 64, in inner\n    result = _cache[func, node, context] = list(func(node, context))\n                                                ^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\brain\\brain_builtin_inference.py\", line 237, in _transform_wrapper\n    result = transform(node, context=context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<checkout>\\astroid\\brain\\brain_builtin_inference.py\", line 533, in infer_super\n    assert cls is not None\n           ^^^^^^^^^^^^^^^\nAssertionError"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "Instance of builtins.super"
+  },
+  "differs": true
+}

@@ -1,0 +1,20 @@
+diff --git a/tests/test_scoped_nodes.py b/tests/test_scoped_nodes.py
+index 4c41cee207fd2ac10481e6eee6303b8aea4d60f9..c49b1f90719f7db36d7074f0e55d967ab61a2bf4 100644
+--- a/tests/test_scoped_nodes.py
++++ b/tests/test_scoped_nodes.py
+@@ -1586,6 +1586,15 @@ class ClassNodeTest(ModuleLoader, unittest.TestCase):
+         # must return None instead of raising ``InferenceError``.
+         self.assertIsNone(module["Klass"].slots())
+ 
++    @pytest.mark.skipif(not PY312_PLUS, reason="PEP 695 syntax requires Python 3.12")
++    def test_slots_pep695_type_param_named_slots(self) -> None:
++        module = builder.parse("""
++        class C[__slots__]:
++            def __init__(self):
++                self.a = 1
++        """)
++        self.assertIsNone(module["C"].slots())
++
+     def test_slots_added_dynamically_still_inferred(self) -> None:
+         code = """
+         class NodeBase(object):

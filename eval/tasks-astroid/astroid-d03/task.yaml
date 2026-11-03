@@ -1,0 +1,33 @@
+schema_version: 1
+id: astroid-d03
+split: dev
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: aa3032a71fa8ffc2c078eaf31552323d7b628cef
+  fix: 574b7f282bb215e562045e2f3274c0ea3667e845
+  fix_subject: Fix crash when inferring `__func__` on a directly proxied bound method (#3165)
+source_issue: null
+files:
+  test:
+  - tests/test_object_model.py
+  source:
+  - astroid/interpreter/objectmodel.py
+  ignored:
+  - ChangeLog
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/test_object_model.py::BoundMethodModelTest::test_bound_method_model_classmethod_on_class
+- tests/test_object_model.py::BoundMethodModelTest::test_bound_method_model_lambda_class_attribute
+pass_to_pass:
+  file: p2p.txt
+  count: 50
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

@@ -1,0 +1,34 @@
+schema_version: 1
+id: astroid-t12
+split: test
+repo:
+  name: astroid
+  url: https://github.com/pylint-dev/astroid
+commits:
+  base: 269c15b20b09fae5ba2b17946304575b9d01be8d
+  fix: d9fef78ec5c7fe5007b5c2f7a8444fecaef7f540
+  fix_subject: Do not crash when an error message contains format placeholders
+source_issue: null
+files:
+  test:
+  - tests/brain/test_named_tuple.py
+  source:
+  - astroid/exceptions.py
+  ignored:
+  - doc/whatsnew/fragments/3199.bugfix
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- tests/brain/test_named_tuple.py::NamedTupleTest::test_attribute_format_placeholder_typename_does_not_crash_inference
+- tests/brain/test_named_tuple.py::NamedTupleTest::test_format_placeholder_typename_does_not_crash_inference
+- tests/brain/test_named_tuple.py::NamedTupleTest::test_missing_format_placeholder_typename_does_not_crash_inference
+pass_to_pass:
+  file: p2p.txt
+  count: 25
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null
