@@ -8,6 +8,8 @@ A test run set may run only when:
 - it is a round the protocols name: round 1 is ``test-haiku``, and a later round must be
   registered in the follow-up (``eval/PROTOCOL-rounds.md``), which must be in force and
   committed before that round runs.
+
+Eval v2's repositories (``eval/PROTOCOL-v2.md``) have their own checks: ``problems_for_v2_runs``.
 """
 
 from __future__ import annotations
@@ -114,5 +116,71 @@ def problems_for_test_runs(
     if run_set != round_run_set(round_number):
         found.append(
             f"round {round_number}'s run set is {round_run_set(round_number)}, not {run_set}"
+        )
+    return found
+
+
+# Eval v2 (eval/PROTOCOL-v2.md): astroid, mypy and sympy, on kit-v1.1.
+V2_FILE = Path("eval") / "PROTOCOL-v2.md"
+V2_MODEL = "claude-haiku-5-5"
+V2_KIT_TAG = "kit-v1.1"
+V2_SEED = 20261104  # the arm-order draw, PROTOCOL-v2 section 5
+V2_ROUNDS = (1, 2, 3)
+
+
+def v2_run_set(repo: str, round_number: int) -> str:
+    return f"{repo}-haiku-r{round_number}"
+
+
+def v2_in_force(text: str | None) -> bool:
+    status = _STATUS.search(text or "")
+    words = status.group(1).lower() if status else ""
+    return "in force" in words and "draft" not in words
+
+
+def problems_for_v2_runs(
+    *,
+    repo: str,
+    protocol_text: str | None,
+    protocol_committed: bool,
+    model: str,
+    tasks: Sequence[str],
+    seed: int,
+    valid_test_tasks: Sequence[str],
+    frozen_problems: Sequence[str] | None,
+    kit_tag_trees: dict[str, str] | None,
+    head_trees: dict[str, str],
+    runset_trees: dict[str, str],
+    run_set: str,
+    round_number: int,
+) -> list[str]:
+    """What stops an eval v2 test run set; ``frozen_problems`` is None when there's no manifest."""
+    found = []
+    if not v2_in_force(protocol_text):
+        found.append(f"{V2_FILE.as_posix()} isn't in force")
+    elif not protocol_committed:
+        found.append(f"{V2_FILE.as_posix()} must be committed, unchanged, first")
+    if model != V2_MODEL:
+        found.append(f"the model is {model}, but PROTOCOL-v2 fixes {V2_MODEL}")
+    if kit_tag_trees is None:
+        found.append(f"there is no {V2_KIT_TAG} tag")
+    else:
+        if head_trees != kit_tag_trees:
+            found.append(f"the kit at HEAD isn't {V2_KIT_TAG}'s")
+        if runset_trees != kit_tag_trees:
+            found.append(f"the run set began on another kit than {V2_KIT_TAG}")
+    if frozen_problems is None:
+        found.append(f"{repo}'s task set isn't frozen (no manifest)")
+    elif frozen_problems:
+        found.append(f"{repo}'s frozen task set changed: {'; '.join(frozen_problems[:3])}")
+    if not valid_test_tasks or list(tasks) != list(valid_test_tasks):
+        found.append(f"a test run set runs exactly {', '.join(valid_test_tasks)}, in id order")
+    if seed != V2_SEED:
+        found.append(f"an eval v2 test run set uses the seed {V2_SEED}, not {seed}")
+    if round_number not in V2_ROUNDS:
+        found.append(f"PROTOCOL-v2 registers rounds {V2_ROUNDS}, not {round_number}")
+    elif run_set != v2_run_set(repo, round_number):
+        found.append(
+            f"round {round_number}'s run set is {v2_run_set(repo, round_number)}, not {run_set}"
         )
     return found

@@ -33,7 +33,12 @@ from repopilot_eval.agentenv import (
 )
 from repopilot_eval.build import build_task
 from repopilot_eval.fixsplit import RepoSpec
-from repopilot_eval.freeze import MANIFEST_FILE, freeze_problems, write_manifest
+from repopilot_eval.freeze import (
+    MANIFEST_FILE,
+    freeze_problems,
+    verify_manifest,
+    write_manifest,
+)
 from repopilot_eval.gitenv import force_rmtree, git_ok, git_text
 from repopilot_eval.kitlint import kit_texts, leak_problems, static_problems
 from repopilot_eval.leaklint import blocking, load_material
@@ -41,7 +46,10 @@ from repopilot_eval.protocol import (
     FOLLOW_UP_FILE,
     KIT_TAG,
     PROTOCOL_FILE,
+    V2_FILE,
+    V2_KIT_TAG,
     problems_for_test_runs,
+    problems_for_v2_runs,
 )
 from repopilot_eval.rag import (
     bm25_benchmark,
@@ -611,6 +619,29 @@ def _test_run_problems(
         for entry in cands.tasks
         if entry["split"] == "test" and load_task(tasks_dir / entry["id"]).status == "valid"
     )
+    if cands.spec.name != "netaddr":  # eval v2
+        v2_tag = f"refs/tags/{V2_KIT_TAG}"
+        v2_file = root / V2_FILE
+        frozen = (
+            verify_manifest(root, tasks_dir) if (tasks_dir / MANIFEST_FILE).exists() else None
+        )
+        return problems_for_v2_runs(
+            repo=cands.spec.name,
+            protocol_text=v2_file.read_text(encoding="utf-8") if v2_file.exists() else None,
+            protocol_committed=committed_unchanged(root, v2_file),
+            model=model,
+            tasks=tasks,
+            seed=seed,
+            valid_test_tasks=valid,
+            frozen_problems=frozen,
+            kit_tag_trees=kit_trees(root, v2_tag)
+            if git_ok(["rev-parse", "--verify", "--quiet", v2_tag], cwd=root)
+            else None,
+            head_trees=kit_trees(root),
+            runset_trees=runset_trees,
+            run_set=run_set,
+            round_number=round_number,
+        )
     tag = f"refs/tags/{KIT_TAG}"
     tagged = git_ok(["rev-parse", "--verify", "--quiet", tag], cwd=root)
     follow = root / FOLLOW_UP_FILE

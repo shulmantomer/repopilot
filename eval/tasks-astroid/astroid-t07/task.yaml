@@ -27,10 +27,10 @@ pass_to_pass:
   count: 21
 issue:
   file: issue.md
-  specified: null
+  specified: true
   acknowledged:
   - finding: file-reference:astroid.helpers
     reason: A hidden test checks is_subtype/is_supertype, public helpers; the issue must name them to
       specify that behaviour. Spec risk, flagged for review.
-  reviewed_by: null
-  reviewed_on: null
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-04'

@@ -8,10 +8,15 @@ from gitfixture import FixtureRepo
 from repopilot_eval import cli
 from repopilot_eval.protocol import (
     TEST_SEED,
+    V2_KIT_TAG,
+    V2_MODEL,
+    V2_SEED,
     amendment_v2,
     follow_up,
     problems_for_test_runs,
+    problems_for_v2_runs,
     round_run_set,
+    v2_in_force,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -167,3 +172,70 @@ def test_the_follow_up_must_be_tracked_and_unchanged(tmp_path):
     assert cli.committed_unchanged(repo.path, path) is True
     path.write_text(FOLLOW_UP + "edited\n", encoding="utf-8")
     assert cli.committed_unchanged(repo.path, path) is False
+
+
+# --- eval v2 (eval/PROTOCOL-v2.md) ---------------------------------------------------------
+
+V2_TASKS = [
+    "astroid-t04",
+    "astroid-t05",
+    "astroid-t06",
+    "astroid-t07",
+    "astroid-t11",
+    "astroid-t19",
+]
+V2_TEXT = "# Protocol v2\n\n- **Status: in force from 2026-11-04, before any eval v2 run.**\n"
+
+
+def v2_problems(**changes):
+    arguments = dict(
+        repo="astroid",
+        protocol_text=V2_TEXT,
+        protocol_committed=True,
+        model="claude-haiku-5-5",
+        tasks=V2_TASKS,
+        seed=V2_SEED,
+        valid_test_tasks=V2_TASKS,
+        frozen_problems=[],
+        kit_tag_trees=TREES,
+        head_trees=TREES,
+        runset_trees=TREES,
+        run_set="astroid-haiku-r1",
+        round_number=1,
+    )
+    return problems_for_v2_runs(**{**arguments, **changes})
+
+
+def test_a_v2_run_set_that_follows_the_protocol_may_run():
+    assert v2_problems() == []
+    assert v2_problems(run_set="astroid-haiku-r3", round_number=3) == []
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({"protocol_text": V2_TEXT.replace("in force from", "DRAFT, in force from")}, "in force"),
+        ({"protocol_text": None}, "in force"),
+        ({"protocol_committed": False}, "committed"),
+        ({"model": "claude-sonnet-5-5"}, "the model"),
+        ({"kit_tag_trees": None}, "kit-v1.1 tag"),
+        ({"head_trees": {**TREES, "plugin": "c" * 40}}, "the kit at HEAD"),
+        ({"frozen_problems": None}, "isn't frozen"),
+        ({"frozen_problems": ["changed: x"]}, "changed"),
+        ({"tasks": V2_TASKS[:5]}, "runs exactly"),
+        ({"valid_test_tasks": []}, "runs exactly"),
+        ({"seed": TEST_SEED}, "seed"),
+        ({"round_number": 4, "run_set": "astroid-haiku-r4"}, "registers rounds"),
+        ({"run_set": "test-haiku"}, "astroid-haiku-r1"),
+    ],
+)
+def test_a_v2_run_set_is_refused_when_it_breaks_the_protocol(changes, expected):
+    assert any(expected in problem for problem in v2_problems(**changes))
+
+
+def test_the_real_v2_protocol_is_in_force_and_names_what_the_runner_checks():
+    text = (REPO_ROOT / "eval" / "PROTOCOL-v2.md").read_text(encoding="utf-8")
+
+    assert v2_in_force(text)
+    for pinned in (V2_MODEL, V2_KIT_TAG, str(V2_SEED), "<repo>-haiku-r1"):
+        assert pinned in text

@@ -26,7 +26,7 @@ pass_to_pass:
   count: 29
 issue:
   file: issue.md
-  specified: null
+  specified: true
   acknowledged: []
-  reviewed_by: null
-  reviewed_on: null
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-04'

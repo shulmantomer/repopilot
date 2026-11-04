@@ -2311,3 +2311,48 @@ The details are in ADR-021.
 - **The full suite failed `test_rag_bench`.** The benchmark's `engine_s` is now about 0,
   because tokenizing moved into the index build. The benchmark's definition and its test now say
   so. The committed `bm25-benchmark.json` (kit-v1) is unchanged.
+
+---
+
+## 2026-11-04 · astroid's issues reviewed, PROTOCOL-v2 in force, astroid's tasks frozen
+
+### Prompts (Tomer, verbatim)
+```text
+review the 7 issues
+```
+```text
+approve all 6 and record my review
+```
+```text
+approve the protocol and continue
+```
+
+### What changed
+- **The review:** Claude checked each of the 7 issue texts against its hidden tests and
+  presented a table, with t07's spec risk and the set's ceiling risk (all crash fixes).
+  Tomer approved all six test issues; `record-review` marks them reviewed by him on
+  2026-11-04 and specified.
+- **`eval/PROTOCOL-v2.md` is in force,** approved by Tomer, with `kit-v1.1`'s commit and trees.
+- **The runner enforces it** (`protocol.problems_for_v2_runs`, used for every repo but
+  netaddr). A test run set may start only when:
+  - the protocol is in force, committed and unchanged;
+  - the model is `claude-haiku-5-5`, and the kit is `kit-v1.1`'s at HEAD and when the set
+    began;
+  - the repo's task set is frozen and unchanged;
+  - it runs the drawn test tasks in id order, with seed 20261104;
+  - it is round 1, 2 or 3, as `<repo>-haiku-r<n>`.
+
+  New tests cover 13 refusals and an allowed set, and check that the real protocol names what
+  the runner enforces.
+- **The candidates file:**
+  - `tasks` now holds only the six drawn test tasks and dev task d01;
+  - the 12 undrawn valid tasks, t01 and the unused dev tasks d02 and d03 are under
+    `not_drawn`.
+- **`tests/test_frozen_tasks.py`** checks every `eval/tasks*` manifest.
+- **The freeze:** `eval/tasks-astroid/MANIFEST.sha256` (SHA-256 `421130ce3d…`), tagged
+  `tasks-v2-astroid`.
+
+**What went wrong, and how it was caught:**
+- **The freeze needs an issue text for every valid task it lists.** Dev tasks d02 and d03 had
+  none. One dev task is all the protocol uses, so they moved to `not_drawn` rather than get
+  issues no one would run.

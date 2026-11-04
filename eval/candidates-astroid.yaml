@@ -1,6 +1,6 @@
-# Fix commits from astroid that become bug-fix tasks: eval v2, rung 2 of the size ladder
-# (docs/plans/10-eval-v2-size-ladder.md). The selection rules below were fixed on 2026-11-03,
-# before any of these tasks was built or validated.
+# Fix commits from astroid that become bug-fix tasks: eval v2, rung 1 of the size ladder
+# (eval/PROTOCOL-v2.md, docs/plans/10-eval-v2-size-ladder.md). The selection rules below were
+# fixed on 2026-11-03, before any of these tasks was built or validated.
 #
 # Build:    .venv\Scripts\python.exe -m repopilot_eval --candidates eval/candidates-astroid.yaml --tasks-dir eval/tasks-astroid build
 # Validate: .venv\Scripts\python.exe -m repopilot_eval --candidates eval/candidates-astroid.yaml --tasks-dir eval/tasks-astroid validate
@@ -30,13 +30,7 @@ repo:
   agent_venv: .venv-agent-astroid
 
 tasks:
-  # Test pool, in author-date order.
-  - {id: astroid-t01, split: test, fix: 687729cbf1, source_issue: null,
-     note: "regex.Pattern and regex.Match subscriptable inference."}
-  - {id: astroid-t02, split: test, fix: 24027e6062, source_issue: null,
-     note: "Enum transform crash for extension classes."}
-  - {id: astroid-t03, split: test, fix: 14666601dc, source_issue: null,
-     note: "typing.Self resolution when inheriting."}
+  # The test tasks: drawn on 2026-11-03 from the 18 valid test-pool tasks (seed 20261103).
   - {id: astroid-t04, split: test, fix: 8bb408fcf1, source_issue: null,
      note: "classmethod inference boundnode leak."}
   - {id: astroid-t05, split: test, fix: 331e9d925f, source_issue: null,
@@ -44,36 +38,33 @@ tasks:
   - {id: astroid-t06, split: test, fix: 5952c15802, source_issue: null,
      note: "Crash on non-name assignment targets in a typing.NamedTuple body."}
   - {id: astroid-t07, split: test, fix: 8666418153, source_issue: null,
-     note: "Crash in has_known_bases() for a non-class metaclass."}
-  - {id: astroid-t08, split: test, fix: 3316637086, source_issue: null,
-     note: "Crash on a dataclass base that annotates __init__."}
-  - {id: astroid-t09, split: test, fix: 1e71c7de1f, source_issue: null,
-     note: "Crash on a namedtuple field name that changes under NFKC normalization."}
-  - {id: astroid-t10, split: test, fix: 04ba439945, source_issue: null,
-     note: "Functional Enums inferred with non-string names."}
+     note: "Crash in has_known_bases() for a non-class metaclass. Spec risk (names helpers)."}
   - {id: astroid-t11, split: test, fix: 36179a40e0, source_issue: null,
      note: "Crash on super() in a classmethod defined outside a class."}
-  - {id: astroid-t12, split: test, fix: d9fef78ec5, source_issue: null,
-     note: "Crash when an error message contains format placeholders."}
-  - {id: astroid-t13, split: test, fix: 51eb16ac43, source_issue: null,
-     note: "AttributeError when a PEP 695 type parameter is named __slots__."}
-  - {id: astroid-t14, split: test, fix: e45ca82835, source_issue: null,
-     note: "Crash inferring random.sample() when an element is not a source node."}
-  - {id: astroid-t15, split: test, fix: 09c3282b92, source_issue: null,
-     note: "Crash inferring class subscription with an uninferable __class_getitem__."}
-  - {id: astroid-t16, split: test, fix: 858076172f, source_issue: null,
-     note: "Crash inferring Class.__bases__ without a parent."}
-  - {id: astroid-t17, split: test, fix: 27314d058a, source_issue: null,
-     note: "RecursionError on live containers that contain themselves."}
-  - {id: astroid-t18, split: test, fix: 37ec2fe95e, source_issue: null,
-     note: "Crash on an argument that repeats the name of a variadic one."}
   - {id: astroid-t19, split: test, fix: 72b26ab0b0, source_issue: null,
      note: "Crash inferring a with_metaclass call from a function caller."}
 
-  # Dev pool: for kit iteration and harness debugging only, never for reported results.
+  # Dev task: the kit smoke test's (PROTOCOL-v2 section 5), never for reported results.
   - {id: astroid-d01, split: dev, fix: cf34ca737e, source_issue: null,
      note: "Slice node has no qname method."}
-  - {id: astroid-d02, split: dev, fix: 3381af9ad9, source_issue: null,
-     note: "Starred inference in a for loop when the star isn't last."}
-  - {id: astroid-d03, split: dev, fix: 574b7f282b, source_issue: null,
-     note: "Crash inferring __func__ on a directly proxied bound method."}
+
+# The rest of the test pool, in author-date order: built and validated
+# (tasks-astroid/SUMMARY.md) but not drawn, so it has no issue texts and is never run. The
+# harness reads only `tasks`; these stay as the draw's record.
+not_drawn:
+  - {id: astroid-t01, fix: 687729cbf1, note: "Invalid at build: the fix only deletes tests."}
+  - {id: astroid-t02, fix: 24027e6062, note: "Enum transform crash for extension classes."}
+  - {id: astroid-t03, fix: 14666601dc, note: "typing.Self resolution when inheriting."}
+  - {id: astroid-t08, fix: 3316637086, note: "Crash on a dataclass base that annotates __init__."}
+  - {id: astroid-t09, fix: 1e71c7de1f, note: "Crash on a namedtuple field name under NFKC."}
+  - {id: astroid-t10, fix: 04ba439945, note: "Functional Enums inferred with non-string names."}
+  - {id: astroid-t12, fix: d9fef78ec5, note: "Crash on an error message with placeholders."}
+  - {id: astroid-t13, fix: 51eb16ac43, note: "PEP 695 type parameter named __slots__."}
+  - {id: astroid-t14, fix: e45ca82835, note: "random.sample() with a non-source element."}
+  - {id: astroid-t15, fix: 09c3282b92, note: "Uninferable __class_getitem__ in a subscription."}
+  - {id: astroid-t16, fix: 858076172f, note: "Class.__bases__ without a parent."}
+  - {id: astroid-t17, fix: 27314d058a, note: "RecursionError on self-containing containers."}
+  - {id: astroid-t18, fix: 37ec2fe95e, note: "An argument repeating a variadic one's name."}
+  # The other dev-pool tasks, valid but unused: one dev task is enough for the smoke test.
+  - {id: astroid-d02, fix: 3381af9ad9, note: "Starred inference in a for loop."}
+  - {id: astroid-d03, fix: 574b7f282b, note: "__func__ on a directly proxied bound method."}

@@ -26,10 +26,10 @@ pass_to_pass:
   count: 147
 issue:
   file: issue.md
-  specified: null
+  specified: true
   acknowledged:
   - finding: hidden-test-line:from typing import NamedTuple
     reason: The standard import any reproduction of a class-form NamedTuple needs; it says nothing about
       the fix.
-  reviewed_by: null
-  reviewed_on: null
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-04'
