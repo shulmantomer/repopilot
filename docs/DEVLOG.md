@@ -2356,3 +2356,29 @@ approve the protocol and continue
 - **The freeze needs an issue text for every valid task it lists.** Dev tasks d02 and d03 had
   none. One dev task is all the protocol uses, so they moved to `not_drawn` rather than get
   issues no one would run.
+
+---
+
+## 2026-11-04 · astroid's kit smoke test (one agent run)
+
+### Prompt (Tomer, verbatim)
+```text
+yes run the smoke test
+```
+
+### What happened
+- **One session on dev task astroid-d01,** kit-v1.1, the mcp-config route, 13.8 s
+  (`eval/kitsmoke/results/20261104-233031-151470`).
+- **12 of 13 checks passed at once:**
+  - the plugin, its skills and reviewer loaded;
+  - the server connected and all four tools answered;
+  - the session hook ran;
+  - the commit guard blocked the planted AWS key without echoing it.
+- **`server_root` failed, because of the check, not the kit.**
+  - The smoke prompt's search query is netaddr's ("parse a range of IP addresses"). On astroid,
+    every hit was outside `astroid/`; the top one was `tests/test_lookup.py`.
+  - The check looked only for the package prefix.
+  - It now also passes when every file the search cites exists in the session's workspace,
+    which a server that indexed another repository can't do. A new test covers both outcomes.
+- **Judged again from the saved logs and workspace** (`--reevaluate`, no new session): all 13
+  checks pass. The 8 cited files are all in astroid's workspace.

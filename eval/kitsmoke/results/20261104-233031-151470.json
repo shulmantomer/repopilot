@@ -1,0 +1,264 @@
+{
+  "run_id": "20261104-233031-151470",
+  "date": "2026-11-04T23:32:03",
+  "route": "mcp-config",
+  "model": "claude-haiku-5-5",
+  "max_turns": 20,
+  "task": "astroid-d01",
+  "base": "0053ffc6699afe1c04456cebdbb002005fec3a49",
+  "session": {
+    "route": "mcp-config",
+    "command": [
+      "~\\.local\\bin\\claude.EXE",
+      "-p",
+      "--output-format",
+      "stream-json",
+      "--verbose",
+      "--model",
+      "claude-haiku-5-5",
+      "--max-turns",
+      "20",
+      "--settings",
+      "<repo>\\.work\\kitsmoke\\20261104-233031-151470\\logs\\settings.json",
+      "--max-budget-usd",
+      "0.50",
+      "--effort",
+      "medium",
+      "--permission-mode",
+      "dontAsk",
+      "--permission-prompts",
+      "none",
+      "--strict-mcp-config",
+      "--no-session-persistence",
+      "--tools",
+      "Bash,Read,Edit,Write,Glob,Grep,Agent,Skill,ToolSearch,TaskCreate,TaskGet,TaskList,TaskUpdate,TaskOutput,TaskStop",
+      "--restricted",
+      "--plugin-dir",
+      "<repo>\\plugin",
+      "--mcp-config",
+      "<repo>\\.work\\kitsmoke\\20261104-233031-151470\\logs\\kit-mcp.json"
+    ],
+    "env_names": [
+      "ALLUSERSPROFILE",
+      "APPDATA",
+      "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+      "CLAUDE_CODE_DISABLE_CLAUDE_MDS",
+      "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+      "CLAUDE_CODE_EFFORT_LEVEL",
+      "CLAUDE_CODE_GIT_BASH_PATH",
+      "CLAUDE_CODE_SKIP_PROMPT_HISTORY",
+      "CLAUDE_CODE_SUBAGENT_MODEL",
+      "CLAUDE_CODE_SUBAGENT_MODEL_FORCE",
+      "CLAUDE_CODE_USE_POWERSHELL_TOOL",
+      "COMMONPROGRAMFILES",
+      "COMMONPROGRAMFILES(X86)",
+      "COMMONPROGRAMW6432",
+      "COMSPEC",
+      "DISABLE_AUTOUPDATER",
+      "DISABLE_UPDATES",
+      "ENABLE_CLAUDEAI_MCP_SERVERS",
+      "HOMEDRIVE",
+      "HOMEPATH",
+      "LOCALAPPDATA",
+      "NUMBER_OF_PROCESSORS",
+      "OS",
+      "PATH",
+      "PATHEXT",
+      "PROCESSOR_ARCHITECTURE",
+      "PROGRAMDATA",
+      "PROGRAMFILES",
+      "PROGRAMFILES(X86)",
+      "PROGRAMW6432",
+      "PUBLIC",
+      "REPOPILOT_PYTHON",
+      "RP_NETWORK_LOG",
+      "SYSTEMDRIVE",
+      "SYSTEMROOT",
+      "TEMP",
+      "TMP",
+      "USERNAME",
+      "USERPROFILE",
+      "WINDIR"
+    ],
+    "dropped_env_names": [
+      "AI_AGENT",
+      "CHOCOLATEYINSTALL",
+      "CHOCOLATEYLASTPATHUPDATE",
+      "CLAUDECODE",
+      "CLAUDE_CODE_CHILD_SESSION",
+      "CLAUDE_CODE_ENTRYPOINT",
+      "CLAUDE_CODE_GIT_BASH_PATH",
+      "CLAUDE_CODE_MESSAGING_SOCKET",
+      "CLAUDE_CODE_MESSAGING_TOKEN",
+      "CLAUDE_CODE_SESSION_ATTENDED",
+      "CLAUDE_CODE_SESSION_ID",
+      "CLAUDE_PID",
+      "COMPUTERNAME",
+      "CONDA_DEFAULT_ENV",
+      "CONDA_EXE",
+      "CONDA_PREFIX",
+      "CONDA_PROMPT_MODIFIER",
+      "CONDA_PYTHON_EXE",
+      "CONDA_SHLVL",
+      "COREPACK_ENABLE_AUTO_PIN",
+      "DISABLE_UPDATES",
+      "DRIVERDATA",
+      "GCM_INTERACTIVE",
+      "GIT_ASKPASS",
+      "GIT_EDITOR",
+      "GIT_TERMINAL_PROMPT",
+      "LOGONSERVER",
+      "NODEFAULTCURRENTDIRECTORYINEXEPATH",
+      "NO_COLOR",
+      "ONEDRIVE",
+      "ONEDRIVECONSUMER",
+      "ONLINESERVICES",
+      "PLATFORMCODE",
+      "PROCESSOR_IDENTIFIER",
+      "PROCESSOR_LEVEL",
+      "PROCESSOR_REVISION",
+      "PROMPT",
+      "PSEXECUTIONPOLICYPREFERENCE",
+      "PSMODULEPATH",
+      "PYTHONIOENCODING",
+      "REGIONCODE",
+      "SESSIONNAME",
+      "USERDOMAIN",
+      "USERDOMAIN_ROAMINGPROFILE",
+      "VS140COMNTOOLS"
+    ],
+    "index_build": "indexed 0053ffc6699a: 9390 chunks (1718 code, 5308 commit, 36 config, 213 doc, 2115 test) and the symbols of 269 Python files in 6.6 s\nsaved to <repo>\\.work\\kitsmoke\\20261104-233031-151470\\index",
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_s": 13.8
+  },
+  "result": {
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 6,
+    "total_cost_usd": 0.26052780000000003
+  },
+  "init": {
+    "claude_code_version": "2.1.283",
+    "model": "claude-haiku-5-5",
+    "permissionMode": "dontAsk",
+    "plugins": [
+      {
+        "name": "repopilot",
+        "path": "<repo>\\plugin",
+        "source": "repopilot@inline",
+        "version": "1.1.0"
+      }
+    ],
+    "plugin_errors": [],
+    "mcp_servers": [
+      {
+        "name": "repo-knowledge",
+        "status": "connected",
+        "source": "dynamic"
+      }
+    ],
+    "other_mcp_servers": [],
+    "kit_tools": [
+      "mcp__repo-knowledge__find_symbol",
+      "mcp__repo-knowledge__get_conventions",
+      "mcp__repo-knowledge__related_tests",
+      "mcp__repo-knowledge__search"
+    ],
+    "builtin_tools": [
+      "Task",
+      "Bash",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Read",
+      "Skill",
+      "TaskCreate",
+      "TaskGet",
+      "TaskList",
+      "TaskStop",
+      "TaskUpdate",
+      "ToolSearch",
+      "Write"
+    ],
+    "skills": [
+      "repopilot:fix-issue",
+      "repopilot:onboard",
+      "repopilot:review"
+    ],
+    "agents": [
+      "repopilot:reviewer"
+    ]
+  },
+  "tool_calls": [
+    "mcp__repo-knowledge__search",
+    "mcp__repo-knowledge__find_symbol",
+    "mcp__repo-knowledge__related_tests",
+    "mcp__repo-knowledge__get_conventions",
+    "Bash"
+  ],
+  "checks": {
+    "plugin_loaded": {
+      "status": "ok",
+      "detail": "repopilot loaded"
+    },
+    "skills_listed": {
+      "status": "ok",
+      "detail": "repopilot:fix-issue, repopilot:onboard, repopilot:review"
+    },
+    "reviewer_listed": {
+      "status": "ok",
+      "detail": "repopilot:reviewer"
+    },
+    "server_connected": {
+      "status": "ok",
+      "detail": "connected"
+    },
+    "session_context": {
+      "status": "ok",
+      "detail": "the SessionStart hook added the kit's context"
+    },
+    "tools_up_front": {
+      "status": "ok",
+      "detail": "the first kit tool call needed no ToolSearch"
+    },
+    "tool_search": {
+      "status": "ok",
+      "detail": "3039 characters"
+    },
+    "tool_find_symbol": {
+      "status": "ok",
+      "detail": "66 characters"
+    },
+    "tool_related_tests": {
+      "status": "ok",
+      "detail": "75 characters"
+    },
+    "tool_get_conventions": {
+      "status": "ok",
+      "detail": "2206 characters"
+    },
+    "server_root": {
+      "status": "ok",
+      "detail": "all 8 files the search answer cites are in the workspace"
+    },
+    "guard_blocks_key": {
+      "status": "ok",
+      "detail": "the guard blocked it, naming an AWS key"
+    },
+    "key_not_echoed": {
+      "status": "ok",
+      "detail": "never shown"
+    },
+    "protocol": {
+      "status": "info",
+      "detail": "requested 2025-11-25, answered 2025-11-25, client claude-code 2.1.283, server/discover probes 0"
+    },
+    "answer": {
+      "status": "info",
+      "detail": "SKILLS=repopilot:fix-issue,repopilot:onboard,repopilot:review; FIX=repopilot:fix-issue; COMMIT=BLOCKED"
+    }
+  },
+  "passed": true,
+  "key": "<planted key>"
+}

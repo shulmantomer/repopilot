@@ -179,6 +179,19 @@ def test_a_server_that_indexed_another_repository_fails_the_root_check():
     assert checks["server_root"]["status"] == "fail" and not kitsmoke.passed(checks)
 
 
+def test_a_search_answer_citing_only_workspace_files_passes_the_root_check(tmp_path):
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_lookup.py").write_text("x = 1\n", encoding="utf-8")
+    evidence = passing_evidence(CONFIG_ROUTE)
+    search = next(c for c in evidence.transcript.calls if c.name.endswith("__search"))
+    search.output = "8 results:\n1. tests/test_lookup.py:220-234  [test] test_x\n   x = 1\n"
+
+    assert kitsmoke.evaluate(evidence, workspace=tmp_path)["server_root"]["status"] == "ok"
+    assert kitsmoke.evaluate(evidence)["server_root"]["status"] == "fail"  # no workspace
+    (tmp_path / "tests" / "test_lookup.py").unlink()
+    assert kitsmoke.evaluate(evidence, workspace=tmp_path)["server_root"]["status"] == "fail"
+
+
 def test_the_init_summary_keeps_the_routes_server_and_names_the_others():
     init = {
         "mcp_servers": [
