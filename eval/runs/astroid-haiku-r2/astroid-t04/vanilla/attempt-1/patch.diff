@@ -1,0 +1,13 @@
+diff --git a/astroid/protocols.py b/astroid/protocols.py
+index 9f80d9ae7fc28ba5aa6d18a1d8c32202f20fdf33..6b1b5fb1d073b8e6135f56cade247e8ab06f0d32 100644
+--- a/astroid/protocols.py
++++ b/astroid/protocols.py
+@@ -484,6 +484,8 @@ def _arguments_infer_argname(
+             context
+             and context.boundnode
+             and isinstance(context.boundnode, bases.Instance)
++            and isinstance(cls, nodes.ClassDef)
++            and context.boundnode._proxied.is_subtype_of(cls.qname())
+         ):
+             cls = context.boundnode._proxied
+         if is_metaclass or functype == "classmethod":

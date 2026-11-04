@@ -1,0 +1,13 @@
+diff --git a/astroid/nodes/scoped_nodes/scoped_nodes.py b/astroid/nodes/scoped_nodes/scoped_nodes.py
+index 66c24b83ddea30e0cc03ccb2c125bf7db130829e..a08f5afb53eed5a6ec4451e087f1dca9021dd062 100644
+--- a/astroid/nodes/scoped_nodes/scoped_nodes.py
++++ b/astroid/nodes/scoped_nodes/scoped_nodes.py
+@@ -1590,7 +1590,7 @@ class FunctionDef(
+         # generators, and filter it out later.
+         if (
+             self.name == "with_metaclass"
+-            and caller is not None
++            and isinstance(caller, node_classes.Call)
+             and self.args.args
+             and len(self.args.args) == 1
+             and self.args.vararg is not None

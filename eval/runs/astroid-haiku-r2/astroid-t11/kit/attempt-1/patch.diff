@@ -1,0 +1,58 @@
+diff --git a/astroid/brain/brain_builtin_inference.py b/astroid/brain/brain_builtin_inference.py
+index e3c2e9dd6506eb4cc0965cccd2b7cd46f4d7fd92..d9ae05142f6e848eace9689623c0dfeefffae7a0 100644
+--- a/astroid/brain/brain_builtin_inference.py
++++ b/astroid/brain/brain_builtin_inference.py
+@@ -530,8 +530,9 @@ def infer_super(
+         raise UseInferenceDefault
+ 
+     cls = scoped_nodes.get_wrapping_class(scope)
+-    assert cls is not None
+     if not node.args:
++        if cls is None:
++            raise UseInferenceDefault
+         mro_pointer = cls
+         mro_owner = _mro_owner(cls, context)
+         # In we are in a classmethod, the interpreter will fill
+diff --git a/astroid/objects.py b/astroid/objects.py
+index 9006a3856b4aab65aa4443f95a01b1213a6d6877..9ff03c2c8b2a5b873f8de56fd2a76af4cb711283 100644
+--- a/astroid/objects.py
++++ b/astroid/objects.py
+@@ -71,7 +71,7 @@ class Super(node_classes.NodeNG):
+         self,
+         mro_pointer: SuccessfulInferenceResult,
+         mro_type: SuccessfulInferenceResult,
+-        self_class: scoped_nodes.ClassDef,
++        self_class: scoped_nodes.ClassDef | None,
+         scope: scoped_nodes.FunctionDef,
+         call: node_classes.Call,
+     ) -> None:
+diff --git a/tests/test_objects.py b/tests/test_objects.py
+index aef89524b0369f018d0ca8a7f40eb67f802b290c..230f99faf8e7e1fd7dad8a5fc5d48fc6f249667f 100644
+--- a/tests/test_objects.py
++++ b/tests/test_objects.py
+@@ -75,6 +75,25 @@ class SuperTests(unittest.TestCase):
+         self.assertIsInstance(no_arguments, bases.Instance)
+         self.assertEqual(no_arguments.qname(), "builtins.super")
+ 
++    def test_inferring_super_in_classmethod_outside_class(self) -> None:
++        ast_nodes = builder.extract_node("""
++        class Base:
++            pass
++        @classmethod
++        def build(cls, value):
++            zero_args = super() #@
++            two_args = super(Base, cls) #@
++            return zero_args, two_args
++        """)
++        assert isinstance(ast_nodes, list)
++        no_arguments = next(ast_nodes[0].value.infer())
++        self.assertIsInstance(no_arguments, bases.Instance)
++        self.assertEqual(no_arguments.qname(), "builtins.super")
++
++        with_arguments = next(ast_nodes[1].value.infer())
++        self.assertIsInstance(with_arguments, objects.Super)
++        self.assertEqual(with_arguments.mro_pointer.name, "Base")
++
+     def test_inferring_unbound_super_doesnt_work(self) -> None:
+         node = builder.extract_node("""
+         class Test(object):

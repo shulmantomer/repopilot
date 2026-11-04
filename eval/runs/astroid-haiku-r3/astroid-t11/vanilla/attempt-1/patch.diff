@@ -1,0 +1,28 @@
+diff --git a/astroid/brain/brain_builtin_inference.py b/astroid/brain/brain_builtin_inference.py
+index e3c2e9dd6506eb4cc0965cccd2b7cd46f4d7fd92..d9ae05142f6e848eace9689623c0dfeefffae7a0 100644
+--- a/astroid/brain/brain_builtin_inference.py
++++ b/astroid/brain/brain_builtin_inference.py
+@@ -530,8 +530,9 @@ def infer_super(
+         raise UseInferenceDefault
+ 
+     cls = scoped_nodes.get_wrapping_class(scope)
+-    assert cls is not None
+     if not node.args:
++        if cls is None:
++            raise UseInferenceDefault
+         mro_pointer = cls
+         mro_owner = _mro_owner(cls, context)
+         # In we are in a classmethod, the interpreter will fill
+diff --git a/astroid/objects.py b/astroid/objects.py
+index 9006a3856b4aab65aa4443f95a01b1213a6d6877..9ff03c2c8b2a5b873f8de56fd2a76af4cb711283 100644
+--- a/astroid/objects.py
++++ b/astroid/objects.py
+@@ -71,7 +71,7 @@ class Super(node_classes.NodeNG):
+         self,
+         mro_pointer: SuccessfulInferenceResult,
+         mro_type: SuccessfulInferenceResult,
+-        self_class: scoped_nodes.ClassDef,
++        self_class: scoped_nodes.ClassDef | None,
+         scope: scoped_nodes.FunctionDef,
+         call: node_classes.Call,
+     ) -> None:

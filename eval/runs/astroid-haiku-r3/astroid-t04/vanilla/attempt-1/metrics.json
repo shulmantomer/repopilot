@@ -1,0 +1,51 @@
+{
+  "end_state": "completed",
+  "end_reason": null,
+  "exit_code": 0,
+  "turns": 20,
+  "api_requests": 15,
+  "subagent_requests": 0,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "tokens": {
+    "input": 30,
+    "output": 9952,
+    "cache_read": 452324,
+    "cache_write_5m": 0,
+    "cache_write_1h": 24839
+  },
+  "inexact_output_requests": 0,
+  "cost_usd": 0.01447,
+  "unpriced_requests": 0,
+  "prices_read_on": "2026-10-10",
+  "claude_code_estimate_usd": 0.4883368,
+  "claude_code_cost_basis": {
+    "claude-haiku-5-5": "unknown"
+  },
+  "claude_code_tokens": {
+    "claude-haiku-5-5": {
+      "input": 30,
+      "output": 9952,
+      "cache_read": 452324,
+      "cache_write": 24839
+    }
+  },
+  "wall_time_s": 61.9,
+  "tool_calls": {
+    "Grep": 8,
+    "Bash": 1,
+    "Glob": 1,
+    "Read": 7,
+    "Edit": 2
+  },
+  "files_read_before_first_edit": 4,
+  "first_edit": "astroid/arguments.py",
+  "first_edit_in_fix_files": false,
+  "kit": {
+    "mcp_calls": {},
+    "skills": {},
+    "reviewer_calls": 0,
+    "session_context": false
+  }
+}

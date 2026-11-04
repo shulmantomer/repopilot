@@ -1,0 +1,38 @@
+diff --git a/astroid/nodes/scoped_nodes/scoped_nodes.py b/astroid/nodes/scoped_nodes/scoped_nodes.py
+index 66c24b83ddea30e0cc03ccb2c125bf7db130829e..fef129f429dd67f6af58006e24bfba7f531d1735 100644
+--- a/astroid/nodes/scoped_nodes/scoped_nodes.py
++++ b/astroid/nodes/scoped_nodes/scoped_nodes.py
+@@ -1614,7 +1614,7 @@ class FunctionDef(
+                 )
+             metaclass = next(call_args[0].infer(context), None)
+             if isinstance(metaclass, ClassDef):
+-                class_bases = [_infer_last(x, context) for x in caller.args[1:]]
++                class_bases = [_infer_last(x, context) for x in call_args[1:]]
+                 new_class = ClassDef(
+                     name="temporary_class",
+                     lineno=0,
+diff --git a/tests/test_scoped_nodes.py b/tests/test_scoped_nodes.py
+index d578f864e0bbb98f14ac306baf7dfff5a3573940..b5f1e491f78f8e6386706940ce592a521974e7ce 100644
+--- a/tests/test_scoped_nodes.py
++++ b/tests/test_scoped_nodes.py
+@@ -2406,6 +2406,20 @@ def test_issue940_metaclass_property() -> None:
+     assert [c.value for c in inferred.elts] == ["a", "property"]
+ 
+ 
++def test_method_type_with_local_with_metaclass_decorator() -> None:
++    node = builder.extract_node("""
++    def configure(kind=type):
++        def with_metaclass(kind, *parents):
++            return kind
++
++        class Service:
++            @with_metaclass
++            def run(self):  #@
++                pass
++    """)
++    assert node.type == "method"
++
++
+ def test_issue940_with_metaclass_class_context_property() -> None:
+     node = builder.extract_node("""
+     class BaseMeta(type):

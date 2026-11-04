@@ -1,0 +1,4 @@
+{"at": "2026-11-05T00:05:29", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T00:05:29", "method": "tools/list"}
+{"at": "2026-11-05T00:05:34", "method": "tools/call", "tool": "search", "arguments": {"query": "typing NamedTuple class body assignment inference KeyError tuple", "k": 8}, "is_error": false, "chars": 3705, "ms": 77}
+{"at": "2026-11-05T00:05:34", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "infer_typing_namedtuple_class"}, "is_error": false, "chars": 432, "ms": 163}

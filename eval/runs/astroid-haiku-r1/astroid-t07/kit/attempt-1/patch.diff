@@ -1,0 +1,35 @@
+diff --git a/astroid/helpers.py b/astroid/helpers.py
+index 5162ee5459171c9ee8e90e2ea33b6801d4eba273..cb8041f2792c3b9895d8b943577704c68d7338fd 100644
+--- a/astroid/helpers.py
++++ b/astroid/helpers.py
+@@ -187,6 +187,8 @@ def class_or_tuple_to_container(
+ 
+ def has_known_bases(klass, context: InferenceContext | None = None) -> bool:
+     """Return whether all base classes of a class could be inferred."""
++    if not isinstance(klass, scoped_nodes.ClassDef):
++        return False
+     try:
+         return klass._all_bases_known
+     except AttributeError:
+diff --git a/tests/test_helpers.py b/tests/test_helpers.py
+index 6261c68449ac71bcd25dc3a9f5cfd66abbedbbcd..1738d7c55ba274a1e48ff4c74471c5a32923024f 100644
+--- a/tests/test_helpers.py
++++ b/tests/test_helpers.py
+@@ -238,6 +238,17 @@ class TestHelpers(unittest.TestCase):
+         self.assertTrue(helpers.is_supertype(builtin_type, cls_a))
+         self.assertTrue(helpers.is_subtype(cls_a, builtin_type))
+ 
++    def test_is_subtype_supertype_metaclass_is_function(self) -> None:
++        cls = builder.extract_node("""
++        class Plugin(metaclass=print): #@
++            pass
++        """)
++        builtin_type = self._extract("type")
++        with self.assertRaises(_NonDeducibleTypeHierarchy):
++            helpers.is_subtype(helpers.object_type(cls), builtin_type)
++        with self.assertRaises(_NonDeducibleTypeHierarchy):
++            helpers.is_supertype(builtin_type, helpers.object_type(cls))
++
+ 
+ def test_uninferable_for_safe_infer() -> None:
+     uninfer = util.Uninferable

@@ -1,0 +1,27 @@
+diff --git a/astroid/nodes/scoped_nodes/scoped_nodes.py b/astroid/nodes/scoped_nodes/scoped_nodes.py
+index 66c24b83ddea30e0cc03ccb2c125bf7db130829e..624a8cac63750c337e12c0aba11a069189a43301 100644
+--- a/astroid/nodes/scoped_nodes/scoped_nodes.py
++++ b/astroid/nodes/scoped_nodes/scoped_nodes.py
+@@ -1590,20 +1590,12 @@ class FunctionDef(
+         # generators, and filter it out later.
+         if (
+             self.name == "with_metaclass"
+-            and caller is not None
++            and isinstance(caller, node_classes.Call)
+             and self.args.args
+             and len(self.args.args) == 1
+             and self.args.vararg is not None
+         ):
+-            if isinstance(caller.args, node_classes.Arguments):
+-                assert caller.args.args is not None
+-                call_args = caller.args.args
+-            elif isinstance(caller.args, list):
+-                call_args = caller.args
+-            else:
+-                raise TypeError(  # pragma: no cover
+-                    f"caller.args was neither Arguments nor list; got {type(caller.args)}"
+-                )
++            call_args = caller.args
+             if not call_args:
+                 # ``with_metaclass()`` called without a metaclass argument is
+                 # invalid; there is nothing to infer.

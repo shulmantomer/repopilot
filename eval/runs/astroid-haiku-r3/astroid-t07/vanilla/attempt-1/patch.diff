@@ -1,0 +1,13 @@
+diff --git a/astroid/helpers.py b/astroid/helpers.py
+index 5162ee5459171c9ee8e90e2ea33b6801d4eba273..10b95ce693e92933b0ac72cd28282311ae0c94a9 100644
+--- a/astroid/helpers.py
++++ b/astroid/helpers.py
+@@ -206,6 +206,8 @@ def has_known_bases(klass, context: InferenceContext | None = None) -> bool:
+ 
+ 
+ def _type_check(type1, type2) -> bool:
++    if not all(isinstance(t, nodes.ClassDef) for t in (type1, type2)):
++        raise _NonDeducibleTypeHierarchy
+     if not all(map(has_known_bases, (type1, type2))):
+         raise _NonDeducibleTypeHierarchy
+ 

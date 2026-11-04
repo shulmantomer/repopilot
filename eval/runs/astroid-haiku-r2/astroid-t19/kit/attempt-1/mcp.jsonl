@@ -1,0 +1,4 @@
+{"at": "2026-11-05T00:15:48", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T00:15:48", "method": "tools/list"}
+{"at": "2026-11-05T00:15:56", "method": "tools/call", "tool": "search", "arguments": {"query": "with_metaclass decorator type computation FunctionDef.type method type crash Arguments not subscriptable", "k": 8}, "is_error": false, "chars": 3746, "ms": 43}
+{"at": "2026-11-05T00:15:58", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "FunctionDef.type"}, "is_error": false, "chars": 4121, "ms": 1105}

@@ -1,0 +1,26 @@
+diff --git a/astroid/arguments.py b/astroid/arguments.py
+index 3781889b7cd802f771ebf2b92c3e475da163a098..d60b1bca5712d5d4bc9b43a31e5f7428690e7307 100644
+--- a/astroid/arguments.py
++++ b/astroid/arguments.py
+@@ -220,6 +220,21 @@ class CallSite:
+                     # XXX can do better ?
+                     boundnode = funcnode.parent.frame()
+ 
++                if funcnode.type == "classmethod":
++                    owner = funcnode.parent.frame()
++                    candidate = boundnode
++                    if isinstance(candidate, Instance):
++                        candidate = candidate._proxied
++                    if not (
++                        isinstance(candidate, nodes.ClassDef)
++                        and (
++                            candidate.is_subtype_of(owner.qname(), context)
++                            or owner is candidate.metaclass(context=context)
++                        )
++                    ):
++                        # The bound node may be an unrelated caller leaked via the context
++                        boundnode = owner
++
+                 if isinstance(boundnode, nodes.ClassDef):
+                     # Verify that we're accessing a method
+                     # of the metaclass through a class, as in

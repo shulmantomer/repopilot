@@ -1,0 +1,31 @@
+diff --git a/astroid/brain/brain_namedtuple_enum.py b/astroid/brain/brain_namedtuple_enum.py
+index 5e7813426dc14b41c818dc490e623d9ef0eaa1d7..00103ce718f6d4a71fd1dcf079b56200ebf0d463 100644
+--- a/astroid/brain/brain_namedtuple_enum.py
++++ b/astroid/brain/brain_namedtuple_enum.py
+@@ -92,7 +92,7 @@ def infer_func_form(
+         name, names = _find_func_form_arguments(node, context)
+         try:
+             attributes: list[str] = names.value.replace(",", " ").split()
+-        except AttributeError as exc:
++        except (AttributeError, TypeError) as exc:
+             # Handle attributes of NamedTuples
+             if not enum:
+                 attributes = []
+diff --git a/tests/brain/test_enum.py b/tests/brain/test_enum.py
+index 0a5ec1dc9c04c1356453cad67739bdc8d0a0ce95..1e39a7f0b934cfca581abb76be92de78cda7b3ce 100644
+--- a/tests/brain/test_enum.py
++++ b/tests/brain/test_enum.py
+@@ -195,6 +195,13 @@ class EnumBrainTest(unittest.TestCase):
+         # Inference must not raise ``TypeError``; it falls back to default.
+         assert next(node.infer()) is util.Uninferable
+ 
++    def test_enum_func_form_bytes_names_no_crash(self) -> None:
++        node = builder.extract_node("""
++        from enum import Enum
++        Enum("Color", b"RED GREEN")  #@
++        """)
++        assert next(node.infer()) is util.Uninferable
++
+     def test_infer_enum_value_as_the_right_type(self) -> None:
+         string_value, int_value = builder.extract_node("""
+         from enum import Enum

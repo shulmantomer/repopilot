@@ -1,0 +1,2 @@
+{"at": "2026-11-04T23:56:37", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-04T23:56:37", "method": "tools/list"}

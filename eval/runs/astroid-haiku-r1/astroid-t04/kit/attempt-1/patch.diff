@@ -1,0 +1,15 @@
+diff --git a/astroid/nodes/node_classes.py b/astroid/nodes/node_classes.py
+index 4010ae48d922aab5e5d1d7f0ba9acf9f7d54812a..3f219ff9553f9d6cf53f63af9e71ebbe8735c826 100644
+--- a/astroid/nodes/node_classes.py
++++ b/astroid/nodes/node_classes.py
+@@ -1760,7 +1760,9 @@ class Call(NodeNG):
+         if context is not None:
+             callcontext.extra_context = self._populate_context_lookup(context.clone())
+ 
+-        for callee in self.func.infer(context):
++        func_context = copy_context(context)
++        func_context.boundnode = None
++        for callee in self.func.infer(func_context):
+             if isinstance(callee, util.UninferableBase):
+                 yield callee
+                 continue

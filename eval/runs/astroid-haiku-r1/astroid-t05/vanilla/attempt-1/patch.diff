@@ -1,0 +1,13 @@
+diff --git a/astroid/brain/brain_namedtuple_enum.py b/astroid/brain/brain_namedtuple_enum.py
+index 5e7813426dc14b41c818dc490e623d9ef0eaa1d7..1befe5e0c304fdec9f3062bd3b6b117f67d327a2 100644
+--- a/astroid/brain/brain_namedtuple_enum.py
++++ b/astroid/brain/brain_namedtuple_enum.py
+@@ -90,6 +90,8 @@ def infer_func_form(
+     # whitespace-separate string
+     try:
+         name, names = _find_func_form_arguments(node, context)
++        if isinstance(getattr(names, "value", None), bytes):
++            raise UseInferenceDefault
+         try:
+             attributes: list[str] = names.value.replace(",", " ").split()
+         except AttributeError as exc:

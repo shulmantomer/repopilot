@@ -1,0 +1,19 @@
+{
+  "task_id": "astroid-t04",
+  "label": "astroid-haiku-r1-kit-1",
+  "resolved": false,
+  "reason": "0 FAIL_TO_PASS and 4 PASS_TO_PASS tests did not pass",
+  "run_status": "ok",
+  "duration_s": 7.88,
+  "f2p_failed": [],
+  "p2p_failed": [
+    "tests/test_inference.py::InferenceTest::test_classmethod_inferred_by_context",
+    "tests/test_inference.py::InferenceTest::test_factory_method",
+    "tests/test_inference.py::InferenceTest::test_factory_methods_cls_call",
+    "tests/test_inference.py::InferenceTest::test_inner_value_redefined_by_subclass"
+  ],
+  "touched_tests": [],
+  "touched_hidden": [],
+  "touched_protected": [],
+  "network_attempts": 0
+}

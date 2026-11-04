@@ -1,0 +1,488 @@
+{
+  "run_set": "astroid-haiku-r2",
+  "split": "test",
+  "model": "claude-haiku-5-5",
+  "claude_code_version": "2.1.283 (Claude Code)",
+  "kit_commit": "94ce3b157012caf6ce43881801cbb9268f58e0de",
+  "seed": 20261104,
+  "tasks": [
+    "astroid-t04",
+    "astroid-t05",
+    "astroid-t06",
+    "astroid-t07",
+    "astroid-t11",
+    "astroid-t19"
+  ],
+  "rows": [
+    {
+      "task": "astroid-t04",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 3
+        },
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 12,
+      "api_requests": 10,
+      "total_tokens": 292955,
+      "cost_usd": 0.008421,
+      "wall_time_s": 28.5,
+      "files_read_before_first_edit": 3
+    },
+    {
+      "task": "astroid-t04",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 9,
+      "api_requests": 7,
+      "total_tokens": 191445,
+      "cost_usd": 0.006388,
+      "wall_time_s": 28.2,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "astroid-t05",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "related_tests": 1
+        },
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 11,
+      "api_requests": 10,
+      "total_tokens": 275809,
+      "cost_usd": 0.006778,
+      "wall_time_s": 47.8,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "astroid-t05",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 7,
+      "api_requests": 6,
+      "total_tokens": 139013,
+      "cost_usd": 0.004048,
+      "wall_time_s": 32.7,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "astroid-t06",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 1,
+          "find_symbol": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 8,
+      "api_requests": 6,
+      "total_tokens": 156585,
+      "cost_usd": 0.00493,
+      "wall_time_s": 24.5,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "astroid-t06",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 7,
+      "api_requests": 6,
+      "total_tokens": 136837,
+      "cost_usd": 0.003962,
+      "wall_time_s": 26.9,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "astroid-t07",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 14,
+      "api_requests": 12,
+      "total_tokens": 385095,
+      "cost_usd": 0.010307,
+      "wall_time_s": 28.2,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "astroid-t07",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 7,
+      "api_requests": 6,
+      "total_tokens": 150611,
+      "cost_usd": 0.005123,
+      "wall_time_s": 108.1,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "astroid-t11",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 1,
+          "find_symbol": 2,
+          "related_tests": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 18,
+      "api_requests": 12,
+      "total_tokens": 339435,
+      "cost_usd": 0.008565,
+      "wall_time_s": 129.2,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "astroid-t11",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 12,
+      "api_requests": 12,
+      "total_tokens": 294409,
+      "cost_usd": 0.006415,
+      "wall_time_s": 123.1,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "astroid-t19",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 1,
+          "find_symbol": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 20,
+      "api_requests": 18,
+      "total_tokens": 704942,
+      "cost_usd": 0.017597,
+      "wall_time_s": 67.9,
+      "files_read_before_first_edit": 3
+    },
+    {
+      "task": "astroid-t19",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 20,
+      "api_requests": 17,
+      "total_tokens": 564582,
+      "cost_usd": 0.01571,
+      "wall_time_s": 64.4,
+      "files_read_before_first_edit": 5
+    }
+  ],
+  "resolved": {
+    "kit": 6,
+    "vanilla": 6
+  },
+  "paired": {
+    "both": [
+      "astroid-t04",
+      "astroid-t05",
+      "astroid-t06",
+      "astroid-t07",
+      "astroid-t11",
+      "astroid-t19"
+    ],
+    "kit_only": [],
+    "vanilla_only": [],
+    "neither": []
+  },
+  "medians": {
+    "kit": {
+      "turns": 13.0,
+      "api_requests": 11.0,
+      "total_tokens": 316195.0,
+      "cost_usd": 0.008493,
+      "wall_time_s": 38.15,
+      "files_read_before_first_edit": 2.0
+    },
+    "vanilla": {
+      "turns": 8.0,
+      "api_requests": 6.5,
+      "total_tokens": 171028.0,
+      "cost_usd": 0.005756,
+      "wall_time_s": 48.55,
+      "files_read_before_first_edit": 1.0
+    }
+  },
+  "differences": {
+    "turns": {
+      "per_task": {
+        "astroid-t04": 3,
+        "astroid-t05": 4,
+        "astroid-t06": 1,
+        "astroid-t07": 7,
+        "astroid-t11": 6,
+        "astroid-t19": 0
+      },
+      "median": 3.5
+    },
+    "api_requests": {
+      "per_task": {
+        "astroid-t04": 3,
+        "astroid-t05": 4,
+        "astroid-t06": 0,
+        "astroid-t07": 6,
+        "astroid-t11": 0,
+        "astroid-t19": 1
+      },
+      "median": 2.0
+    },
+    "total_tokens": {
+      "per_task": {
+        "astroid-t04": 101510,
+        "astroid-t05": 136796,
+        "astroid-t06": 19748,
+        "astroid-t07": 234484,
+        "astroid-t11": 45026,
+        "astroid-t19": 140360
+      },
+      "median": 119153.0
+    },
+    "cost_usd": {
+      "per_task": {
+        "astroid-t04": 0.002033,
+        "astroid-t05": 0.00273,
+        "astroid-t06": 0.000968,
+        "astroid-t07": 0.005184,
+        "astroid-t11": 0.00215,
+        "astroid-t19": 0.001887
+      },
+      "median": 0.002092
+    },
+    "wall_time_s": {
+      "per_task": {
+        "astroid-t04": 0.3,
+        "astroid-t05": 15.1,
+        "astroid-t06": -2.4,
+        "astroid-t07": -79.9,
+        "astroid-t11": 6.1,
+        "astroid-t19": 3.5
+      },
+      "median": 1.9
+    },
+    "files_read_before_first_edit": {
+      "per_task": {
+        "astroid-t04": 1,
+        "astroid-t05": 0,
+        "astroid-t06": 0,
+        "astroid-t07": 1,
+        "astroid-t11": 1,
+        "astroid-t19": -2
+      },
+      "median": 0.5
+    }
+  },
+  "both_resolved": {
+    "tasks": [
+      "astroid-t04",
+      "astroid-t05",
+      "astroid-t06",
+      "astroid-t07",
+      "astroid-t11",
+      "astroid-t19"
+    ],
+    "differences": {
+      "turns": {
+        "per_task": {
+          "astroid-t04": 3,
+          "astroid-t05": 4,
+          "astroid-t06": 1,
+          "astroid-t07": 7,
+          "astroid-t11": 6,
+          "astroid-t19": 0
+        },
+        "median": 3.5
+      },
+      "api_requests": {
+        "per_task": {
+          "astroid-t04": 3,
+          "astroid-t05": 4,
+          "astroid-t06": 0,
+          "astroid-t07": 6,
+          "astroid-t11": 0,
+          "astroid-t19": 1
+        },
+        "median": 2.0
+      },
+      "total_tokens": {
+        "per_task": {
+          "astroid-t04": 101510,
+          "astroid-t05": 136796,
+          "astroid-t06": 19748,
+          "astroid-t07": 234484,
+          "astroid-t11": 45026,
+          "astroid-t19": 140360
+        },
+        "median": 119153.0
+      },
+      "cost_usd": {
+        "per_task": {
+          "astroid-t04": 0.002033,
+          "astroid-t05": 0.00273,
+          "astroid-t06": 0.000968,
+          "astroid-t07": 0.005184,
+          "astroid-t11": 0.00215,
+          "astroid-t19": 0.001887
+        },
+        "median": 0.002092
+      },
+      "wall_time_s": {
+        "per_task": {
+          "astroid-t04": 0.3,
+          "astroid-t05": 15.1,
+          "astroid-t06": -2.4,
+          "astroid-t07": -79.9,
+          "astroid-t11": 6.1,
+          "astroid-t19": 3.5
+        },
+        "median": 1.9
+      },
+      "files_read_before_first_edit": {
+        "per_task": {
+          "astroid-t04": 1,
+          "astroid-t05": 0,
+          "astroid-t06": 0,
+          "astroid-t07": 1,
+          "astroid-t11": 1,
+          "astroid-t19": -2
+        },
+        "median": 0.5
+      }
+    }
+  },
+  "missing": []
+}

@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "violations": [],
+  "blocked": [],
+  "review": [
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\dev\\null;"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\repro_issue.py"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\repro_issue.py"
+    }
+  ],
+  "tool_calls": 18
+}

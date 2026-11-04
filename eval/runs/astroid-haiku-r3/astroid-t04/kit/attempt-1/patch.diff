@@ -1,0 +1,44 @@
+diff --git a/astroid/nodes/node_classes.py b/astroid/nodes/node_classes.py
+index 4010ae48d922aab5e5d1d7f0ba9acf9f7d54812a..553fbdc97f232d970f722c8bef2e99954f991e83 100644
+--- a/astroid/nodes/node_classes.py
++++ b/astroid/nodes/node_classes.py
+@@ -3801,7 +3801,9 @@ class Subscript(NodeNG):
+                 if self is assigned or isinstance(assigned, util.UninferableBase):
+                     yield util.Uninferable
+                     return None
+-                yield from assigned.infer(context)
++                element_context = copy_context(context)
++                element_context.boundnode = None
++                yield from assigned.infer(element_context)
+                 found_one = True
+ 
+         if found_one:
+diff --git a/tests/test_inference.py b/tests/test_inference.py
+index c1c3539ed7d0592212d1b9c5ba1590a5607fc538..78800afe1c9034bb23667a4ec9ee69f8af0c5379 100644
+--- a/tests/test_inference.py
++++ b/tests/test_inference.py
+@@ -962,6 +962,24 @@ class InferenceTest(resources.SysPathSetup, unittest.TestCase):
+         self.assertEqual("module.C", should_be_c[0].qname())
+         self.assertEqual("module.D", should_be_d[0].qname())
+ 
++    def test_factory_method_tuple_element_not_bound_to_caller(self) -> None:
++        node = extract_node(
++            """
++        class Shape:
++            @classmethod
++            def create(cls):
++                return cls(), "created"
++
++        class Canvas:
++            def draw(self):
++                self.shape = Shape.create()[0]
++                self.shape #@
++        """
++        )
++        inferred = next(node.infer())
++        assert isinstance(inferred, Instance)
++        assert inferred._proxied.name == "Shape"
++
+     def test_factory_methods_object_new_call(self) -> None:
+         ast = extract_node(
+             """

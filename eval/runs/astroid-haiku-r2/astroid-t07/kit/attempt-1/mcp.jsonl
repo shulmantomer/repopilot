@@ -1,0 +1,3 @@
+{"at": "2026-11-05T00:06:57", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T00:06:57", "method": "tools/list"}
+{"at": "2026-11-05T00:07:01", "method": "tools/call", "tool": "search", "arguments": {"query": "object_type metaclass bases FunctionDef is_subtype is_supertype inference", "k": 8}, "is_error": false, "chars": 3268, "ms": 41}

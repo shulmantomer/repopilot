@@ -2382,3 +2382,56 @@ yes run the smoke test
     which a server that indexed another repository can't do. A new test covers both outcomes.
 - **Judged again from the saved logs and workspace** (`--reevaluate`, no new session): all 13
   checks pass. The 8 cited files are all in astroid's workspace.
+
+---
+
+## 2026-11-04/05 · astroid's three rounds (36 agent runs)
+
+### Prompts (Tomer, verbatim)
+```text
+yes run round 1
+```
+```text
+why did the kit fail on t04?
+```
+```text
+yes run rounds 2 and 3
+```
+
+### What ran
+- **The run sets** `astroid-haiku-r1`, `-r2` and `-r3` ran under PROTOCOL-v2: the guard passed,
+  seed 20261104, round 2 reversed and round 3 repeated.
+- **All 36 runs completed,** with no infrastructure error and no audit violation.
+- **The pooled analysis** is `eval/runs/astroid-summary.json` (`rounds.rounds_summary`).
+
+### Results (descriptive; six tasks can't reach significance, PROTOCOL-v2 section 6.1)
+- **H1, resolution: equal, 17 of 18 in each arm.**
+  - Only t04 ever failed, once in each arm: the kit in round 1, vanilla in round 3.
+  - The other five tasks were resolved in every run, the ceiling the protocol expected.
+- **H2, cost: the kit costs more, but less so than on netaddr.**
+  - Tokens and cost were higher with the kit in 5 of 6 tasks: median +50K tokens and
+    +$0.0018 per task.
+  - In the runs both arms resolved, it was higher in all 6.
+  - Turns were higher in 5 of 6. No test comes near significance (Holm p ≥ 0.94).
+  - Run medians: 308K tokens with the kit against 200K, about 1.5×. netaddr's was about 1.8×.
+  - Wall time was even (49.6 s against 53.1 s).
+- **The kit was used:**
+  - 17 of 18 kit runs called a kit tool; `fix-issue` was followed in 11 and `related_tests`
+    called in 8.
+  - No `get_conventions`, `onboard`, `review` or reviewer.
+- **Round 1's hint didn't hold.** After round 1, the kit runs that followed `fix-issue` had
+  all resolved. In rounds 2 and 3, t04 was resolved without the skill, and runs without it
+  resolved throughout.
+- **Variation:** single runs disagree.
+  - The kit was costlier in 12 of the 18 task-round pairs and cheaper in 6.
+  - A single run's tokens vary by a median of 73% of the task's median with the kit, and 48%
+    without.
+
+### The t04 miss (round 1, kit), examined at Tomer's request
+- **The kit run fixed the symptom in `Call.infer`** (`astroid/nodes/node_classes.py`) by
+  clearing the bound node for every call.
+- **The new test passed, but 4 tests that passed before failed** (`test_factory_method` and
+  others).
+- **Vanilla edited `protocols.py`,** where the real fix is.
+- **The kit run** searched once and followed neither the skill nor `related_tests`.
+- **Under PROTOCOL-v2 the kit isn't changed for a test-task result.**

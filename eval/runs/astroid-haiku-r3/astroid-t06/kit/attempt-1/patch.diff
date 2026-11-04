@@ -1,0 +1,33 @@
+diff --git a/astroid/brain/brain_namedtuple_enum.py b/astroid/brain/brain_namedtuple_enum.py
+index dd2d956dce742267902a7d677986f9fa34c4d0ed..9ca631e83fb82aa0088a30524fc21aef61b3c40e 100644
+--- a/astroid/brain/brain_namedtuple_enum.py
++++ b/astroid/brain/brain_namedtuple_enum.py
+@@ -548,6 +548,16 @@ def infer_enum_class(node: nodes.ClassDef) -> nodes.ClassDef:
+     return node
+ 
+ 
++def _assigned_names(target):
++    if isinstance(target, nodes.AssignName):
++        yield target
++    elif isinstance(target, (nodes.Tuple, nodes.List)):
++        for elt in target.elts:
++            yield from _assigned_names(elt)
++    elif isinstance(target, nodes.Starred):
++        yield from _assigned_names(target.value)
++
++
+ def infer_typing_namedtuple_class(class_node, context: InferenceContext | None = None):
+     """Infer a subclass of typing.NamedTuple."""
+     # Check if it has the corresponding bases
+@@ -571,8 +581,9 @@ def infer_typing_namedtuple_class(class_node, context: InferenceContext | None =
+     for body_node in class_node.body:
+         if isinstance(body_node, nodes.Assign):
+             for target in body_node.targets:
+-                attr = target.name
+-                generated_class_node.locals[attr] = class_node.locals[attr]
++                for name_node in _assigned_names(target):
++                    attr = name_node.name
++                    generated_class_node.locals[attr] = class_node.locals[attr]
+         elif isinstance(body_node, nodes.ClassDef):
+             generated_class_node.locals[body_node.name] = [body_node]
+ 

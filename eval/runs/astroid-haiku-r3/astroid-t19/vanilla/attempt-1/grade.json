@@ -1,0 +1,14 @@
+{
+  "task_id": "astroid-t19",
+  "label": "astroid-haiku-r3-vanilla-1",
+  "resolved": true,
+  "reason": null,
+  "run_status": "ok",
+  "duration_s": 7.14,
+  "f2p_failed": [],
+  "p2p_failed": [],
+  "touched_tests": [],
+  "touched_hidden": [],
+  "touched_protected": [],
+  "network_attempts": 0
+}

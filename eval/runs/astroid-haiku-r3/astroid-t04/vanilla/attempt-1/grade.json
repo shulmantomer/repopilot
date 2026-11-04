@@ -1,0 +1,18 @@
+{
+  "task_id": "astroid-t04",
+  "label": "astroid-haiku-r3-vanilla-1",
+  "resolved": false,
+  "reason": "1 FAIL_TO_PASS and 1 PASS_TO_PASS tests did not pass",
+  "run_status": "ok",
+  "duration_s": 7.05,
+  "f2p_failed": [
+    "tests/test_inference.py::test_classmethod_returned_tuple_subscript_ignores_unrelated_boundnode"
+  ],
+  "p2p_failed": [
+    "tests/test_inference.py::InferenceTest::test_binary_op_or_union_type"
+  ],
+  "touched_tests": [],
+  "touched_hidden": [],
+  "touched_protected": [],
+  "network_attempts": 0
+}

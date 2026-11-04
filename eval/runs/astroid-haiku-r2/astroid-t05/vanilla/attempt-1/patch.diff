@@ -1,0 +1,13 @@
+diff --git a/astroid/brain/brain_namedtuple_enum.py b/astroid/brain/brain_namedtuple_enum.py
+index 5e7813426dc14b41c818dc490e623d9ef0eaa1d7..00103ce718f6d4a71fd1dcf079b56200ebf0d463 100644
+--- a/astroid/brain/brain_namedtuple_enum.py
++++ b/astroid/brain/brain_namedtuple_enum.py
+@@ -92,7 +92,7 @@ def infer_func_form(
+         name, names = _find_func_form_arguments(node, context)
+         try:
+             attributes: list[str] = names.value.replace(",", " ").split()
+-        except AttributeError as exc:
++        except (AttributeError, TypeError) as exc:
+             # Handle attributes of NamedTuples
+             if not enum:
+                 attributes = []

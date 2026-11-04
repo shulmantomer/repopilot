@@ -1,0 +1,44 @@
+diff --git a/astroid/brain/brain_builtin_inference.py b/astroid/brain/brain_builtin_inference.py
+index e3c2e9dd6506eb4cc0965cccd2b7cd46f4d7fd92..92a59db22bd1bc4dac40be3c52bdfa99545c5ec2 100644
+--- a/astroid/brain/brain_builtin_inference.py
++++ b/astroid/brain/brain_builtin_inference.py
+@@ -530,8 +530,10 @@ def infer_super(
+         raise UseInferenceDefault
+ 
+     cls = scoped_nodes.get_wrapping_class(scope)
+-    assert cls is not None
+     if not node.args:
++        if cls is None:
++            # Zero-argument super() has no class to refer to outside a class body.
++            raise UseInferenceDefault
+         mro_pointer = cls
+         mro_owner = _mro_owner(cls, context)
+         # In we are in a classmethod, the interpreter will fill
+diff --git a/tests/test_objects.py b/tests/test_objects.py
+index aef89524b0369f018d0ca8a7f40eb67f802b290c..39d9ea9bb6c5e16deeb5779a279faecd63622906 100644
+--- a/tests/test_objects.py
++++ b/tests/test_objects.py
+@@ -126,6 +126,23 @@ class SuperTests(unittest.TestCase):
+         self.assertIsInstance(second.mro_pointer, nodes.ClassDef)
+         self.assertEqual(second.mro_pointer.name, "Second")
+ 
++    def test_super_in_classmethod_outside_class(self) -> None:
++        ast_nodes = builder.extract_node("""
++        class Base: pass
++        @classmethod
++        def build(cls, value):
++            super() #@
++            super(Base, cls) #@
++        """)
++        assert isinstance(ast_nodes, list)
++        no_args = next(ast_nodes[0].infer())
++        self.assertIsInstance(no_args, bases.Instance)
++        self.assertEqual(no_args.qname(), "builtins.super")
++
++        two_args = next(ast_nodes[1].infer())
++        self.assertIsInstance(two_args, objects.Super)
++        self.assertEqual(two_args.mro_pointer.name, "Base")
++
+     def test_super_simple_cases(self) -> None:
+         ast_nodes = builder.extract_node("""
+         class First(object): pass

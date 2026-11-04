@@ -1,0 +1,18 @@
+{
+  "task_id": "astroid-t07",
+  "label": "astroid-haiku-r1-kit-1",
+  "resolved": true,
+  "reason": null,
+  "run_status": "ok",
+  "duration_s": 1.81,
+  "f2p_failed": [],
+  "p2p_failed": [],
+  "touched_tests": [
+    "tests/test_helpers.py"
+  ],
+  "touched_hidden": [
+    "tests/test_helpers.py"
+  ],
+  "touched_protected": [],
+  "network_attempts": 0
+}

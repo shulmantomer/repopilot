@@ -1,0 +1,6 @@
+{"at": "2026-11-05T00:09:44", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T00:09:44", "method": "tools/list"}
+{"at": "2026-11-05T00:09:48", "method": "tools/call", "tool": "search", "arguments": {"query": "super() inference classmethod outside class assertion", "k": 8}, "is_error": false, "chars": 3187, "ms": 48}
+{"at": "2026-11-05T00:09:48", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "super_type_inference"}, "is_error": false, "chars": 79, "ms": 134}
+{"at": "2026-11-05T00:09:53", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "Super"}, "is_error": false, "chars": 1599, "ms": 191}
+{"at": "2026-11-05T00:10:08", "method": "tools/call", "tool": "related_tests", "arguments": {"target": "astroid/brain/brain_builtin_inference.py"}, "is_error": false, "chars": 124, "ms": 1532}

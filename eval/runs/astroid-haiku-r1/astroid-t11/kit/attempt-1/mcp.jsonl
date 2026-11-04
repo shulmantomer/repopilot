@@ -1,0 +1,4 @@
+{"at": "2026-11-04T23:55:58", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-04T23:55:58", "method": "tools/list"}
+{"at": "2026-11-04T23:56:05", "method": "tools/call", "tool": "search", "arguments": {"query": "super() inference classmethod assertion _infer_super / SuperAccessor / super object mro pointer", "k": 8}, "is_error": false, "chars": 3171, "ms": 54}
+{"at": "2026-11-04T23:56:05", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "infer_super"}, "is_error": false, "chars": 395, "ms": 148}

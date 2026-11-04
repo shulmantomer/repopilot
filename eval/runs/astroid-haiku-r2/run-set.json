@@ -1,0 +1,128 @@
+{
+  "name": "astroid-haiku-r2",
+  "split": "test",
+  "model": "claude-haiku-5-5",
+  "tasks": [
+    "astroid-t04",
+    "astroid-t05",
+    "astroid-t06",
+    "astroid-t07",
+    "astroid-t11",
+    "astroid-t19"
+  ],
+  "seed": 20261104,
+  "claude_code_version": "2.1.283 (Claude Code)",
+  "kit_commit": "94ce3b157012caf6ce43881801cbb9268f58e0de",
+  "created": "2026-11-05T00:01:35",
+  "order": [
+    [
+      "astroid-t04",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "astroid-t05",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "astroid-t06",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "astroid-t07",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "astroid-t11",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "astroid-t19",
+      "vanilla",
+      "kit"
+    ]
+  ],
+  "runs": {
+    "astroid-t04/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t04/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t05/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t05/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t06/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t06/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t07/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t07/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t11/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t11/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t19/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "astroid-t19/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    }
+  },
+  "kit_trees": {
+    "plugin": "4dec496d6e51a27b1a3ba21f42a3a6359d040ef0",
+    "src/repopilot": "452389a1718b5c4162508fe6556b0bd358f9baec"
+  },
+  "round": 2
+}
