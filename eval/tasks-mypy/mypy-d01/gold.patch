@@ -1,0 +1,12 @@
+diff --git a/mypy/checker.py b/mypy/checker.py
+index 33705c98e10c3e9cbd626e420082db2526874a7b..d13b927b28f2ffad374a7adb37c8475b39ee7142 100644
+--- a/mypy/checker.py
++++ b/mypy/checker.py
+@@ -1825,6 +1825,7 @@ class TypeChecker(NodeVisitor[None], TypeCheckerSharedApi, SplittingVisitor):
+                         "Consider using the upper bound "
+                         f"{format_type(typ.ret_type.upper_bound, self.options)} instead",
+                         context=typ.ret_type,
++                        code=TYPE_VAR,
+                     )
+ 
+     def check_default_params(self, item: FuncItem, body_is_trivial: bool | None = None) -> None:

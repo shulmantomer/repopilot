@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-t05
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 4b6ec9d6e5ef73cb99b8741020b44dc5d8cd7909
+  fix: 3ad6157f9b66e71738bf39cae939aef7c3fd7ea8
+  fix_subject: Fix match statement narrowing for self-matching class patterns with literal arguments (#21918)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-python310.test
+  source:
+  - mypy/checkpattern.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-python310.test::testMatchClassPatternLiteralNegativeNarrowing
+pass_to_pass:
+  file: p2p.txt
+  count: 200
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

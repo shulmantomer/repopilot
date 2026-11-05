@@ -1,0 +1,44 @@
+diff --git a/test-data/unit/check-typeddict.test b/test-data/unit/check-typeddict.test
+index 978f0d849c23b4b44dffecbef5a214c8d98b0779..c1d2c2b515b729d9941aade4a1872d398d01fed3 100644
+--- a/test-data/unit/check-typeddict.test
++++ b/test-data/unit/check-typeddict.test
+@@ -6148,3 +6148,18 @@ def test(f: Callable[[object], object]) -> None: ...
+ test(foo)  # E: Argument 1 to "test" has incompatible type overloaded function; expected "Callable[[object], object]"
+ [builtins fixtures/dict.pyi]
+ [typing fixtures/typing-typeddict.pyi]
++
++
++[case testTypeDictCallableUnpackExpansionNoCrash]
++from typing import TypeVar, Unpack, Generic
++from typing_extensions import TypedDict
++
++class TD(TypedDict, Generic[T]):
++    x: int
++    y: T
++
++T = TypeVar("T", int, str)
++def foo(t: T, **kwargs: Unpack[TD[T]]) -> None:
++    reveal_type(kwargs)  # N: Revealed type is "TypedDict('__main__.TD', {'x': builtins.int, 'y': builtins.int})" \
++                         # N: Revealed type is "TypedDict('__main__.TD', {'x': builtins.int, 'y': builtins.str})"
++[builtins fixtures/dict.pyi]
+diff --git a/test-data/unit/check-typevar-tuple.test b/test-data/unit/check-typevar-tuple.test
+index 232d516da85b7d6f0e7bedfdfac38f378888647b..8486df0ed071df2ec25d76c582d14518f90a17ac 100644
+--- a/test-data/unit/check-typevar-tuple.test
++++ b/test-data/unit/check-typevar-tuple.test
+@@ -3216,6 +3216,16 @@ reveal_type(mix2(b2))  # N: Revealed type is "tuple[Any, tuple[builtins.int, bui
+ reveal_type(mix2(b3))  # N: Revealed type is "tuple[builtins.int, tuple[Any, builtins.str]]"
+ [builtins fixtures/tuple.pyi]
+ 
++[case testTupleTypeCallableUnpackExpansionNoCrash]
++from typing import TypeVar, Unpack
++
++T = TypeVar("T", int, str)
++
++def foo(*args: Unpack[tuple[int, T]]) -> None:
++    reveal_type(args)  # N: Revealed type is "tuple[builtins.int, builtins.int]" \
++                       # N: Revealed type is "tuple[builtins.int, builtins.str]"
++[builtins fixtures/tuple.pyi]
++
+ [case testTypeVarTupleOverloadNoCrash]
+ from typing import Any, overload, Callable
+ from typing_extensions import TypeVarTuple, Unpack

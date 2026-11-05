@@ -1,0 +1,21 @@
+diff --git a/test-data/unit/check-parameter-specification.test b/test-data/unit/check-parameter-specification.test
+index f5eb4c416cda0506240fe8d972eaf2f1ef049086..795af772f5fb1d344bcb2d1c477a1ae7b42af244 100644
+--- a/test-data/unit/check-parameter-specification.test
++++ b/test-data/unit/check-parameter-specification.test
+@@ -2787,3 +2787,16 @@ g2(y1)  # E: Argument 1 to "g2" has incompatible type "Y[[str]]"; expected "Y[[i
+ g3(y1)
+ [builtins fixtures/paramspec.pyi]
+ [typing fixtures/typing-full.pyi]
++
++[case testParamSpecNoCrashOnConcatenateInCallableArg]
++from typing import Callable
++from typing_extensions import Concatenate, ParamSpec
++
++P = ParamSpec("P")
++
++def takes_paramspec(f: Callable[P, object]) -> bool:
++    return False
++
++def run(callback: Callable[[Concatenate[int, ...]], None]) -> None:  # E: Concatenate is only valid as the first argument to Callable
++    takes_paramspec(callback)
++[builtins fixtures/paramspec.pyi]

@@ -1,0 +1,37 @@
+schema_version: 1
+id: mypy-t18
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 69dcb3820f973a6e1effcb2b7cbe779181bf382f
+  fix: fe98edcf3009840243a3658f702fefbaf0eef385
+  fix_subject: Fix new style union aliases with not ready items (#22172)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-newsemanal.test
+  - test-data/unit/fixtures/ops.pyi
+  source:
+  - mypy/semanal.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-newsemanal.test::testNewAnalyzerTypeAnnotationCycle4
+- mypy/test/testcheck.py::TypeCheckSuite::check-newsemanal.test::testUnionNewSyntaxDeepDeferral
+- mypy/test/testcheck.py::TypeCheckSuite::check-newsemanal.test::testUnionNewSyntaxImportCycleNoCrash
+- mypy/test/testcheck.py::TypeCheckSuite::check-newsemanal.test::testUnionNewSyntaxUndefinedAttrNoCrash
+- mypy/test/testcheck.py::TypeCheckSuite::check-newsemanal.test::testUnionNewSyntaxUndefinedAttrRegular
+- mypy/test/testcheck.py::TypeCheckSuite::check-newsemanal.test::testUnionNewSyntaxUndefinedAttrRegularReassign
+pass_to_pass:
+  file: p2p.txt
+  count: 227
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

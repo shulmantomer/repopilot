@@ -1,0 +1,75 @@
+diff --git a/mypy/test/teststubtest.py b/mypy/test/teststubtest.py
+index fb83ff0ef528c0b641699483b4c75fb6f4581ed1..788f1ed545115d6061bf5fa13eda1f732b3a60b1 100644
+--- a/mypy/test/teststubtest.py
++++ b/mypy/test/teststubtest.py
+@@ -123,6 +123,11 @@ class frozenset(Generic[T]): ...
+ 
+ class function: pass
+ 
++class sentinel:
++    __name__: str
++    __module__: str
++    def __new__(cls, name: str, /, *, repr: str | None = None) -> sentinel: ...
++
+ class int: ...
+ class float: ...
+ class bool(int): ...
+@@ -3074,6 +3079,58 @@ assert annotations
+             error=None,
+         )
+ 
++    @collect_cases
++    def test_object_marker(self) -> Iterator[Case]:
++        yield Case(
++            stub="""
++            def f(x: int = ...) -> None: ...
++            """,
++            runtime="""
++            _MISSING = object()
++
++
++            def f(x=_MISSING):
++                pass
++            """,
++            error=None,
++        )
++
++    @collect_cases
++    def test_sentinel_object_like_marker(self) -> Iterator[Case]:
++        yield Case(
++            stub="""
++            def f(x: int = ...) -> None: ...
++            """,
++            runtime="""
++            from typing_extensions import sentinel
++
++            _MISSING = sentinel("_MISSING")
++
++
++            def f(x=_MISSING):
++                pass
++            """,
++            error=None,
++        )
++
++    @collect_cases
++    def test_legacy_sentinel_object_like_marker(self) -> Iterator[Case]:
++        yield Case(
++            stub="""
++            def f(x: int = ...) -> None: ...
++            """,
++            runtime="""
++            from typing_extensions import Sentinel
++
++            _MISSING = Sentinel("_MISSING")
++
++
++            def f(x=_MISSING):
++                pass
++            """,
++            error=None,
++        )
++
+ 
+ def remove_color_code(s: str) -> str:
+     return re.sub("\\x1b.*?m", "", s)  # this works!

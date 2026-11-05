@@ -1,0 +1,24 @@
+diff --git a/test-data/unit/check-protocols.test b/test-data/unit/check-protocols.test
+index ea0255d916127132b2a0b1f5c6fa41701be4d640..75a0dfe2f5f451f8b46b7e93edb622b65e236859 100644
+--- a/test-data/unit/check-protocols.test
++++ b/test-data/unit/check-protocols.test
+@@ -4803,3 +4803,19 @@ class C:
+ # This should not cause infinite recursion.
+ x: P[int] = C()
+ [builtins fixtures/tuple.pyi]
++
++[case testLateSelfArgCheckRejectsProtoImpl]
++from typing import Generic, Protocol, TypeVar
++
++T = TypeVar("T")
++
++class SupportsFoo(Protocol):
++    def foo(self) -> None: ...
++
++class Bad(Generic[T]):
++    x: T
++    def foo(self: Bad[int]) -> None: ...
++
++bad: Bad[str] = Bad()
++fail: SupportsFoo = bad  # E: Incompatible types in assignment (expression has type "Bad[str]", variable has type "SupportsFoo")
++[builtins fixtures/tuple.pyi]

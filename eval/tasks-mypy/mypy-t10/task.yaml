@@ -1,0 +1,30 @@
+schema_version: 1
+id: mypy-t10
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: ed82143005fe72aa054fd026de40c2ad7cf58268
+  fix: f4f1a05d46d5c7d26f25a73c4fbfd56621d81233
+  fix_subject: Fix stubtest false positive for sentinel default values (#22017)
+source_issue: null
+files:
+  test:
+  - mypy/test/teststubtest.py
+  source:
+  - mypy/stubtest.py
+  ignored: []
+validation:
+  status: invalid
+  reason: 'bug not reproduced at base: no hidden test fails'
+fail_to_pass: []
+pass_to_pass:
+  file: p2p.txt
+  count: 0
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

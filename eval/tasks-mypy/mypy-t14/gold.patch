@@ -1,0 +1,30 @@
+diff --git a/mypy/semanal.py b/mypy/semanal.py
+index 5ef5223c23462c39ffe3956d5f881d6a48afe62e..251e4115bd6654c2177c9704a5b127760fd28385 100644
+--- a/mypy/semanal.py
++++ b/mypy/semanal.py
+@@ -5904,7 +5904,9 @@ class SemanticAnalyzer(
+                 python_3_12_type_alias=True,
+             )
+             alias_node.default_depends = default_depends
+-            s.alias_node = alias_node
++            if s.alias_node is None:
++                # If there is an existing node, it will be modified in-place.
++                s.alias_node = alias_node
+ 
+             updated = False
+             if (
+@@ -6329,9 +6331,11 @@ class SemanticAnalyzer(
+         if types is None:
+             return
+         base = expr.base
+-        expr.analyzed = TypeApplication(base, types)
+-        expr.analyzed.line = expr.line
+-        expr.analyzed.column = expr.column
++        if not isinstance(expr.analyzed, TypeAliasExpr):
++            # Do not re-point r.h.s. of a type alias, it is all set.
++            expr.analyzed = TypeApplication(base, types)
++            expr.analyzed.line = expr.line
++            expr.analyzed.column = expr.column
+ 
+         if isinstance(base, RefExpr) and base.fullname == "librt.vecs.vec":
+             # Apply restrictions specific to vec

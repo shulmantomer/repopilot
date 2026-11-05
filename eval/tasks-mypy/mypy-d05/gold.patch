@@ -1,0 +1,14 @@
+diff --git a/mypy/checker.py b/mypy/checker.py
+index 612d2face5b8a3ccc1e2767b9528f46c302e52eb..36c9377af0bc8ebc987a8055612d5a2976dc2fc2 100644
+--- a/mypy/checker.py
++++ b/mypy/checker.py
+@@ -1487,7 +1487,8 @@ class TypeChecker(NodeVisitor[None], TypeCheckerSharedApi, SplittingVisitor):
+                         # TODO: check recursively for inner type variables
+                         if (
+                             arg_type.variance == COVARIANT
+-                            and defn.name not in ("__init__", "__new__", "__post_init__")
++                            and defn.name
++                            not in {"__init__", "__new__", "__post_init__", "__replace__"}
+                             and not is_private(defn.name)  # private methods are not inherited
+                             and (i != 0 or not found_self)
+                         ):

@@ -1,0 +1,14 @@
+{
+  "code": "import os\nimport tempfile\n\nfrom mypy import api\n\nSOURCE = \"\"\"\nfrom typing import Callable\nfrom typing_extensions import Concatenate, ParamSpec\n\nP = ParamSpec(\"P\")\n\ndef accepts(f: Callable[P, object]) -> None: ...\n\ndef register(handler: Callable[[Concatenate[int, ...]], None]) -> None:\n    accepts(handler)\n\"\"\"\n\nwith tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:\n    os.chdir(tmp)\n    with open(\"example.py\", \"w\") as f:\n        f.write(SOURCE)\n    stdout, stderr, status = api.run([\"example.py\"])\n    print((stdout + stderr).strip())\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "example.py:10: error: INTERNAL ERROR -- Please try using mypy master on GitHub:\nhttps://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build\nIf this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues\nversion: 2.4.0+dev.27291ca613258e08c6553de240046e6e44cfd361\nexample.py:10: note: please use --show-traceback to print a traceback when reporting a bug"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "example.py:9: error: Concatenate is only valid as the first argument to Callable  [valid-type]\nFound 1 error in 1 file (checked 1 source file)"
+  },
+  "differs": true
+}

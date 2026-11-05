@@ -1,0 +1,14 @@
+{
+  "code": "import os\nimport tempfile\n\nfrom mypy import api\n\nSOURCE = \"\"\"\nimport enum\n\nclass Command(enum.Enum):\n    START = enum.auto()\n    STOP = enum.auto()\n\n    def __call__(self, verbose: bool = False) -> str:\n        return self.name\n\ncmd = Command.START\n\nmatch cmd:\n    case Command.START:\n        cmd()\n    case _:\n        cmd()\n\"\"\"\n\nwith tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:\n    os.chdir(tmp)\n    with open(\"example.py\", \"w\") as f:\n        f.write(SOURCE)\n    stdout, stderr, status = api.run([\"example.py\"])\n    print((stdout + stderr).strip())\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "example.py:15: error: \"Literal[Command.START]\" not callable  [misc]\nexample.py:17: error: \"Literal[Command.STOP]\" not callable  [misc]\nFound 2 errors in 1 file (checked 1 source file)"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "Success: no issues found in 1 source file"
+  },
+  "differs": true
+}

@@ -1,0 +1,97 @@
+diff --git a/test-data/unit/check-newsemanal.test b/test-data/unit/check-newsemanal.test
+index f2dec80051831f6380903f06c87b19e77e4633aa..8d391d4725e8a2b2628df5e23cd542c71da71354 100644
+--- a/test-data/unit/check-newsemanal.test
++++ b/test-data/unit/check-newsemanal.test
+@@ -75,7 +75,7 @@ from b import bad # E: Module "b" has no attribute "bad"
+ [file b.py]
+ # TODO: Could we generate an error here as well?
+ from a import bad
+-[targets a, b, a, b, a, b, a, b, __main__]
++[targets a, b, a, b, a, b, __main__]
+ 
+ [case testNewAnalyzerExportedValuesInImportAll]
+ from m import *
+@@ -3248,3 +3248,71 @@ def test() -> None:
+ 
+     class Model:
+         pass
++
++[case testUnionNewSyntaxUndefinedAttrNoCrash]
++class Test(Flag):  # E: Name "Flag" is not defined
++    A = auto()  # E: Name "auto" is not defined
++    B = auto()  # E: Name "auto" is not defined
++
++AB = Test.A | Test.B
++
++[case testUnionNewSyntaxUndefinedAttrRegular]
++class Test(Flag):  # E: Name "Flag" is not defined
++    A = 1
++    B = 2
++
++AB = Test.A | Test.B
++reveal_type(AB)  # N: Revealed type is "builtins.int"
++[builtins fixtures/ops.pyi]
++
++[case testUnionNewSyntaxUndefinedAttrRegularReassign]
++class Test(Flag):  # E: Name "Flag" is not defined
++    A = 1
++    B = 2
++
++AB = Test.A | Test.B
++C = AB
++reveal_type(AB)  # N: Revealed type is "builtins.int"
++reveal_type(C)  # N: Revealed type is "builtins.int"
++[builtins fixtures/ops.pyi]
++
++[case testUnionNewSyntaxNested]
++class Test(Flag):  # E: Name "Flag" is not defined
++    class A: ...
++    class B: ...
++
++AB = Test.A | Test.B
++ab: AB
++reveal_type(ab)  # N: Revealed type is "__main__.Test.A | __main__.Test.B"
++
++[case testUnionNewSyntaxImportCycleNoCrash]
++import m
++[file m.py]
++from lib import A
++
++AB = int | A
++
++[file lib.py]
++from m import whatever  # type: ignore
++
++A = whatever.A
++
++[case testAliasToNestedClassInsideClassDependingOnAlias]
++class D(list[A]):
++    class C: ...
++
++A = D.C
++x: A
++reveal_type(x)  # N: Revealed type is "__main__.D.C"
++
++[case testUnionNewSyntaxDeepDeferral]
++# flags: --disable-error-code=used-before-def
++
++A = str | B
++
++B = C
++C = D
++class D: ...
++
++x: A
++reveal_type(x)  # N: Revealed type is "builtins.str | __main__.D"
+diff --git a/test-data/unit/fixtures/ops.pyi b/test-data/unit/fixtures/ops.pyi
+index df615f8f65746f192cf3ede847b36097b09c2f70..ec38ae740b27716f5e8acc20be48c11118f6433c 100644
+--- a/test-data/unit/fixtures/ops.pyi
++++ b/test-data/unit/fixtures/ops.pyi
+@@ -43,6 +43,7 @@ class int:
+     def __rtruediv__(self, x: 'int') -> 'int': pass
+     def __mod__(self, x: 'int') -> 'int': pass
+     def __floordiv__(self, x: 'int') -> 'int': pass
++    def __or__(self, x: 'int') -> 'int': pass
+     def __pow__(self, x: 'int', __modulo: Optional[int] = ...) -> Any: pass
+     def __pos__(self) -> 'int': pass
+     def __neg__(self) -> 'int': pass

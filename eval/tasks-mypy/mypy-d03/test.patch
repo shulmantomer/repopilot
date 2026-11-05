@@ -1,0 +1,32 @@
+diff --git a/test-data/unit/check-dataclasses.test b/test-data/unit/check-dataclasses.test
+index 54b3afadc8b32ac1ede8dcc8ec09f1b17e33bebe..5ac03184211675b5d2b9c3016d0d9e3af3c7c184 100644
+--- a/test-data/unit/check-dataclasses.test
++++ b/test-data/unit/check-dataclasses.test
+@@ -2609,6 +2609,27 @@ class Y(X):
+ [builtins fixtures/tuple.pyi]
+ 
+ 
++[case testDunderReplaceDoesNotBlockPlainIssubclassNarrowing]
++# https://github.com/python/mypy/issues/21635
++# flags: --python-version 3.13
++from dataclasses import dataclass
++
++@dataclass
++class A: ...
++@dataclass
++class M: ...
++@dataclass
++class B(A): ...
++@dataclass
++class C(M, A): ...
++
++cls: type[A] = C
++if issubclass(cls, M):
++    reveal_type(cls)  # N: Revealed type is "type[__main__.<subclass of "__main__.A" and "__main__.M">]"
++    n: int = 'foo'  # E: Incompatible types in assignment (expression has type "str", variable has type "int")
++[builtins fixtures/isinstancelist.pyi]
++
++
+ [case testFrozenWithFinal]
+ from dataclasses import dataclass
+ from typing import Final

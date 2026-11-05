@@ -1,0 +1,40 @@
+schema_version: 1
+id: mypy-t09
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 27291ca613258e08c6553de240046e6e44cfd361
+  fix: f179d1ebfef0f4850274374c3f5256aed3bcccb3
+  fix_subject: Fix crashing on invalid `Concatenate` usage (#21562)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-parameter-specification.test
+  source:
+  - mypy/typeanal.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-parameter-specification.test::testParamSpecNoCrashOnConcatenateInCallableArg
+pass_to_pass:
+  file: p2p.txt
+  count: 117
+issue:
+  file: issue.md
+  specified: true
+  acknowledged:
+  - finding: hidden-test-line:from typing import Callable
+    reason: A standard import line that any reproduction of this feature needs; it says nothing about
+      the fix.
+  - finding: hidden-test-line:from typing_extensions import Concatenate, ParamSpec
+    reason: A standard import line that any reproduction of this feature needs; it says nothing about
+      the fix.
+  - finding: new-literal:Concatenate is only valid as the first argument to Callable
+    reason: The hidden test asserts this exact new error message, so the issue must state it to specify
+      the behaviour. Spec risk, flagged for review.
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-05'

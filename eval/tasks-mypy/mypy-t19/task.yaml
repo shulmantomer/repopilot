@@ -1,0 +1,33 @@
+schema_version: 1
+id: mypy-t19
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 30099ec84e26fa230a27c6915a52cd2948211a1c
+  fix: f5d467a7b127345cf0b993eacccf92362d67520c
+  fix_subject: Prevent crash on partial type inferred by a nested expression (#22190)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-python38.test
+  source:
+  - mypy/checker.py
+  - mypy/checkexpr.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-python38.test::testPartialTypeResolvedByCallInAssignmentRvalueDict
+- mypy/test/testcheck.py::TypeCheckSuite::check-python38.test::testPartialTypeResolvedByWalrusInAssignmentRvalueList
+pass_to_pass:
+  file: p2p.txt
+  count: 60
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

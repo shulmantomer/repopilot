@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-t08
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 51258d349f46814ae0e9849b0792cd31c678b13d
+  fix: 27291ca613258e08c6553de240046e6e44cfd361
+  fix_subject: Fix crash in match statement when subject expression have unpacked tuple (#21989)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-python310.test
+  source:
+  - mypy/checker.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-python310.test::testMatchUnpackedTupleSubjectExpressionNoCrash
+pass_to_pass:
+  file: p2p.txt
+  count: 201
+issue:
+  file: issue.md
+  specified: true
+  acknowledged: []
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-05'

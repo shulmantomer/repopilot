@@ -1,0 +1,75 @@
+diff --git a/mypy/checker.py b/mypy/checker.py
+index 9493a1014c3eea511e849cbc20959d3bd2008748..03120d18b0733a4a06c7ffd75392d3da653a7acd 100644
+--- a/mypy/checker.py
++++ b/mypy/checker.py
+@@ -2295,7 +2295,12 @@ class TypeChecker(NodeVisitor[None], TypeCheckerSharedApi, SplittingVisitor):
+             result: list[tuple[FuncItem, CallableType]] = []
+             for substitutions in itertools.product(*subst):
+                 mapping = dict(substitutions)
+-                result.append((expand_func(defn, mapping), expand_type(typ, mapping)))
++                result.append(
++                    (
++                        expand_func(defn, mapping),
++                        expand_type(typ, mapping, normalize_callables=False),
++                    )
++                )
+             return result
+         else:
+             return [(defn, typ)]
+diff --git a/mypy/expandtype.py b/mypy/expandtype.py
+index fd507216a6be95145585a2b4e1b3207d9b085ec3..1257b91ed390c3c417361a31234e047b6e15fa24 100644
+--- a/mypy/expandtype.py
++++ b/mypy/expandtype.py
+@@ -52,7 +52,9 @@ import mypy.type_visitor  # ruff: isort: skip
+ 
+ 
+ @overload
+-def expand_type(typ: CallableType, env: Mapping[TypeVarId, Type]) -> CallableType: ...
++def expand_type(
++    typ: CallableType, env: Mapping[TypeVarId, Type], normalize_callables: bool = True
++) -> CallableType: ...
+ 
+ 
+ @overload
+@@ -63,11 +65,13 @@ def expand_type(typ: ProperType, env: Mapping[TypeVarId, Type]) -> ProperType: .
+ def expand_type(typ: Type, env: Mapping[TypeVarId, Type]) -> Type: ...
+ 
+ 
+-def expand_type(typ: Type, env: Mapping[TypeVarId, Type]) -> Type:
++def expand_type(
++    typ: Type, env: Mapping[TypeVarId, Type], normalize_callables: bool = True
++) -> Type:
+     """Substitute any type variable references in a type given by a type
+     environment.
+     """
+-    return typ.accept(ExpandTypeVisitor(env))
++    return typ.accept(ExpandTypeVisitor(env, normalize_callables))
+ 
+ 
+ @overload
+@@ -182,9 +186,15 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+ 
+     variables: Mapping[TypeVarId, Type]  # TypeVar id -> TypeVar value
+ 
+-    def __init__(self, variables: Mapping[TypeVarId, Type]) -> None:
++    def __init__(
++        self, variables: Mapping[TypeVarId, Type], normalize_callables: bool = True
++    ) -> None:
+         super().__init__()
+         self.variables = variables
++        # Usually we want normalized callables (therefore default is True), but there
++        # are some cases when we don't. For example, when expanding callable with
++        # type variables with values. We want to keep the shape matching argument structure.
++        self.normalize_callables = normalize_callables
+ 
+     def visit_unbound_type(self, t: UnboundType) -> Type:
+         return t
+@@ -497,7 +507,7 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+             type_is=t.type_is.accept(self) if t.type_is is not None else None,
+             instance_type=instance_type,
+         )
+-        if needs_normalization:
++        if needs_normalization and self.normalize_callables:
+             return expanded.with_normalized_var_args()
+         return expanded
+ 

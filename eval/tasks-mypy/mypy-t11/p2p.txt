@@ -1,0 +1,3 @@
+mypy/test/testipc.py::IPCTests::test_connect_twice
+mypy/test/testipc.py::IPCTests::test_multiple_messages
+mypy/test/testipc.py::IPCTests::test_transaction_large

@@ -1,0 +1,30 @@
+schema_version: 1
+id: mypy-t20
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: ffbfb87cd98e36cea135af46ac038e364cb2289c
+  fix: 9f5e075be1fa96d2e8c1e225f43bf664ae56c9af
+  fix_subject: Avoid missing-import errors for t-strings below Python 3.14 (#22188)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-python314.test
+  source:
+  - mypy/build.py
+  ignored: []
+validation:
+  status: invalid
+  reason: 'test infrastructure error: pytest exit code 5'
+fail_to_pass: []
+pass_to_pass:
+  file: p2p.txt
+  count: 0
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

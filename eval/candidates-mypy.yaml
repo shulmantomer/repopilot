@@ -1,0 +1,83 @@
+# Fix commits from mypy that become bug-fix tasks: eval v2, rung 2 of the size ladder
+# (eval/PROTOCOL-v2.md section 2). The selection below was fixed on 2026-11-05, before any of
+# these tasks was built or validated, under the rules PROTOCOL-v2 fixes for every rung.
+#
+# Build:    .venv\Scripts\python.exe -m repopilot_eval --candidates eval/candidates-mypy.yaml --tasks-dir eval/tasks-mypy build
+# Validate: .venv\Scripts\python.exe -m repopilot_eval --candidates eval/candidates-mypy.yaml --tasks-dir eval/tasks-mypy validate
+#
+# Selection:
+#   - Window: authored on or after 2026-07-01 (the model's training data cutoff is June 2026),
+#     on master's first-parent line, with exactly one parent.
+#   - A fix touches 1-3 files under mypy/ (not mypy/test/ or mypy/typeshed/) and at least one
+#     test file (test-data/ or mypy/test/), and its subject names a bug.
+#   - Excluded, each before validation:
+#       not a user-facing bug: 51258d349f (typos), 4c91067470 (a feature: namespaced error
+#         codes), 351a61f689 (a refactor of error handling), 00e0bff0d3 (a better diagnostic),
+#         69dcb3820f (internal error contexts), d4294bbc1c (an inference change whose subject
+#         names no bug);
+#       performance, which a hidden test can't specify: 1ca7337fef, ae5ca6f796, 4c5c588a56,
+#         049dbf090d;
+#       platform or another package: e576c204a2 (free-threaded Python), fbb46ae2a3 (mypyc).
+#   - Dev pool: the fixes authored in July 2026. Test pool: those authored from 2026-08-01.
+#   - The 6 test tasks are drawn from the test pool's valid tasks with random.Random(20261103)
+#     .sample(sorted valid ids, 6). Only drawn tasks get issue texts.
+# PR numbers are not issue numbers, so source_issue is null throughout.
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+  mirror: .work/mirror/mypy.git
+  test_prefixes: [test-data/, mypy/test/]
+  source_prefixes: [mypy/]
+  probe_module: mypy
+  # Graded runs collect only the hidden tests: a hidden *.test data file is run through the
+  # suite that collects it (validate.hidden_selectors). One data file can hold ~1,000 cases.
+  test_scope: hidden_files
+  timeout_s: 900
+  agent_venv: .venv-agent-mypy
+
+tasks:
+  # The test tasks: drawn on 2026-11-05 from the 20 valid test-pool tasks (seed 20261103).
+  - {id: mypy-t04, split: test, fix: 44c0d9f1ef, source_issue: null,
+     note: "Sentinel identity lost through generic substitution and inference."}
+  - {id: mypy-t06, split: test, fix: cb02891231, source_issue: null,
+     note: "Callable enum narrowing."}
+  - {id: mypy-t08, split: test, fix: 27291ca613, source_issue: null,
+     note: "Crash in a match statement on an unpacked tuple subject."}
+  - {id: mypy-t09, split: test, fix: f179d1ebfe, source_issue: null,
+     note: "Crash on invalid Concatenate usage."}
+  - {id: mypy-t13, split: test, fix: 0967b8a894, source_issue: null,
+     note: "Crash in a function with Unpack and a constrained TypeVar."}
+  - {id: mypy-t22, split: test, fix: 0a2424ead1, source_issue: null,
+     note: "Crash on an invalid star lvalue."}
+
+  # Dev task: the kit smoke test's (PROTOCOL-v2 section 5), never for reported results.
+  - {id: mypy-d01, split: dev, fix: 1462b4ec41, source_issue: null,
+     note: "Error code of the note about an unbound type variable."}
+
+# The rest of the pools, in author-date order: built and validated (tasks-mypy/SUMMARY.md)
+# but not drawn, invalid, or an unused dev task, so they have no issue texts and are never
+# run. The harness reads only `tasks`; these stay as the draw's record.
+not_drawn:
+  - {id: mypy-t01, fix: 0221c80184, note: "Crash when unpacking a return value from an overload."}
+  - {id: mypy-t02, fix: 7bafa9de9d, note: "Unreachable-code warnings repeated with --check-unreachable."}
+  - {id: mypy-t03, fix: d32c4d3877, note: "Invalid: its test run hung (900 s). Native parser crash on an invalid assignment expression."}
+  - {id: mypy-t05, fix: 3ad6157f9b, note: "Match narrowing for self-matching class patterns with literal arguments."}
+  - {id: mypy-t07, fix: 75b6d3c3c3, note: "Invalid: not reproduced at the base. Errors about new syntax in dependencies whose errors are ignored."}
+  - {id: mypy-t10, fix: f4f1a05d46, note: "Invalid: not reproduced at the base. stubtest false positive for sentinel default values."}
+  - {id: mypy-t11, fix: 8ddae78325, note: "Errors with multi-process workers on Windows."}
+  - {id: mypy-t12, fix: 1648291f39, note: "Non-UTF-8 source encodings with the new parser."}
+  - {id: mypy-t14, fix: 09f2ca6311, note: "Crash on unnormalized tuples in a deferred type alias."}
+  - {id: mypy-t15, fix: 7899b43d83, note: "Crash on an invalid redefinition in a dataclass."}
+  - {id: mypy-t16, fix: 6a6979c49a, note: "Crash on non-normalized parameters expansion."}
+  - {id: mypy-t17, fix: bbd7904dfc, note: "Protocol subtyping with restricted self-types."}
+  - {id: mypy-t18, fix: fe98edcf30, note: "New-style union aliases with items that aren't ready."}
+  - {id: mypy-t19, fix: f5d467a7b1, note: "Crash on a partial type inferred by a nested expression."}
+  - {id: mypy-t20, fix: 9f5e075be1, note: "Invalid: its data file runs only on Python 3.14. Missing-import errors for t-strings below Python 3.14."}
+  - {id: mypy-t21, fix: 58a63c9ccc, note: "Crash on a class using itself as a type variable."}
+  - {id: mypy-t23, fix: d21cf1be4b, note: "stubtest crash when a classmethod's first parameter isn't named cls."}
+  - {id: mypy-t24, fix: 8fdf437363, note: "False positive on a generic NamedTuple __new__."}
+  - {id: mypy-d02, fix: c3d9b5cc52, note: "Star import dependencies in the mypy daemon."}
+  - {id: mypy-d03, fix: b6d93f5a26, note: "Dataclass narrowing regression for Python >= 3.13."}
+  - {id: mypy-d04, fix: 77ccc7a4d0, note: "Custom equality in membership narrowing of static containers."}
+  - {id: mypy-d05, fix: 67eecf07fe, note: "Another variance issue with __replace__."}
+  - {id: mypy-d06, fix: 60fa82e5d8, note: "Strict optional with generic defaults."}

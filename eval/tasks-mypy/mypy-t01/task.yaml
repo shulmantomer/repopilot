@@ -1,0 +1,32 @@
+schema_version: 1
+id: mypy-t01
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 5bb72b788d5c031244f04f30f571f6fa199871ad
+  fix: 0221c8018430c27607ff5e41d3127bd48a3e6170
+  fix_subject: Fix crash when unpacking return value from overload (#21830)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-tuples.test
+  source:
+  - mypy/checker.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-tuples.test::testMultipleAssignmentWithOverloadReinferredAsHomogeneousTuple
+- mypy/test/testcheck.py::TypeCheckSuite::check-tuples.test::testMultipleAssignmentWithOverloadReinferredAsNonTuple
+pass_to_pass:
+  file: p2p.txt
+  count: 111
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

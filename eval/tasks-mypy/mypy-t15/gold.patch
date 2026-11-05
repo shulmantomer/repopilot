@@ -1,0 +1,18 @@
+diff --git a/mypy/plugins/dataclasses.py b/mypy/plugins/dataclasses.py
+index a511e714ac6b4a602becd2664f030125784c9bf7..731cc2c3533d101a15ea37e69fc944051681b105 100644
+--- a/mypy/plugins/dataclasses.py
++++ b/mypy/plugins/dataclasses.py
+@@ -602,6 +602,13 @@ class DataclassTransformer:
+ 
+             assert isinstance(node, Var), node
+ 
++            if node is not lhs.node:
++                # We create new Vars in _propertize_callables(), so it is OK.
++                if not isinstance(get_proper_type(node.type), CallableType):
++                    # There is an invalid redefinition. Avoid temptation to guess,
++                    # and skip both, see testDataclassVariableBadRedefine.
++                    continue
++
+             # x: ClassVar[int] is ignored by dataclasses.
+             if node.is_classvar:
+                 continue

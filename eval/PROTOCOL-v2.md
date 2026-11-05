@@ -163,6 +163,36 @@ run is listed, never filled in.
   below, with an ADR.
 - **Once a rung's results have been seen,** a change for a later rung must say what was seen.
   H3 is then reported as exploratory.
+### Amendment 1 (2026-11-05): mypy's per-run limit and its frozen task set
+**In force from 2026-11-05, approved by Tomer before mypy's first run.**
+- **What had been seen:** all 36 astroid runs and their analysis
+  (`eval/runs/astroid-summary.json`).
+  - **Nothing in them motivates this amendment.** The limit was set on 2026-11-05 when mypy's
+    candidates file was written, before mypy's validation.
+  - **This is recorded now** because section 4 fixes 300 s.
+- **The change:** mypy's graded test runs have a hard limit of **900 s**, not 300 s.
+  - **Why:** each hidden data file is collected whole, and one holds about 1,000 cases.
+  - **Its effect on the pool:**
+    - one test-pool task, t12 (6 data files, 592 s per run), is valid only because of it;
+    - t12 wasn't drawn;
+    - t03 failed validation by hanging past 900 s.
+  - **Its effect on grading:** the six drawn tasks' runs took at most 70 s in validation, so
+    the limit shouldn't bind on them.
+- **Data-driven grading, as section 2 planned:**
+  - A hidden `*.test` file is run through its suite's node prefix
+    (`validate.hidden_selectors`), mapped as the kit's `related_tests` maps it.
+  - Unit tests cover it, and validation used it.
+- **mypy's frozen task set:**
+  - frozen on 2026-11-05 under the annotated tag `tasks-v2-mypy`;
+  - [tasks-mypy/MANIFEST.sha256](tasks-mypy/MANIFEST.sha256), SHA-256
+    `ba16ae4807e1847b4a4f98757638b3883ef0ac35098d2cf398ad38718ba47cb9`.
+  - **The validation:**
+    - 20 of 24 test-pool tasks are valid;
+    - t03 hung, t07 and t10 didn't reproduce, and t20's cases run only on Python 3.14.
+  - **The draw** (seed 20261103): t04, t06, t08, t09, t13 and t22. Tomer reviewed their issues on
+    2026-11-05 and marked all specified, t09 with its spec risk (it quotes the new error
+    message the hidden test checks).
+
 - **The kit's tag:** the annotated tag `kit-v1.1`, created on 2026-11-04 at commit `5471534d42`.
   - `plugin`: `4dec496d6e`
   - `src/repopilot`: `452389a171`

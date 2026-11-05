@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-d06
+split: dev
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 722047e369657c936851a349ebba6b4c5504b8e2
+  fix: 60fa82e5d8984020cb741a62020671dacdfc482c
+  fix_subject: Fix strict optional with generic defaults (#21788)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-expressions.test
+  source:
+  - mypy/typeanal.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-expressions.test::testSliceWithPerFileStrictOptional
+pass_to_pass:
+  file: p2p.txt
+  count: 201
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

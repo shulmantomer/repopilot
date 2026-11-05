@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-d01
+split: dev
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: a6eadee843fd1c549d4c8e086d88997f2c7f525c
+  fix: 1462b4ec41ea12514b89e919ab15587378eb04c2
+  fix_subject: Fix error code of note about unbound type variable (#21668)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-typevar-unbound.test
+  source:
+  - mypy/checker.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-typevar-unbound.test::testUnboundTypeVar
+pass_to_pass:
+  file: p2p.txt
+  count: 7
+issue:
+  file: issue.md
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

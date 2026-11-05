@@ -1,0 +1,38 @@
+schema_version: 1
+id: mypy-t04
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 1dab3c5f3d4cf8a3df88e5bcccfd6f3194fbd66f
+  fix: 44c0d9f1efc39af78da28fced51261b022252fec
+  fix_subject: Fix sentinel identity loss through generic substitution and inference (#21888)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-sentinels.test
+  source:
+  - mypy/erasetype.py
+  - mypy/expandtype.py
+  - mypy/messages.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages
+- mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution
+- mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias
+pass_to_pass:
+  file: p2p.txt
+  count: 14
+issue:
+  file: issue.md
+  specified: true
+  acknowledged:
+  - finding: hidden-test-line:from typing_extensions import sentinel
+    reason: A standard import line that any reproduction of this feature needs; it says nothing about
+      the fix.
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-05'

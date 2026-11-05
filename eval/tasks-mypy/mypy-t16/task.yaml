@@ -1,0 +1,32 @@
+schema_version: 1
+id: mypy-t16
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 8305c99691686338d266651a46572f5475d1c6d9
+  fix: 6a6979c49a96d677396fe6df7301c903c7bcc01e
+  fix_subject: Fix crash on non-normalized parameters expansion (#22123)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-python312.test
+  source:
+  - mypy/expandtype.py
+  - mypy/types.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-python312.test::testTypeVarTupleCapturedByParamSpec_no_verbose_reveal
+pass_to_pass:
+  file: p2p.txt
+  count: 141
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

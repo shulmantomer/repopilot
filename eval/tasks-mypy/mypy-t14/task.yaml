@@ -1,0 +1,33 @@
+schema_version: 1
+id: mypy-t14
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 0967b8a894b13847e3b10add3f77b44ea9fa69fd
+  fix: 09f2ca6311750a36df903f21c7b4a5b22dffcb32
+  fix_subject: Fix crash on unnormalized tuples in deferred type alias (#22096)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-python312.test
+  - test-data/unit/check-typevar-tuple.test
+  source:
+  - mypy/semanal.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-python312.test::testDeferredNestedTupleAliasNewSyntax
+- mypy/test/testcheck.py::TypeCheckSuite::check-typevar-tuple.test::testDeferredNestedTupleAlias
+pass_to_pass:
+  file: p2p.txt
+  count: 296
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

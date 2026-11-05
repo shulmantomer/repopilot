@@ -1,0 +1,70 @@
+{
+  "task_id": "mypy-t07",
+  "status": "invalid",
+  "reason": "bug not reproduced at base: no hidden test fails",
+  "stopped_at": "base-1",
+  "environment": {
+    "platform": "win32",
+    "timeout_s": 900,
+    "runs_per_phase": 3,
+    "python": "3.12.10",
+    "pytest": "9.1.1"
+  },
+  "network_attempts": 0,
+  "fail_to_pass": [],
+  "pass_to_pass_count": 0,
+  "flaky_p2p": [],
+  "known_failing": [],
+  "pass_to_fail": [],
+  "runs": [
+    {
+      "name": "base-1",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 9.45,
+      "counts": {
+        "passed": 35
+      },
+      "hidden": {
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testConfigFileErrorCodesOnAndOff": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testIgnoreErrorsInImportedModule": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testIgnoreErrorsSimple": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testIgnoreErrorsWithLambda": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testIgnoreErrorsWithUnsafeSuperCall_no_empty": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineConfigBaseCaseWui": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineConfigErrorCodesOffAndOn": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineConfigErrorCodesOnAndOff": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineConfigIsntRuinedByOthersInvalidWui": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineError1": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineError2": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodes": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesArentRuinedByOthersBaseCase": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesArentRuinedByOthersInvalid": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesArentRuinedByOthersInvalidBefore": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesArentRuinedByOthersSe": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesMultipleCodes": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesOverrideConfig": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesOverrideConfigSmall": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesOverrideConfigSmall2": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineErrorCodesOverrideConfigSmallBackward": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineIncremental1": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineIncremental2": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineIncremental3": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineInvert1": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineInvert2": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineList": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineOverrideConfig": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlinePythonVersion": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineSimple1": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineSimple2": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineSimple3": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineSimple4": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testInlineStrict": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-inline-config.test::testNewSyntaxOldMypy": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    }
+  ]
+}

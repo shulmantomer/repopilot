@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-t22
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 58a63c9ccc0983c3733c179debed2f36b147bca7
+  fix: 0a2424ead181893de1ebc69845bf0e5f7a254601
+  fix_subject: Fix crash on invalid star lvalue (#22222)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-incremental.test
+  source:
+  - mypy/semanal.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-incremental.test::testInvalidUnpackTargetFromUndefinedNoCrash
+pass_to_pass:
+  file: p2p.txt
+  count: 358
+issue:
+  file: issue.md
+  specified: true
+  acknowledged: []
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-05'

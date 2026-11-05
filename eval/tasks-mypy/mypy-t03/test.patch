@@ -1,0 +1,21 @@
+diff --git a/test-data/unit/native-parser.test b/test-data/unit/native-parser.test
+index abf653fc213c1fe1a54e8abc3398c2e0c734bc57..5d78ad68545ac2e0b56cbe0dfcbd62f789db9d81 100644
+--- a/test-data/unit/native-parser.test
++++ b/test-data/unit/native-parser.test
+@@ -2572,6 +2572,16 @@ MypyFile:1(
+     Block:3(
+       PassStmt:3())))
+ 
++[case testSyntaxError10]
++(f() := 1)
++[out]
++1:2: error: Assignment expression target must be an identifier
++MypyFile:1(
++  ExpressionStmt:1(
++    AssignmentExpr:1(
++      NameExpr()
++      IntExpr(1))))
++
+ [case testArgConstructorTooManyArgs]
+ from typing import Callable
+ from mypy_extensions import Arg

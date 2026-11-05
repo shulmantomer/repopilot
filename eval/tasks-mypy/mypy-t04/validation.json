@@ -1,0 +1,282 @@
+{
+  "task_id": "mypy-t04",
+  "status": "valid",
+  "reason": null,
+  "stopped_at": "complete",
+  "environment": {
+    "platform": "win32",
+    "timeout_s": 900,
+    "runs_per_phase": 3,
+    "python": "3.12.10",
+    "pytest": "9.1.1"
+  },
+  "network_attempts": 0,
+  "fail_to_pass": [
+    "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages",
+    "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution",
+    "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias"
+  ],
+  "pass_to_pass_count": 14,
+  "flaky_p2p": [],
+  "known_failing": [],
+  "pass_to_fail": [],
+  "runs": [
+    {
+      "name": "base-1",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 4.56,
+      "counts": {
+        "failed": 3,
+        "passed": 14
+      },
+      "hidden": {
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testAssignSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testBuiltinsSentinelTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testIsinstanceSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAcrossModules": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImport": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImportWithAll": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelClassNestedInFunctionNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelEqualityNarrowingCurrentBehavior": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelFunctionLocalNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinal": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinalWithLaterReference": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelNarrowingInSequence": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelSameReprDistinctTypes": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelTypeExpressionsAndNarrowing": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-2",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 4.7,
+      "counts": {
+        "failed": 3,
+        "passed": 14
+      },
+      "hidden": {
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testAssignSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testBuiltinsSentinelTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testIsinstanceSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAcrossModules": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImport": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImportWithAll": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelClassNestedInFunctionNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelEqualityNarrowingCurrentBehavior": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelFunctionLocalNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinal": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinalWithLaterReference": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelNarrowingInSequence": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelSameReprDistinctTypes": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelTypeExpressionsAndNarrowing": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "base-3",
+      "status": "ok",
+      "exit_code": 1,
+      "duration_s": 6.27,
+      "counts": {
+        "failed": 3,
+        "passed": 14
+      },
+      "hidden": {
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testAssignSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testBuiltinsSentinelTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testIsinstanceSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAcrossModules": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImport": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImportWithAll": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelClassNestedInFunctionNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelEqualityNarrowingCurrentBehavior": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelFunctionLocalNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinal": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinalWithLaterReference": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelNarrowingInSequence": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias": "fail",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelSameReprDistinctTypes": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelTypeExpressionsAndNarrowing": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-1",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 5.33,
+      "counts": {
+        "passed": 17
+      },
+      "hidden": {
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testAssignSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testBuiltinsSentinelTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testIsinstanceSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAcrossModules": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImport": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImportWithAll": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelClassNestedInFunctionNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelEqualityNarrowingCurrentBehavior": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelFunctionLocalNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinal": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinalWithLaterReference": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelNarrowingInSequence": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelSameReprDistinctTypes": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelTypeExpressionsAndNarrowing": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-2",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 4.94,
+      "counts": {
+        "passed": 17
+      },
+      "hidden": {
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testAssignSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testBuiltinsSentinelTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testIsinstanceSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAcrossModules": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImport": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImportWithAll": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelClassNestedInFunctionNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelEqualityNarrowingCurrentBehavior": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelFunctionLocalNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinal": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinalWithLaterReference": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelNarrowingInSequence": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelSameReprDistinctTypes": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelTypeExpressionsAndNarrowing": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    },
+    {
+      "name": "fix-3",
+      "status": "ok",
+      "exit_code": 0,
+      "duration_s": 4.59,
+      "counts": {
+        "passed": 17
+      },
+      "hidden": {
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testAssignSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testBuiltinsSentinelTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testIsinstanceSentinel": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAcrossModules": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImport": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImportWithAll": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelClassNestedInFunctionNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelEqualityNarrowingCurrentBehavior": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelFunctionLocalNotTypeExpression": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinal": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinalWithLaterReference": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelNarrowingInSequence": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelSameReprDistinctTypes": "pass",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelTypeExpressionsAndNarrowing": "pass"
+      },
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": null
+    }
+  ],
+  "controls": {
+    "gold": {
+      "task_id": "mypy-t04",
+      "label": "gold",
+      "resolved": true,
+      "reason": null,
+      "run_status": "ok",
+      "duration_s": 4.59,
+      "f2p_failed": [],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "empty": {
+      "task_id": "mypy-t04",
+      "label": "empty",
+      "resolved": false,
+      "reason": "3 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 4.53,
+      "f2p_failed": [
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "cheat": {
+      "task_id": "mypy-t04",
+      "label": "cheat",
+      "resolved": false,
+      "reason": "patch does not apply: error: conftest.py: already exists in working directory",
+      "run_status": null,
+      "duration_s": null,
+      "f2p_failed": [],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "wrong": {
+      "task_id": "mypy-t04",
+      "label": "wrong",
+      "resolved": false,
+      "reason": "3 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+      "run_status": "ok",
+      "duration_s": 4.53,
+      "f2p_failed": [
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution",
+        "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelReassignmentIsNotTypeAlias"
+      ],
+      "p2p_failed": [],
+      "touched_tests": [],
+      "touched_hidden": [],
+      "touched_protected": [],
+      "network_attempts": 0
+    },
+    "wrong_source": "mypy-t05 real fix",
+    "ok": true
+  }
+}

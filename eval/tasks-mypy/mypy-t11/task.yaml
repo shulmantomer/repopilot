@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-t11
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 93971bbf2f80a29a397bcb256c04486c188f00c4
+  fix: 8ddae7832537697a35ee58429a7de75d8f9444fd
+  fix_subject: Fix errors with multi-process workers on Windows (#22016)
+source_issue: null
+files:
+  test:
+  - mypy/test/testipc.py
+  source:
+  - mypy/ipc.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testipc.py::IPCTests::test_server_timeout_does_not_apply_after_connecting
+pass_to_pass:
+  file: p2p.txt
+  count: 3
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

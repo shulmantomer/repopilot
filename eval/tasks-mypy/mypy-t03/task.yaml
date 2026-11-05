@@ -1,0 +1,30 @@
+schema_version: 1
+id: mypy-t03
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 8b3e7d8b9f63543374e53d1c389ea443dd65bc46
+  fix: d32c4d38770745dd9fb6a0279204425e6070e6ad
+  fix_subject: Fix native parser crash caused by invalid assignment expression (#21882)
+source_issue: null
+files:
+  test:
+  - test-data/unit/native-parser.test
+  source:
+  - mypy/nativeparse.py
+  ignored: []
+validation:
+  status: invalid
+  reason: 'timeout: no result after 900 s; the process tree was killed'
+fail_to_pass: []
+pass_to_pass:
+  file: p2p.txt
+  count: 0
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

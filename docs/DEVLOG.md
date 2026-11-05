@@ -2435,3 +2435,67 @@ yes run rounds 2 and 3
 - **Vanilla edited `protocols.py`,** where the real fix is.
 - **The kit run** searched once and followed neither the skill nor `related_tests`.
 - **Under PROTOCOL-v2 the kit isn't changed for a test-task result.**
+
+---
+
+## 2026-11-05 · mypy's tasks, issues and PROTOCOL-v2 amendment 1
+
+### Prompts (Tomer, verbatim)
+```text
+yes start preparing mypy
+```
+```text
+approve all 6 and record my review
+```
+```text
+approve the amendment and run the smoke test
+```
+
+### What changed
+- **Data-driven grading** (ADR-022):
+  - `validate.hidden_selectors` turns a hidden `*.test` file into its suite's node prefix;
+  - `grading.is_hidden` matches tests under it;
+  - 4 new tests. netaddr and astroid are unchanged: they have no data files.
+- **mypy's candidates** (`eval/candidates-mypy.yaml`):
+  - 42 fixes since July. Before building, 12 were excluded:
+    - not a user-facing bug: a typo fix, a feature, a refactor, a diagnostic improvement, and
+      two changes whose subjects name no bug;
+    - performance (4);
+    - platform or another package (2).
+  - 24 test-pool and 6 dev tasks remain.
+- **The environments:**
+  - `.venv-mypy`, from mypy's `test-requirements.txt`, pinned in
+    `eval/envs/mypy-requirements.txt`; mypy itself isn't installed;
+  - `.venv-agent-mypy`.
+- **Validation:**
+  - 26 of 30 tasks are valid, and every valid one passes the grader controls;
+  - t03 hung past 900 s, t07 and t10 didn't reproduce, and t20's cases run only on Python 3.14;
+  - runs take 4–70 s, except t12 at about 600 s.
+- **The draw** (seed 20261103, 20 valid): t04, t06, t08, t09, t13 and t22.
+- **Issue texts** for those six and d01:
+  - Each reproduces through `mypy.api.run`, and every "Actual" block is the recorded base
+    output.
+  - `check-repro` differs for all seven.
+- **The leak check:**
+  - lines that copied a hidden test were renamed;
+  - mypy's GitHub link was cut from the quoted crash text;
+  - standard import lines were acknowledged;
+  - t09 quotes the exact new error message its hidden test checks (spec risk).
+- **Tomer's review:** he approved all six, recorded on 2026-11-05.
+- **The freeze:** `eval/tasks-mypy/MANIFEST.sha256`, tagged `tasks-v2-mypy`.
+- **PROTOCOL-v2 amendment 1, approved by Tomer:**
+  - mypy's per-run limit is 900 s (section 4 said 300 s);
+  - it records the data-driven grading and the freeze;
+  - it states that astroid's runs had been seen and that they didn't motivate it.
+
+**What went wrong, and how it was caught:**
+- **Windows locked mypy's cache database,** so the first draft reproductions failed at cleanup.
+  They now run in a temporary folder that tolerates the lock.
+- **Three claims in the drafts were unverified:**
+  - a flag combination in t08 (removed);
+  - t06's revealed types (corrected: the module is `example`, not `__main__`);
+  - t04's `assert_type` checks (verified).
+- **t22 crashes on the first run, not only on a cached second run,** as first assumed. The issue
+  says so.
+- **The 300 s limit in PROTOCOL-v2 section 4 had been missed when mypy's limit was set.** It
+  surfaced while preparing the freeze, before any mypy run, and became amendment 1.

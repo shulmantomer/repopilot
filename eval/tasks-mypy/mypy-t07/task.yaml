@@ -1,0 +1,32 @@
+schema_version: 1
+id: mypy-t07
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: ab3849b66e6fd2f54cf452d2c343af27f17229cc
+  fix: 75b6d3c3c316d4d6c7b844da59bb0b443290a2eb
+  fix_subject: Don't error unnecessarily about new syntax in dependencies where we ignore errors anyways
+    (#21883)
+source_issue: null
+files:
+  test:
+  - mypy/test/data.py
+  - test-data/unit/check-inline-config.test
+  source:
+  - mypy/fastparse.py
+  ignored: []
+validation:
+  status: invalid
+  reason: 'bug not reproduced at base: no hidden test fails'
+fail_to_pass: []
+pass_to_pass:
+  file: p2p.txt
+  count: 0
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

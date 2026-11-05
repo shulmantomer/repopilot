@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-t06
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: ae39cdb2fba8908eeff6ec8d6b88879c62495fcc
+  fix: cb02891231177c1230ca017bc65a8206804db8d5
+  fix_subject: fix callable enum narrowing (#21946)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-enum.test
+  source:
+  - mypy/checkexpr.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-enum.test::testCallableEnumNarrowing
+pass_to_pass:
+  file: p2p.txt
+  count: 130
+issue:
+  file: issue.md
+  specified: true
+  acknowledged: []
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-05'

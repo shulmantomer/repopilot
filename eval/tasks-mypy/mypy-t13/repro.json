@@ -1,0 +1,14 @@
+{
+  "code": "import os\nimport tempfile\n\nfrom mypy import api\n\nSOURCE = \"\"\"\nfrom typing import TypeVar, Unpack\n\nV = TypeVar(\"V\", int, str)\n\ndef pair(*args: Unpack[tuple[int, V]]) -> None:\n    reveal_type(args)\n\"\"\"\n\nwith tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:\n    os.chdir(tmp)\n    with open(\"example.py\", \"w\") as f:\n        f.write(SOURCE)\n    stdout, stderr, status = api.run([\"example.py\"])\n    print((stdout + stderr).strip())\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "example.py: error: INTERNAL ERROR -- Please try using mypy master on GitHub:\nhttps://mypy.readthedocs.io/en/stable/common_issues.html#using-a-development-mypy-build\nIf this issue continues with mypy master, please report a bug at https://github.com/python/mypy/issues\nversion: 2.5.0+dev.d22bde6232c9cee73ac0115aec968a4815d83306\nexample.py: note: please use --show-traceback to print a traceback when reporting a bug"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "example.py:7: note: Revealed type is \"tuple[int, int]\"\nexample.py:7: note: Revealed type is \"tuple[int, str]\"\nSuccess: no issues found in 1 source file"
+  },
+  "differs": true
+}

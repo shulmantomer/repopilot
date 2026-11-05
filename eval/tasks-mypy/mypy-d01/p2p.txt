@@ -1,0 +1,7 @@
+mypy/test/testcheck.py::TypeCheckSuite::check-typevar-unbound.test::testBoundTypeVar
+mypy/test/testcheck.py::TypeCheckSuite::check-typevar-unbound.test::testInnerFunctionTypeVar
+mypy/test/testcheck.py::TypeCheckSuite::check-typevar-unbound.test::testNestedBoundTypeVar
+mypy/test/testcheck.py::TypeCheckSuite::check-typevar-unbound.test::testTypeVarType
+mypy/test/testcheck.py::TypeCheckSuite::check-typevar-unbound.test::testTypeVarTypeAssignment
+mypy/test/testcheck.py::TypeCheckSuite::check-typevar-unbound.test::testUnboundIterableOfTypeVars
+mypy/test/testcheck.py::TypeCheckSuite::check-typevar-unbound.test::testUnboundedTypevarUnpacking

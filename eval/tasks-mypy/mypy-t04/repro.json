@@ -1,0 +1,14 @@
+{
+  "code": "import os\nimport tempfile\n\nfrom mypy import api\n\nSOURCE = \"\"\"\nfrom typing_extensions import sentinel\n\nNotFound = sentinel(\"NotFound\")\n\ndef lookup(settings: dict[str, str]) -> None:\n    value = settings.get(\"timeout\", NotFound)\n    reveal_type(value)\n    count: int = value\n\nUNSET = sentinel(\"UNSET\")\nDEFAULT = UNSET\n\ndef configure(timeout: int | UNSET = UNSET) -> None: ...\n\nconfigure(DEFAULT)\ndef uses_default(x: DEFAULT) -> None: ...\n\"\"\"\n\nwith tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:\n    os.chdir(tmp)\n    with open(\"example.py\", \"w\") as f:\n        f.write(SOURCE)\n    stdout, stderr, status = api.run([\"example.py\"])\n    print((stdout + stderr).strip())\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "example.py:8: note: Revealed type is \"str | typing_extensions.sentinel\"\nexample.py:9: error: Incompatible types in assignment (expression has type \"str | sentinel\", variable has type \"int\")  [assignment]\nexample.py:16: error: Argument 1 to \"configure\" has incompatible type \"sentinel\"; expected \"int | UNSET\"  [arg-type]\nexample.py:17: error: Variable \"example.DEFAULT\" is not valid as a type  [valid-type]\nexample.py:17: note: See https://mypy.readthedocs.io/en/stable/common_issues.html#variables-vs-type-aliases\nFound 3 errors in 1 file (checked 1 source file)"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "example.py:8: note: Revealed type is \"str | NotFound?\"\nexample.py:9: error: Incompatible types in assignment (expression has type \"str | NotFound\", variable has type \"int\")  [assignment]\nexample.py:17: error: Variable \"example.DEFAULT\" is not valid as a type  [valid-type]\nexample.py:17: note: See https://mypy.readthedocs.io/en/stable/common_issues.html#variables-vs-type-aliases\nFound 2 errors in 1 file (checked 1 source file)"
+  },
+  "differs": true
+}

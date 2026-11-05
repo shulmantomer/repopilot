@@ -704,3 +704,32 @@ consequences. A superseded record stays in place and is marked as such.
     `kit-v1`, and the two kits give identical outputs on netaddr.
   - **The eval harness still has to map hidden `*.test` files to node ids** before mypy's tasks
     can be graded. That is mypy-rung work, not part of the kit.
+
+## ADR-022: mypy's rung: data-driven grading and a 900 s run limit (PROTOCOL-v2 amendment 1)
+- **Date:** 2026-11-05
+- **Status:** Accepted. Tomer approved amendment 1 of `eval/PROTOCOL-v2.md` on 2026-11-05,
+  before mypy's first run.
+- **Context:**
+  - **Most of mypy's hidden tests are `[case]` sections in `test-data/unit/*.test`.** pytest
+    collects them through suite classes, so a test id starts with the suite module, not the
+    data file.
+  - **The grader collected and matched hidden tests by file path.** A hidden data file would
+    have collected nothing and matched no test.
+  - **One data file can hold about 1,000 cases,** and the grader runs a hidden file whole.
+- **Decision:**
+  - **`validate.hidden_selectors`:**
+    - turns each hidden `*.test` file into its suite's node prefix
+      (`<module>::<Suite>::<file>`), with `repopilot.cases.suites`, the mapping the kit's
+      `related_tests` uses;
+    - drops non-Python hidden files that no suite collects, such as stub fixtures.
+  - **`grading.is_hidden`:** a test is hidden when its file is hidden, or when its id starts
+    with a hidden node prefix.
+  - **No change without data files:** netaddr and astroid have none, so their selectors are
+    their test files, unchanged.
+  - **mypy's per-run limit is 900 s,** set when its candidates file was written.
+- **Consequences:**
+  - **The grader depends on the kit's mapping code.** It's tagged `kit-v1.1` and unit-tested,
+    and it's static, with no model in the loop.
+  - **The 900 s limit shaped mypy's valid pool:** t12 is valid because of it, though it wasn't
+    drawn. The drawn tasks' runs take at most 70 s.
+  - **PROTOCOL-v2 section 4 said 300 s for every rung,** hence amendment 1.

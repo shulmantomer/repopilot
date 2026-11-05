@@ -1,0 +1,32 @@
+schema_version: 1
+id: mypy-t21
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 351a61f689dbf9649539df01c18daaa8f13075fe
+  fix: 58a63c9ccc0983c3733c179debed2f36b147bca7
+  fix_subject: Fix crash on class using itself as a type variable (#22219)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-newsemanal.test
+  - test-data/unit/check-python312.test
+  source:
+  - mypy/semanal.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-newsemanal.test::testBrokenClassUsingItselfAsTypeVarNoCrash
+pass_to_pass:
+  file: p2p.txt
+  count: 378
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

@@ -1,0 +1,30 @@
+# Test environment for the mypy tasks (eval v2): mypy's own test-requirements.txt at HEAD
+# (2026-11-03), installed with Python 3.12 on Windows and pinned.
+# mypy itself is deliberately NOT installed: the grader must import it from the task checkout,
+# and checks that it did.
+#
+#   py -3.12 -m venv .venv-mypy
+#   .venv-mypy\Scripts\python.exe -m pip install -r eval\envs\mypy-requirements.txt
+ast_serialize==0.13.1
+attrs==26.1.0
+colorama==0.4.6
+coverage==7.15.4
+execnet==2.1.2
+filelock==3.32.3
+iniconfig==2.3.0
+librt==0.16.0
+lxml==6.1.2
+mypy_extensions==1.2.0
+packaging==26.3
+pathspec==1.1.1
+pluggy==1.6.0
+psutil==7.2.2
+Pygments==2.21.0
+pytest==9.1.1
+pytest-cov==7.1.0
+pytest-xdist==3.8.0
+setuptools==84.0.0
+tomli==2.4.1
+types-psutil==7.2.2.20260518
+types-setuptools==84.0.0.20260812
+typing_extensions==4.16.0

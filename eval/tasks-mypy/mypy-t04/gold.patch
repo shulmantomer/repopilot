@@ -1,0 +1,60 @@
+diff --git a/mypy/erasetype.py b/mypy/erasetype.py
+index cb8d66f292dd3157b781ad8aa3cc5ebdf3e3e6d2..9e8dc42fb9244e8619fb68dfa966b692dc0bf1f5 100644
+--- a/mypy/erasetype.py
++++ b/mypy/erasetype.py
+@@ -246,6 +246,10 @@ class LastKnownValueEraser(TypeTranslator):
+     def visit_instance(self, t: Instance) -> Type:
+         if not t.last_known_value and not t.args:
+             return t
++        if t.last_known_value is not None and t.last_known_value.is_sentinel_literal():
++            # Sentinel values (PEP 661) have no other way to identify themselves than
++            # via their literal, unlike e.g. enum members, so it must be preserved.
++            return t
+         return t.copy_modified(args=[a.accept(self) for a in t.args], last_known_value=None)
+ 
+     def visit_type_alias_type(self, t: TypeAliasType) -> Type:
+diff --git a/mypy/expandtype.py b/mypy/expandtype.py
+index fd507216a6be95145585a2b4e1b3207d9b085ec3..d98ab582cc83ece1649e0c3a76f159e8c55b1646 100644
+--- a/mypy/expandtype.py
++++ b/mypy/expandtype.py
+@@ -244,6 +244,10 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+             t = t.copy_modified(upper_bound=t.upper_bound.accept(self))
+         repl = self.variables.get(t.id, t)
+         if isinstance(repl, ProperType) and isinstance(repl, Instance):
++            if repl.last_known_value is not None and repl.last_known_value.is_sentinel_literal():
++                # Sentinel values (PEP 661) have no other way to identify themselves than
++                # via their literal, unlike e.g. enum members, so it must survive expansion.
++                return repl
+             # TODO: do we really need to do this?
+             # If I try to remove this special-casing ~40 tests fail on reveal_type().
+             return repl.copy_modified(last_known_value=None)
+diff --git a/mypy/messages.py b/mypy/messages.py
+index b58c9e7ac4b6cf9aaf7dae8ecb35ac00bedaa00c..6103ecfac4c690c49b0ca850acc6b4a8e98e8cc1 100644
+--- a/mypy/messages.py
++++ b/mypy/messages.py
+@@ -2712,6 +2712,12 @@ def format_type_inner(
+ 
+     if isinstance(typ, Instance):
+         itype = typ
++        if itype.last_known_value is not None and itype.last_known_value.is_sentinel_literal():
++            # Sentinel values (PEP 661) have no other way to identify themselves
++            # than via their literal, so use it instead of the shared fallback
++            # class name (unlike other literals, sentinels are always formatted
++            # this way, e.g. "MISSING" rather than "Literal[MISSING]").
++            return format_literal_value(itype.last_known_value)
+         # Get the short name of the type.
+         if itype.type.fullname == "types.ModuleType":
+             # Make some common error messages simpler and tidier.
+@@ -3525,6 +3531,12 @@ def ignore_last_known_values(t: UnionType) -> Type:
+     seen_instances = set()
+     for item in t.items:
+         if isinstance(item, ProperType) and isinstance(item, Instance):
++            if item.last_known_value is not None and item.last_known_value.is_sentinel_literal():
++                # Sentinel values (PEP 661) have no other way to identify themselves
++                # than via their literal, unlike e.g. enum members, so it must be
++                # preserved (see mypy/erasetype.py for the same exemption).
++                union_items.append(item)
++                continue
+             erased = item.copy_modified(last_known_value=None)
+             if erased in seen_instances:
+                 continue

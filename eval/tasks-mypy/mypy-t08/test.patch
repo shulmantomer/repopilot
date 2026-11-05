@@ -1,0 +1,25 @@
+diff --git a/test-data/unit/check-python310.test b/test-data/unit/check-python310.test
+index 01e490d0da5076cbc253a59b01c73f29ced6db58..33b952f48f49da76ece3a3644d28e10c2a9e21ba 100644
+--- a/test-data/unit/check-python310.test
++++ b/test-data/unit/check-python310.test
+@@ -509,6 +509,20 @@ match m, (n, o):
+         pass  # E: Statement is unreachable
+ [builtins fixtures/tuple.pyi]
+ 
++[case testMatchUnpackedTupleSubjectExpressionNoCrash]
++# flags: --strict-equality --warn-unreachable
++# See: https://github.com/python/mypy/issues/21468
++
++foo: int = 1
++bar: tuple[int, int] = 1, 2
++
++match foo, *bar:
++    case x, y, z:
++        reveal_type(x) # N: Revealed type is "builtins.int"
++        reveal_type(y) # N: Revealed type is "builtins.int"
++        reveal_type(z) # N: Revealed type is "builtins.int"
++[builtins fixtures/tuple.pyi]
++
+ -- Mapping Pattern --
+ 
+ [case testMatchMappingPatternCaptures]

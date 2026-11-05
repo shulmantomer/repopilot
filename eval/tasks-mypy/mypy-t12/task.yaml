@@ -1,0 +1,45 @@
+schema_version: 1
+id: mypy-t12
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: baa9db5eda9a48486f60b5bda1c626000135591a
+  fix: 1648291f39e9ae9a22e6ac62e9e19b49e8cab45e
+  fix_subject: Quick fix for non UTF-8 encodings with new parser (#22066)
+source_issue: null
+files:
+  test:
+  - mypy/test/data.py
+  - mypy/test/helpers.py
+  - mypy/test/test_nativeparse.py
+  - test-data/unit/check-incremental.test
+  - test-data/unit/cmdline.test
+  - test-data/unit/fine-grained.test
+  source:
+  - mypy/build.py
+  - mypy/nativeparse.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/test_nativeparse.py::TestNativeParserBinaryFormat::test_invalid_bytes_raises
+- mypy/test/test_nativeparse.py::TestNativeParserCustomEncoding::test_latin1
+- mypy/test/test_nativeparse.py::TestNativeParserCustomEncoding::test_latin1_broken
+- mypy/test/testcheck.py::TypeCheckSuite::check-incremental.test::testIncrementalWorksCorrectlyWithNonUtf8
+- mypy/test/testcheck.py::TypeCheckSuite::check-incremental.test::testNoCrashOnDeletedWithCacheOnCmdline
+- mypy/test/testcmdline.py::PythonCmdlineSuite::cmdline.test::testErrorSummaryOnBadUsage
+- mypy/test/testcmdline.py::PythonCmdlineSuite::cmdline.test::testIniFilesCmdlineOverridesConfig
+- mypy/test/testcmdline.py::PythonCmdlineSuite::cmdline.test::testMissingFile
+- mypy/test/testfinegrained.py::FineGrainedSuite::fine-grained.test::testNonExistentFileOnCommandLine1
+pass_to_pass:
+  file: p2p.txt
+  count: 1213
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

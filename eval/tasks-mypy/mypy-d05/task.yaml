@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-d05
+split: dev
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 82e8498c19494edebee08dd615470443ec53fffc
+  fix: 67eecf07fea3fa4bbaab9d46cd28372a8ded330b
+  fix_subject: Fix another variance issue with `__replace__` (#21737)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-dataclasses.test
+  source:
+  - mypy/checker.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-dataclasses.test::testDunderReplaceAllowsCovariantDataclassField
+pass_to_pass:
+  file: p2p.txt
+  count: 148
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

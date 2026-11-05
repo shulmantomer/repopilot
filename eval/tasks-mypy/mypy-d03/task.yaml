@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-d03
+split: dev
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: e986558a7ce0c32a5115137e9a6cfa24984459ee
+  fix: b6d93f5a26abcb8554d9938b162ce3eda74b4ea8
+  fix_subject: Fix regression in dataclass narrowing for Python >= 3.13 (#21675)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-dataclasses.test
+  source:
+  - mypy/checker.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-dataclasses.test::testDunderReplaceDoesNotBlockPlainIssubclassNarrowing
+pass_to_pass:
+  file: p2p.txt
+  count: 147
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

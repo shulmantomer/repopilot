@@ -1,0 +1,38 @@
+schema_version: 1
+id: mypy-d02
+split: dev
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 0c6013d74ec64b1ae4f77fbadfe4e1fb8093809d
+  fix: c3d9b5cc52534f9908940a810596afe50b4ea3bf
+  fix_subject: Fix star import dependencies in mypy daemon (#21673)
+source_issue: null
+files:
+  test:
+  - test-data/unit/deps.test
+  - test-data/unit/fine-grained.test
+  source:
+  - mypy/server/deps.py
+  - mypy/server/update.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testdeps.py::GetDependenciesSuite::deps.test::testAccessReexportedModuleAttribute
+- mypy/test/testfinegrained.py::FineGrainedSuite::fine-grained.test::testStarExportedNameDeleted1
+- mypy/test/testfinegrained.py::FineGrainedSuite::fine-grained.test::testStarExportedNameDeleted2
+- mypy/test/testfinegrained.py::FineGrainedSuite::fine-grained.test::testStarExportedNameDeleted6
+- mypy/test/testfinegrained.py::FineGrainedSuite::fine-grained.test::testStarExportedNameDeleted7
+- mypy/test/testfinegrained.py::FineGrainedSuite::fine-grained.test::testStarExportedNameDeleted8
+pass_to_pass:
+  file: p2p.txt
+  count: 578
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

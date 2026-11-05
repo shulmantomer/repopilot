@@ -1,0 +1,13 @@
+diff --git a/mypy/build.py b/mypy/build.py
+index 09952f37aa280750b2b2071659dc4edefd2a7e97..78bd732793c225e11c81c35fcc15786e463dcd7f 100644
+--- a/mypy/build.py
++++ b/mypy/build.py
+@@ -3444,7 +3444,7 @@ class State:
+         # Every module implicitly depends on builtins.
+         if self.id != "builtins":
+             self.add_dependency("builtins")
+-        if self.tree.uses_template_strings:
++        if self.tree.uses_template_strings and self.options.python_version >= (3, 14):
+             self.add_dependency("string.templatelib")
+ 
+         self.check_blockers()  # Can fail due to bogus relative imports

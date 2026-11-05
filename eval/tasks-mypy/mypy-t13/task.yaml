@@ -1,0 +1,36 @@
+schema_version: 1
+id: mypy-t13
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: d22bde6232c9cee73ac0115aec968a4815d83306
+  fix: 0967b8a894b13847e3b10add3f77b44ea9fa69fd
+  fix_subject: Fix crash in function with unpack and constrained TypeVar (#22107)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-typeddict.test
+  - test-data/unit/check-typevar-tuple.test
+  source:
+  - mypy/checker.py
+  - mypy/expandtype.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-typevar-tuple.test::testTupleTypeCallableUnpackExpansionNoCrash
+pass_to_pass:
+  file: p2p.txt
+  count: 518
+issue:
+  file: issue.md
+  specified: true
+  acknowledged:
+  - finding: hidden-test-line:from typing import TypeVar, Unpack
+    reason: A standard import line that any reproduction of this feature needs; it says nothing about
+      the fix.
+  reviewed_by: Tomer Shulman
+  reviewed_on: '2026-11-05'

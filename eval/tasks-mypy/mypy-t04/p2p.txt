@@ -1,0 +1,14 @@
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testAssignSentinel
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testBuiltinsSentinelTypeExpression
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testIsinstanceSentinel
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAcrossModules
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImport
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testPrivateSentinelNameCanBeReusedAfterStarImportWithAll
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelClassNestedInFunctionNotTypeExpression
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelEqualityNarrowingCurrentBehavior
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelFunctionLocalNotTypeExpression
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinal
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelImplicitlyFinalWithLaterReference
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelNarrowingInSequence
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelSameReprDistinctTypes
+mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelTypeExpressionsAndNarrowing

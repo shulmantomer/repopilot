@@ -1,0 +1,20 @@
+diff --git a/test-data/unit/check-incremental.test b/test-data/unit/check-incremental.test
+index 71ec6e97368539405b4648c5c7b842b4fff3ab52..cf1369691f08385345e3537fd739c136034503e0 100644
+--- a/test-data/unit/check-incremental.test
++++ b/test-data/unit/check-incremental.test
+@@ -8293,3 +8293,15 @@ Jérôme = False
+ [stale]
+ [out]
+ [out2]
++
++[case testInvalidUnpackTargetFromUndefinedNoCrash]
++*a = b
++a
++[out]
++main:1: error: Starred assignment target must be in a list or tuple
++main:1: error: Name "b" is not defined
++main:2: error: Name "a" is not defined
++[out2]
++main:1: error: Starred assignment target must be in a list or tuple
++main:1: error: Name "b" is not defined
++main:2: error: Name "a" is not defined

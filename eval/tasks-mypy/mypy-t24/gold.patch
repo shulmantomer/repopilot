@@ -1,0 +1,32 @@
+diff --git a/mypy/checker.py b/mypy/checker.py
+index b8f9cea283ed9e510bdb1f73034298076bfe2088..3f2a8476ed9348b7438357ebd979f7ac68ba44c2 100644
+--- a/mypy/checker.py
++++ b/mypy/checker.py
+@@ -8447,13 +8447,7 @@ class TypeChecker(NodeVisitor[None], TypeCheckerSharedApi, SplittingVisitor):
+             return TypeRange(item, is_upper_bound=True)
+         if isinstance(typ, FunctionLike) and typ.is_type_obj():
+             # If a type is generic, `isinstance` can only narrow its variables to Any.
+-            any_parameterized = fill_typevars_with_any(typ.type_object())
+-            # Tuples may have unattended type variables among their items
+-            if isinstance(any_parameterized, TupleType):
+-                erased_type = erase_typevars(any_parameterized)
+-            else:
+-                erased_type = any_parameterized
+-            return TypeRange(erased_type, is_upper_bound=False)
++            return TypeRange(fill_typevars_with_any(typ.type_object()), is_upper_bound=False)
+         if isinstance(typ, TypeType):
+             # Type[A] means "any type that is a subtype of A" rather than "precisely type A"
+             # we indicate this by setting is_upper_bound flag
+diff --git a/mypy/typevars.py b/mypy/typevars.py
+index e871973104a2dd5b32c54d1519fc85ed5d971be1..807ce8acb12ccde0440aa9c194bded9790231cf7 100644
+--- a/mypy/typevars.py
++++ b/mypy/typevars.py
+@@ -70,7 +70,7 @@ def fill_typevars_with_any(typ: TypeInfo) -> Instance | TupleType:
+     erased_tuple_type = erase_typevars(typ.tuple_type, {tv.id for tv in typ.defn.type_vars})
+     assert isinstance(erased_tuple_type, ProperType)
+     if isinstance(erased_tuple_type, TupleType):
+-        return typ.tuple_type.copy_modified(fallback=inst)
++        return erased_tuple_type.copy_modified(fallback=inst)
+     return inst
+ 
+ 

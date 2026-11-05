@@ -1,0 +1,32 @@
+schema_version: 1
+id: mypy-t15
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: d850d440acc80bb3622b423d4bb2a68cd5c38c0a
+  fix: 7899b43d83ab794560ffa3a1ecee018c3ef15b55
+  fix_subject: Fix crash on invalid redefinition in dataclass (#22095)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-dataclasses.test
+  source:
+  - mypy/plugins/dataclasses.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-dataclasses.test::testDataclassVariableBadRedefine
+- mypy/test/testcheck.py::TypeCheckSuite::check-dataclasses.test::testFunctionAliasDataclassNoCrash
+pass_to_pass:
+  file: p2p.txt
+  count: 155
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

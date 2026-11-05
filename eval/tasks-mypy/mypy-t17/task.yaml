@@ -1,0 +1,32 @@
+schema_version: 1
+id: mypy-t17
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 79073930aba9aa54998a34f85bbcde25f0b34033
+  fix: bbd7904dfca522dabf5d77199c08b46e84357f07
+  fix_subject: Fix protocol subtyping in case of restricted self-types (#22106)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-protocols.test
+  source:
+  - mypy/checkmember.py
+  - mypy/subtypes.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-protocols.test::testLateSelfArgCheckRejectsProtoImpl
+pass_to_pass:
+  file: p2p.txt
+  count: 200
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

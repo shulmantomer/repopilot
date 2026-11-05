@@ -1,0 +1,14 @@
+{
+  "code": "import os\nimport tempfile\n\nfrom mypy import api\n\nSOURCE = \"\"\"\nfrom typing import TypeVar\n\nN = TypeVar(\"N\", bound=int)\n\ndef make() -> N:  # type: ignore[type-var]\n    raise NotImplementedError\n\"\"\"\n\nwith tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:\n    os.chdir(tmp)\n    with open(\"example.py\", \"w\") as f:\n        f.write(SOURCE)\n    stdout, stderr, status = api.run([\"example.py\"])\n    print((stdout + stderr).strip())\n",
+  "base": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "example.py:6: note: Consider using the upper bound \"int\" instead\nexample.py:6: note: Error code \"misc\" not covered by \"type: ignore[type-var]\" comment\nSuccess: no issues found in 1 source file"
+  },
+  "fix": {
+    "status": "ok",
+    "exit_code": 0,
+    "output": "Success: no issues found in 1 source file"
+  },
+  "differs": true
+}

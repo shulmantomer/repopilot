@@ -1,0 +1,13 @@
+diff --git a/mypy/typeanal.py b/mypy/typeanal.py
+index ff3c8bd2816e18213a22ea07675a16177eeabfbb..f6b55fd1d83f8e39d921feaabdbd2c9e7c9990be 100644
+--- a/mypy/typeanal.py
++++ b/mypy/typeanal.py
+@@ -2189,7 +2189,7 @@ def fix_instance(
+             else:
+                 unpacked = [arg]
+             for arg in unpacked:
+-                with state.strict_optional_set(options.strict_optional):
++                with state.strict_optional_set(True):
+                     # Gradually expand defaults, as they may depend on previous variables.
+                     if tv.has_default():
+                         arg = expand_type(arg, env)

@@ -1,0 +1,38 @@
+diff --git a/mypy/checker.py b/mypy/checker.py
+index 69522410e5bed8c1898cef7c1b7cf73e65c9fe5d..2c49ae386f8d28fa9136380705ed9cd0d158f17d 100644
+--- a/mypy/checker.py
++++ b/mypy/checker.py
+@@ -3722,6 +3722,9 @@ class TypeChecker(NodeVisitor[None], TypeCheckerSharedApi, SplittingVisitor):
+             if partial_types is None:
+                 return
+             rvalue_type = self.expr_checker.accept(rvalue)
++            if var not in partial_types:
++                # Partial type may have been inferred while visiting rvalue (e.g. by walrus).
++                return
+             rvalue_type = get_proper_type(rvalue_type)
+             if isinstance(rvalue_type, Instance):
+                 if rvalue_type.type == typ.type and is_valid_inferred_type(
+@@ -5230,6 +5233,7 @@ class TypeChecker(NodeVisitor[None], TypeCheckerSharedApi, SplittingVisitor):
+                     if (
+                         is_valid_inferred_type(key_type, self.options)
+                         and is_valid_inferred_type(value_type, self.options)
++                        and var in partial_types
+                         and not self.current_node_deferred
+                         and not (
+                             typename == "collections.defaultdict"
+diff --git a/mypy/checkexpr.py b/mypy/checkexpr.py
+index a3075d52dc1fd7569f147ce19c343f37b67d8c41..769e37ac97ee02c4072fcd94110dc77d7b89925c 100644
+--- a/mypy/checkexpr.py
++++ b/mypy/checkexpr.py
+@@ -1177,7 +1177,10 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
+             if value_type is not None:
+                 # Infer key type.
+                 key_type = self.accept(index)
+-                if mypy.checker.is_valid_inferred_type(key_type, self.chk.options):
++                if (
++                    mypy.checker.is_valid_inferred_type(key_type, self.chk.options)
++                    and var in partial_types
++                ):
+                     # Store inferred partial type.
+                     assert partial_type.type is not None
+                     typename = partial_type.type.fullname

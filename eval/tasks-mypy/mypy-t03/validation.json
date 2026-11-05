@@ -1,0 +1,30 @@
+{
+  "task_id": "mypy-t03",
+  "status": "invalid",
+  "reason": "timeout: no result after 900 s; the process tree was killed",
+  "stopped_at": "base-1",
+  "environment": {
+    "platform": "win32",
+    "timeout_s": 900,
+    "runs_per_phase": 3
+  },
+  "network_attempts": 0,
+  "fail_to_pass": [],
+  "pass_to_pass_count": 0,
+  "flaky_p2p": [],
+  "known_failing": [],
+  "pass_to_fail": [],
+  "runs": [
+    {
+      "name": "base-1",
+      "status": "timeout",
+      "exit_code": null,
+      "duration_s": 901.38,
+      "counts": {},
+      "hidden": {},
+      "collection_errors": {},
+      "network_attempts": [],
+      "detail": "no result after 900 s; the process tree was killed"
+    }
+  ]
+}

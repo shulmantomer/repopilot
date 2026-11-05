@@ -1,0 +1,33 @@
+diff --git a/test-data/unit/check-expressions.test b/test-data/unit/check-expressions.test
+index 7123285e5eca1b75cb30e95b410e7bdd234fd4d7..0605c2d8a6fe4bc92cc9f5dd72cc0a81a6810293 100644
+--- a/test-data/unit/check-expressions.test
++++ b/test-data/unit/check-expressions.test
+@@ -1248,6 +1248,28 @@ class SupportsIndex(Protocol):
+     def __index__(self) -> int: ...
+ [builtins fixtures/slice.pyi]
+ 
++[case testSliceWithPerFileStrictOptional]
++# flags: --no-strict-optional
++# mypy: strict-optional
++"x"[1:]
++[file builtins.py]
++from typing import Generic, TypeVar
++
++_StartT = TypeVar("_StartT", covariant=True)
++_StopT = TypeVar("_StopT", covariant=True, default=_StartT)
++_StepT = TypeVar("_StepT", covariant=True, default=_StartT | _StopT)
++
++class object:
++    def __init__(self) -> None: pass
++class type: pass
++class tuple(Generic[_StartT]): pass
++class function: pass
++class int: pass
++class str:
++    def __getitem__(self, index: slice[int | None]) -> str: pass
++class slice(Generic[_StartT, _StopT, _StepT]): pass
++class dict: pass
++
+ [case testNoneSliceBounds]
+ from typing import Any
+ a: Any

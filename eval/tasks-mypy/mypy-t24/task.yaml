@@ -1,0 +1,32 @@
+schema_version: 1
+id: mypy-t24
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 56602ea38257a91e70652559441869cf0df0e359
+  fix: 8fdf43736393353c6c7291d1cd33c7d9dc112acc
+  fix_subject: Fix false positive on generic NamedTuple `__new__` (#22258)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-namedtuple.test
+  source:
+  - mypy/checker.py
+  - mypy/typevars.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-namedtuple.test::testNamedTupleNew
+pass_to_pass:
+  file: p2p.txt
+  count: 100
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

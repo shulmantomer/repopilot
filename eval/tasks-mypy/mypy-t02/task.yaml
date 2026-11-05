@@ -1,0 +1,32 @@
+schema_version: 1
+id: mypy-t02
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 2d863837aa483135e35acdf0a0c844d15bce9e39
+  fix: 7bafa9de9d3fcc3d9d603bea4d200b7ef7bcfac6
+  fix_subject: Avoid warning about unreachable things multiple times with `--check-unreachable` (#21839)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-unreachable-code.test
+  source:
+  - mypy/checker.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-unreachable-code.test::testCheckUnreachableHandlesFinallyRight
+- mypy/test/testcheck.py::TypeCheckSuite::check-unreachable-code.test::testCheckUnreachableOnlyFlagsOnce
+pass_to_pass:
+  file: p2p.txt
+  count: 108
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

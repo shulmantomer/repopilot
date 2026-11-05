@@ -1,0 +1,89 @@
+diff --git a/mypy/server/deps.py b/mypy/server/deps.py
+index b2c91d8db4888c5a5b61cbf293c996d8cad0e452..29cd8ac8b4635e8ae5f722245b9c98805f428b12 100644
+--- a/mypy/server/deps.py
++++ b/mypy/server/deps.py
+@@ -671,6 +671,13 @@ class DependencyVisitor(TraverserVisitor):
+         if e.kind is not None:
+             # Reference to a module attribute
+             self.process_global_ref_expr(e)
++            if isinstance(e.expr, RefExpr) and isinstance(e.expr.node, MypyFile):
++                # Also depend on the name as accessed through this module. The
++                # fullname above may point to the original definition (e.g. via
++                # a re-export using "from ... import *"), but we must also
++                # recheck if the name is removed from the accessed module's
++                # namespace.
++                self.add_dependency(make_trigger(e.expr.node.fullname + "." + e.name))
+         else:
+             # Reference to a non-module (or missing) attribute
+             if e.expr not in self.type_map:
+diff --git a/mypy/server/update.py b/mypy/server/update.py
+index 64ce0fb5d3f8a5daecf211aad6780389d6c89c04..cb7ff60e14cba48e74519b02e47c43e09ec186a7 100644
+--- a/mypy/server/update.py
++++ b/mypy/server/update.py
+@@ -783,31 +783,37 @@ def calculate_active_triggers(
+         else:
+             snapshot2 = snapshot_symbol_table(id, new.names)
+         diff = compare_symbol_table_snapshots(id, snapshot1, snapshot2)
+-        package_nesting_level = id.count(".")
+-        for item in diff.copy():
+-            if item.count(".") <= package_nesting_level + 1 and item.split(".")[-1] not in (
+-                "__builtins__",
+-                "__file__",
+-                "__name__",
+-                "__package__",
+-                "__doc__",
+-            ):
+-                # Activate catch-all wildcard trigger for top-level module changes (used for
+-                # "from m import *"). This also gets triggered by changes to module-private
+-                # entries, but as these unneeded dependencies only result in extra processing,
+-                # it's a minor problem.
+-                #
+-                # TODO: Some __* names cause mistriggers. Fix the underlying issue instead of
+-                #     special casing them here.
+-                diff.add(id + WILDCARD_TAG)
+-            if item.count(".") > package_nesting_level + 1:
+-                # These are for changes within classes, used by protocols.
+-                diff.add(item.rsplit(".", 1)[0] + WILDCARD_TAG)
+-
++        diff |= wildcard_triggers_for_changes(id, diff)
+         names |= diff
+     return {make_trigger(name) for name in names}
+ 
+ 
++def wildcard_triggers_for_changes(module_id: str, diff: set[str]) -> set[str]:
++    """Return catch-all wildcard triggers activated by a set of changed names."""
++    result: set[str] = set()
++    package_nesting_level = module_id.count(".")
++    for item in diff:
++        if item.count(".") <= package_nesting_level + 1 and item.split(".")[-1] not in (
++            "__builtins__",
++            "__file__",
++            "__name__",
++            "__package__",
++            "__doc__",
++        ):
++            # Activate catch-all wildcard trigger for top-level module changes (used for
++            # "from m import *"). This also gets triggered by changes to module-private
++            # entries, but as these unneeded dependencies only result in extra processing,
++            # it's a minor problem.
++            #
++            # TODO: Some __* names cause mistriggers. Fix the underlying issue instead of
++            #     special casing them here.
++            result.add(module_id + WILDCARD_TAG)
++        if item.count(".") > package_nesting_level + 1:
++            # These are for changes within classes, used by protocols.
++            result.add(item.rsplit(".", 1)[0] + WILDCARD_TAG)
++    return result
++
++
+ def replace_modules_with_new_variants(
+     manager: BuildManager,
+     graph: dict[str, State],
+@@ -1044,6 +1050,7 @@ def reprocess_nodes(
+     changed = compare_symbol_table_snapshots(
+         file_node.fullname, old_symbols_snapshot, new_symbols_snapshot
+     )
++    changed |= wildcard_triggers_for_changes(module_id, changed)
+     new_triggered = {make_trigger(name) for name in changed}
+ 
+     # Dependencies may have changed.

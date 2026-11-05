@@ -1,0 +1,45 @@
+diff --git a/mypy/test/data.py b/mypy/test/data.py
+index 30e4ef95adc85e4de4c60e32ec0062b6e863b1fd..989a39a0297b0adcb102f785dd1d9bde6c22cbe7 100644
+--- a/mypy/test/data.py
++++ b/mypy/test/data.py
+@@ -158,8 +158,10 @@ def parse_test_case(case: DataDrivenTestCase) -> None:
+             for arg in args:
+                 if arg.startswith("version"):
+                     compare_op = arg[7:9]
+-                    if compare_op not in {">=", "=="}:
+-                        _item_fail("Only >= and == version checks are currently supported")
++                    if compare_op not in {">=", "==", "< "}:
++                        _item_fail(
++                            "Only `>=', `==', and `< ' version checks are currently supported"
++                        )
+                     version_str = arg[9:]
+                     try:
+                         version = tuple(int(x) for x in version_str.split("."))
+@@ -181,6 +183,12 @@ def parse_test_case(case: DataDrivenTestCase) -> None:
+                                 f'Only minor or patch version checks are currently supported with "==": {version_str!r}'
+                             )
+                         version_check = sys.version_info[: len(version)] == version
++                    elif compare_op == "< ":
++                        if version < defaults.PYTHON3_VERSION:
++                            _item_fail(
++                                f"{arg} always false since minimum runtime version is {defaults.PYTHON3_VERSION}"
++                            )
++                        version_check = sys.version_info < version
+             if version_check:
+                 tmp_output = [expand_variables(line) for line in item.data]
+                 if os.path.sep == "\\" and case.normalize_output:
+diff --git a/test-data/unit/check-inline-config.test b/test-data/unit/check-inline-config.test
+index 8ada54a06b48ca77380c537a78f90111e9693836..80949c60a291b89af834d6e80d93a8ff1c5caa27 100644
+--- a/test-data/unit/check-inline-config.test
++++ b/test-data/unit/check-inline-config.test
+@@ -475,3 +475,10 @@ x = 1 # type: ignore # E: Unused "type: ignore" comment
+ x = 1 # type: ignore # E: Unused "type: ignore" comment
+ [out]
+ main:2: error: Unrecognized option: amongus = True
++
++[case testNewSyntaxOldMypy]
++# flags: --python-version 3.10
++# mypy: ignore-errors=True
++x = t""
++[out version< 3.14]
++main:3: error: Invalid syntax

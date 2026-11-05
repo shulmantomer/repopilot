@@ -22,7 +22,7 @@ import sys
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from fnmatch import fnmatch
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from repopilot_eval.checkout import make_isolated_checkout
 from repopilot_eval.fixsplit import RepoSpec
@@ -131,6 +131,29 @@ def _inside(path: str, root: Path) -> bool:
     return resolved.is_relative_to(Path(os.path.normcase(os.path.realpath(root))))
 
 
+def hidden_selectors(checkout: Path, test_files: list[str]) -> list[str]:
+    """The hidden tests as pytest selects them: test files, and data files as node prefixes.
+
+    A hidden ``*.test`` data file (mypy's ``[case]`` files) becomes the node prefix of the suite
+    that collects it, ``<module>::<Suite>::<file name>``, found as the kit's related_tests finds
+    it (``repopilot.cases``). Other non-Python hidden files, such as fixtures, are support files
+    pytest never collects. Without data files the list is returned unchanged.
+    """
+    if not any(path.endswith(".test") for path in test_files):
+        return list(test_files)
+    from repopilot.cases import data_files, suites
+
+    found = suites(checkout, data_files(checkout))
+    selectors = []
+    for path in test_files:
+        if path.endswith(".py"):
+            selectors.append(path)
+        elif path in found:
+            module, suite = found[path]
+            selectors.append(f"{module}::{suite}::{PurePosixPath(path).name}")
+    return selectors
+
+
 def run_problem(run: SuiteRun, checkout: Path, spec: RepoSpec) -> str | None:
     """A reason the run can't be trusted at all, or None."""
     if run.status == "timeout":
@@ -176,11 +199,11 @@ def validate_task(
         _write_results(task_dir, task, result, settings)
         return result
 
-    hidden = task.test_files
     checkout = _fresh_dir(settings.work_dir / "checkouts" / task.id / "validate")
     runs_dir = _fresh_dir(settings.work_dir / "runs" / task.id)
     make_isolated_checkout(settings.mirror, task.base_sha, checkout)
     apply_patch(checkout, (task_dir / TEST_PATCH).read_bytes())
+    hidden = hidden_selectors(checkout, task.test_files)
 
     result = ValidationResult(
         task.id,
@@ -318,7 +341,7 @@ def _grade_in(
         timeout_s=settings.timeout_s,
         probe_module=spec.probe_module,
         extra_args=spec.pytest_args,
-        test_paths=spec.test_paths(task.test_files),
+        test_paths=spec.test_paths(hidden_selectors(checkout, task.test_files)),
     )
     decision = decide(
         run.status,

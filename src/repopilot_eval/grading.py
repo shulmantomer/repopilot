@@ -34,15 +34,26 @@ def file_of(test_id: str) -> str:
     return test_id.split("::", 1)[0]
 
 
+def is_hidden(test_id: str, hidden: Collection[str]) -> bool:
+    """Whether a test is in a hidden file, or under a hidden node prefix (``a.py::Suite::f.test``).
+
+    Data-driven tests have node ids that don't start with their data file's path, so a hidden
+    data file is named by the node prefix of the suite that collects it (``hidden_selectors``).
+    """
+    if file_of(test_id) in hidden:
+        return True
+    return any(test_id.startswith(prefix + "::") for prefix in hidden if "::" in prefix)
+
+
 def hidden_states(run: Outcomes, hidden_files: Collection[str]) -> dict[str, str]:
     """Outcome class of each hidden test; a hidden file that failed to collect counts as failing."""
     states = {
         test: outcome_class(outcome)
         for test, outcome in run.tests.items()
-        if file_of(test) in hidden_files
+        if is_hidden(test, hidden_files)
     }
     for path in run.collection_errors:
-        if file_of(path) in hidden_files:
+        if is_hidden(path, hidden_files):
             states[path] = "fail"
     return states
 

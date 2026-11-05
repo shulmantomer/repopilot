@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-d04
+split: dev
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: e68ecefd1884f7e53e8ac45f0373e60c717e4753
+  fix: 77ccc7a4d0e15aa0b7f905e348e1c66e37c5d646
+  fix_subject: Fix custom equality handling for membership narrowing in static containers (#21706)
+source_issue: null
+files:
+  test:
+  - test-data/unit/check-narrowing.test
+  source:
+  - mypy/checker.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/testcheck.py::TypeCheckSuite::check-narrowing.test::testNarrowCustomEqEnumInLiteralContainer
+pass_to_pass:
+  file: p2p.txt
+  count: 175
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null

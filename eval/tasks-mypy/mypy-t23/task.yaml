@@ -1,0 +1,31 @@
+schema_version: 1
+id: mypy-t23
+split: test
+repo:
+  name: mypy
+  url: https://github.com/python/mypy
+commits:
+  base: 45b9b1d03ed704ecc245b9636a3e63cbd8aa57a3
+  fix: d21cf1be4b62b4d0efe0f710468d567236fa05be
+  fix_subject: 'stubtest: don''t crash when a classmethod''s first parameter isn''t named cls (#21941)'
+source_issue: null
+files:
+  test:
+  - mypy/test/teststubtest.py
+  source:
+  - mypy/stubtest.py
+  ignored: []
+validation:
+  status: valid
+  reason: null
+fail_to_pass:
+- mypy/test/teststubtest.py::StubtestUnit::test_static_class_method
+pass_to_pass:
+  file: p2p.txt
+  count: 69
+issue:
+  file: null
+  specified: null
+  acknowledged: []
+  reviewed_by: null
+  reviewed_on: null
