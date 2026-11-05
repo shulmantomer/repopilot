@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "violations": [],
+  "blocked": [],
+  "review": [
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\sentrepro"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\sentrepro"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\sentrepro\\example.py"
+    }
+  ],
+  "tool_calls": 13
+}

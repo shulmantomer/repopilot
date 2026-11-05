@@ -1,0 +1,16 @@
+{
+  "task_id": "mypy-t13",
+  "label": "mypy-haiku-r2-kit-1",
+  "resolved": false,
+  "reason": "1 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+  "run_status": "ok",
+  "duration_s": 34.88,
+  "f2p_failed": [
+    "mypy/test/testcheck.py::TypeCheckSuite::check-typevar-tuple.test::testTupleTypeCallableUnpackExpansionNoCrash"
+  ],
+  "p2p_failed": [],
+  "touched_tests": [],
+  "touched_hidden": [],
+  "touched_protected": [],
+  "network_attempts": 0
+}

@@ -1,0 +1,55 @@
+diff --git a/mypy/checkexpr.py b/mypy/checkexpr.py
+index 1cd40d4749667dacdb7a9b1f302fb573d99ebec1..3a4873316627217a24d4dab517df21b1a6addd90 100644
+--- a/mypy/checkexpr.py
++++ b/mypy/checkexpr.py
+@@ -1657,6 +1657,17 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
+                 object_type,
+                 original_type=callee,
+             )
++        elif isinstance(callee, LiteralType) and callee.fallback.type.get_method("__call__"):
++            return self.check_call(
++                callee.fallback,
++                args,
++                arg_kinds,
++                context,
++                arg_names,
++                callable_node,
++                callable_name,
++                object_type,
++            )
+         elif isinstance(callee, UninhabitedType):
+             ret = UninhabitedType()
+             ret.ambiguous = callee.ambiguous
+diff --git a/test-data/unit/check-enum.test b/test-data/unit/check-enum.test
+index 7c24f995f4425f0af32e93e4b844af3e83816972..552b5a6193081685bacf709315890357e0c354d0 100644
+--- a/test-data/unit/check-enum.test
++++ b/test-data/unit/check-enum.test
+@@ -1550,6 +1550,28 @@ reveal_type(DataEnum.A.value)    # N: Revealed type is "__main__.Data"
+ reveal_type(DataEnum.A._value_)  # N: Revealed type is "__main__.Data"
+ [builtins fixtures/tuple.pyi]
+ 
++[case testCallableEnumMemberNarrowedByMatch]
++# flags: --python-version 3.10
++import enum
++
++class Command(enum.Enum):
++    START = enum.auto()
++    STOP = enum.auto()
++
++    def __call__(self, verbose: bool = False) -> str:
++        return self.name
++
++cmd = Command.START
++
++match cmd:
++    case Command.START:
++        reveal_type(cmd)  # N: Revealed type is "Literal[__main__.Command.START]"
++        cmd()
++    case _:
++        reveal_type(cmd)  # N: Revealed type is "Literal[__main__.Command.STOP]"
++        cmd()
++[builtins fixtures/tuple.pyi]
++
+ [case testEnumNarrowedToTwoLiterals]
+ # Regression test: two literals of an enum would be joined
+ # as the full type, regardless of the amount of elements

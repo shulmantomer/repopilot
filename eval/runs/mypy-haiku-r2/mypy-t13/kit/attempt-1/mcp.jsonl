@@ -1,0 +1,9 @@
+{"at": "2026-11-05T18:24:01", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T18:24:01", "method": "tools/list"}
+{"at": "2026-11-05T18:24:04", "method": "tools/call", "tool": "search", "arguments": {"query": "*args Unpack tuple value-constrained TypeVar crash expand", "k": 8}, "is_error": false, "chars": 3030, "ms": 112}
+{"at": "2026-11-05T18:24:07", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "interpolate_args_for_unpack"}, "is_error": false, "chars": 393, "ms": 237}
+{"at": "2026-11-05T18:24:11", "method": "tools/call", "tool": "search", "arguments": {"query": "value-constrained TypeVar function body checked once per value expand_type_by_instance Unpack star args", "k": 8, "kinds": ["code"]}, "is_error": false, "chars": 3091, "ms": 75}
+{"at": "2026-11-05T18:24:12", "method": "tools/call", "tool": "search", "arguments": {"query": "expand_typevars constrained type variable values function definition checker", "k": 8}, "is_error": false, "chars": 3038, "ms": 56}
+{"at": "2026-11-05T18:24:14", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "expand_typevars"}, "is_error": false, "chars": 74, "ms": 175}
+{"at": "2026-11-05T18:24:30", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "with_normalized_var_args"}, "is_error": false, "chars": 980, "ms": 220}
+{"at": "2026-11-05T18:24:36", "method": "tools/call", "tool": "search", "arguments": {"query": "expand_func FuncItem arguments variable type expanded TypeVar values star args Unpack", "k": 6, "kinds": ["code", "test"]}, "is_error": false, "chars": 2809, "ms": 89}

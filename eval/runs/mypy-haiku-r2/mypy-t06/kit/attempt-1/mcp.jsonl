@@ -1,0 +1,5 @@
+{"at": "2026-11-05T18:15:17", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T18:15:17", "method": "tools/list"}
+{"at": "2026-11-05T18:15:24", "method": "tools/call", "tool": "search", "arguments": {"query": "narrowed enum literal match statement callable __call__ not callable", "k": 8}, "is_error": false, "chars": 3057, "ms": 98}
+{"at": "2026-11-05T18:15:24", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "analyze_callable_type"}, "is_error": false, "chars": 310, "ms": 240}
+{"at": "2026-11-05T18:15:26", "method": "tools/call", "tool": "search", "arguments": {"query": "\"not callable\" message check_call_expr_with_callee_type callee Literal instance __call__ fallback", "k": 8, "kinds": ["code"]}, "is_error": false, "chars": 3925, "ms": 113}

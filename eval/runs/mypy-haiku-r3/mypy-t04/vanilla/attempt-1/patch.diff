@@ -1,0 +1,97 @@
+diff --git a/mypy/erasetype.py b/mypy/erasetype.py
+index cb8d66f292dd3157b781ad8aa3cc5ebdf3e3e6d2..bf9a47c6af3b1f8cbedb7d542cd3c673d0c935af 100644
+--- a/mypy/erasetype.py
++++ b/mypy/erasetype.py
+@@ -244,6 +244,8 @@ class LastKnownValueEraser(TypeTranslator):
+     Instance types."""
+ 
+     def visit_instance(self, t: Instance) -> Type:
++        if t.last_known_value is not None and t.last_known_value.is_sentinel_literal():
++            return t
+         if not t.last_known_value and not t.args:
+             return t
+         return t.copy_modified(args=[a.accept(self) for a in t.args], last_known_value=None)
+diff --git a/mypy/expandtype.py b/mypy/expandtype.py
+index fd507216a6be95145585a2b4e1b3207d9b085ec3..ff545866dc9dd78c66d55c8f440c850abc2230c2 100644
+--- a/mypy/expandtype.py
++++ b/mypy/expandtype.py
+@@ -244,6 +244,8 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+             t = t.copy_modified(upper_bound=t.upper_bound.accept(self))
+         repl = self.variables.get(t.id, t)
+         if isinstance(repl, ProperType) and isinstance(repl, Instance):
++            if repl.last_known_value is not None and repl.last_known_value.is_sentinel_literal():
++                return repl
+             # TODO: do we really need to do this?
+             # If I try to remove this special-casing ~40 tests fail on reveal_type().
+             return repl.copy_modified(last_known_value=None)
+diff --git a/mypy/messages.py b/mypy/messages.py
+index b58c9e7ac4b6cf9aaf7dae8ecb35ac00bedaa00c..9aef8bc0128003c6816fe2e6f638aac6f9ffcd65 100644
+--- a/mypy/messages.py
++++ b/mypy/messages.py
+@@ -3524,7 +3524,13 @@ def ignore_last_known_values(t: UnionType) -> Type:
+     union_items: list[Type] = []
+     seen_instances = set()
+     for item in t.items:
+-        if isinstance(item, ProperType) and isinstance(item, Instance):
++        if (
++            isinstance(item, Instance)
++            and item.last_known_value is not None
++            and item.last_known_value.is_sentinel_literal()
++        ):
++            union_items.append(item.last_known_value)
++        elif isinstance(item, ProperType) and isinstance(item, Instance):
+             erased = item.copy_modified(last_known_value=None)
+             if erased in seen_instances:
+                 continue
+diff --git a/mypy/types.py b/mypy/types.py
+index 7a1470964d25145f24a079cac53805f818c1cc71..31625ccdf2b424282c73fd3a6a10eca75cd00ac6 100644
+--- a/mypy/types.py
++++ b/mypy/types.py
+@@ -3888,6 +3888,8 @@ class TypeStrVisitor(SyntheticTypeVisitor[str]):
+         fullname = t.type.fullname
+         if not self.options.reveal_verbose_types and fullname.startswith("builtins."):
+             fullname = t.type.name
++        if t.last_known_value is not None and t.last_known_value.is_sentinel_literal():
++            return t.last_known_value.value_repr()
+         if t.last_known_value and not t.args:
+             # Instances with a literal fallback should never be generic. If they are,
+             # something went wrong so we fall back to showing the full Instance repr.
+diff --git a/test-data/unit/check-sentinels.test b/test-data/unit/check-sentinels.test
+index 6d39c11375bb57aeee17328195b41d1dcd9544fc..2eb2d1c7dd0f0c9380bf6b4c1b10968f29dbe797 100644
+--- a/test-data/unit/check-sentinels.test
++++ b/test-data/unit/check-sentinels.test
+@@ -181,11 +181,32 @@ from typing_extensions import sentinel, assert_type
+ MISSING = sentinel("MISSING")
+ ALIAS = MISSING
+ 
+-assert_type(ALIAS, sentinel)
++assert_type(ALIAS, MISSING)
+ 
+ def func(x: int | MISSING = MISSING) -> None:
+     pass
+ 
+ func(MISSING)
+-func(ALIAS)  # E: Argument 1 to "func" has incompatible type "Sentinel"; expected "int | MISSING"
++func(ALIAS)
+ [builtins fixtures/tuple.pyi]
++
++[case testSentinelReassignmentIsNotTypeExpression]
++from typing_extensions import Sentinel
++
++UNSET = Sentinel("UNSET")
++DEFAULT = UNSET
++
++def func(x: DEFAULT) -> None: ...  # E: Variable "__main__.DEFAULT" is not valid as a type \
++                                   # N: See https://mypy.readthedocs.io/en/stable/common_issues.html#variables-vs-type-aliases
++[builtins fixtures/tuple.pyi]
++
++[case testSentinelDictGetDefault]
++from typing_extensions import Sentinel, assert_type
++
++NotFound = Sentinel("NotFound")
++
++def lookup(settings: dict[str, str]) -> None:
++    value = settings.get("timeout", NotFound)
++    assert_type(value, str | NotFound)
++    count: int = value  # E: Incompatible types in assignment (expression has type "str | NotFound", variable has type "int")
++[builtins fixtures/dict.pyi]

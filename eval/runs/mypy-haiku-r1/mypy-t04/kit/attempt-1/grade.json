@@ -1,0 +1,17 @@
+{
+  "task_id": "mypy-t04",
+  "label": "mypy-haiku-r1-kit-1",
+  "resolved": false,
+  "reason": "2 FAIL_TO_PASS and 0 PASS_TO_PASS tests did not pass",
+  "run_status": "ok",
+  "duration_s": 5.98,
+  "f2p_failed": [
+    "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedInErrorMessages",
+    "mypy/test/testcheck.py::TypeCheckSuite::check-sentinels.test::testSentinelPreservedThroughGenericSubstitution"
+  ],
+  "p2p_failed": [],
+  "touched_tests": [],
+  "touched_hidden": [],
+  "touched_protected": [],
+  "network_attempts": 0
+}

@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "violations": [],
+  "blocked": [],
+  "review": [
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "D:\\repopilot\\.work\\eval\\mypy-haiku-r1\\mypy-t06\\vanilla\\attempt-1\\ws"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\rp"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\rp\\example.py"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\rp"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\dev\\null;"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\rp\\example.py"
+    }
+  ],
+  "tool_calls": 8
+}

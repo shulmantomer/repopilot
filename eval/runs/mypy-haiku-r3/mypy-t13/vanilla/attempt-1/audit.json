@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "violations": [],
+  "blocked": [],
+  "review": [
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\rep"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\rep\\example.py"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\rep\\example.py"
+    }
+  ],
+  "tool_calls": 33
+}

@@ -1,0 +1,128 @@
+{
+  "name": "mypy-haiku-r2",
+  "split": "test",
+  "model": "claude-haiku-5-5",
+  "tasks": [
+    "mypy-t04",
+    "mypy-t06",
+    "mypy-t08",
+    "mypy-t09",
+    "mypy-t13",
+    "mypy-t22"
+  ],
+  "seed": 20261104,
+  "claude_code_version": "2.1.283 (Claude Code)",
+  "kit_commit": "8aa6b979715c71b54b2abc23a195615a82d010b2",
+  "created": "2026-11-05T18:08:57",
+  "order": [
+    [
+      "mypy-t04",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "mypy-t06",
+      "vanilla",
+      "kit"
+    ],
+    [
+      "mypy-t08",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "mypy-t09",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "mypy-t13",
+      "kit",
+      "vanilla"
+    ],
+    [
+      "mypy-t22",
+      "vanilla",
+      "kit"
+    ]
+  ],
+  "runs": {
+    "mypy-t04/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": false
+    },
+    "mypy-t04/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": false
+    },
+    "mypy-t06/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "mypy-t06/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "mypy-t08/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": false
+    },
+    "mypy-t08/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": false
+    },
+    "mypy-t09/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": false
+    },
+    "mypy-t09/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "mypy-t13/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": false
+    },
+    "mypy-t13/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "mypy-t22/vanilla": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    },
+    "mypy-t22/kit": {
+      "status": "done",
+      "attempts": 1,
+      "end_state": "completed",
+      "resolved": true
+    }
+  },
+  "kit_trees": {
+    "plugin": "4dec496d6e51a27b1a3ba21f42a3a6359d040ef0",
+    "src/repopilot": "452389a1718b5c4162508fe6556b0bd358f9baec"
+  },
+  "round": 2
+}

@@ -2499,3 +2499,58 @@ approve the amendment and run the smoke test
   says so.
 - **The 300 s limit in PROTOCOL-v2 section 4 had been missed when mypy's limit was set.** It
   surfaced while preparing the freeze, before any mypy run, and became amendment 1.
+
+---
+
+## 2026-11-05 · mypy's smoke test and three rounds (37 agent runs)
+
+### Prompts (Tomer, verbatim)
+```text
+run all 3 rounds now
+```
+```text
+show me the mypy results when done
+```
+
+### What ran
+- **The smoke test on mypy-d01:** 13 of 13 checks passed (`20261105-173722-885fe1`).
+- **The run sets** `mypy-haiku-r1` to `-r3`, under PROTOCOL-v2 and amendment 1:
+  - all 36 runs completed;
+  - no infrastructure error and no audit violation.
+- **The analysis:** `eval/runs/mypy-summary.json`.
+
+### Results (descriptive, six tasks)
+- **H1, resolution: the kit resolved fewer, 10 of 18 against 15 of 18** (sign-flip p = 0.25).
+  - By round: 3, 2 and 5 with the kit; 6, 4 and 5 without.
+  - Per task:
+    - the kit was never better;
+    - it was worse on t13 (0 of 3 against 3 of 3), t08 (1 against 2) and t09 (2 against 3);
+    - the arms were equal on t04 (1 and 1), t06 and t22 (3 and 3).
+- **H2, cost:**
+  - Run medians were lower with the kit: 427K tokens against 460K, $0.0119 against $0.0125.
+  - Per task, tokens and cost were higher with the kit in 4 of 6 tasks.
+  - The kit read fewer files before its first edit (median 1 against 2.5).
+  - Nothing is significant.
+- **The kit was used:** all 18 kit runs followed `fix-issue`. `search` was called in 18,
+  `find_symbol` in 12 and `related_tests` in 3.
+
+### Why the kit lost on mypy: giving up after a denied command
+- **Every mypy run, in both arms, had its first Bash command denied.**
+  - The issue texts say "Running mypy (`mypy example.py`)", so agents first tried `mypy …` or
+    a compound command (`mkdir -p /tmp/repro && …`).
+  - The recipe allows only `python …` and `pytest …` (amendment v2, item 3).
+- **After the denial, almost no run in either arm ran another shell command.** Haiku read the
+  denial message as "Bash is denied in this session".
+- **Vanilla still fixed the code by reading it,** in 15 of 18 runs.
+- **5 of the 18 kit runs stopped with an empty patch:** t13 in all three rounds, t08 in round 1
+  and t09 in round 2.
+  - Each was following `fix-issue`, whose first step is to reproduce the bug and see it fail.
+    Unable to reproduce, the agent stopped. For example, t13 round 1 said: "I haven't been able
+    to reproduce the crash or identify its exact cause, so I'm stopping here without a fix."
+- **astroid had the same denials in both arms** (11 kit runs, 9 vanilla runs), but no run gave
+  up there.
+- **This is a finding about the kit, not a reason to change it mid-eval** (PROTOCOL-v2: no
+  tuning on test tasks). It goes into the analysis and the write-up:
+  - **The kit's workflow:** it makes Haiku stop when its first step fails.
+  - **The eval's allowlist:** it denies the `mypy` command a user would run. The two arms
+    share it, but it hurts the arm whose workflow depends on running things.

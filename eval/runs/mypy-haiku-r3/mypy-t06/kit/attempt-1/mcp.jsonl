@@ -1,0 +1,4 @@
+{"at": "2026-11-05T18:54:59", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T18:54:59", "method": "tools/list"}
+{"at": "2026-11-05T18:55:02", "method": "tools/call", "tool": "search", "arguments": {"query": "\"not callable\" check_call literal enum member __call__ narrowing match", "k": 8}, "is_error": false, "chars": 2909, "ms": 194}
+{"at": "2026-11-05T18:55:03", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "analyze_type_callable_member_access"}, "is_error": false, "chars": 432, "ms": 397}

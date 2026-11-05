@@ -1,0 +1,18 @@
+diff --git a/mypy/typeanal.py b/mypy/typeanal.py
+index 8d500c54364ae8f902b5e3da4dbbbe51d674ecf9..8acedbe1e9e7eaf42c6943d774e29ee00566d8de 100644
+--- a/mypy/typeanal.py
++++ b/mypy/typeanal.py
+@@ -1217,6 +1217,13 @@ class TypeAnalyser(SyntheticTypeVisitor[Type], TypeAnalyzerPluginInterface):
+                             "Arguments not allowed after ParamSpec.args", t, code=codes.VALID_TYPE
+                         )
+                     at = self.anal_type(ut, nested=nested, allow_unpack=False)
++                    if isinstance(at, Parameters):
++                        self.fail(
++                            "Concatenate is only valid as the first argument to Callable",
++                            ut,
++                            code=codes.VALID_TYPE,
++                        )
++                        at = AnyType(TypeOfAny.from_error)
+                 arg_types.append(at)
+ 
+             if nested and arg_types:

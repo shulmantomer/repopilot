@@ -1,0 +1,41 @@
+diff --git a/mypy/typeanal.py b/mypy/typeanal.py
+index 8d500c54364ae8f902b5e3da4dbbbe51d674ecf9..8acedbe1e9e7eaf42c6943d774e29ee00566d8de 100644
+--- a/mypy/typeanal.py
++++ b/mypy/typeanal.py
+@@ -1217,6 +1217,13 @@ class TypeAnalyser(SyntheticTypeVisitor[Type], TypeAnalyzerPluginInterface):
+                             "Arguments not allowed after ParamSpec.args", t, code=codes.VALID_TYPE
+                         )
+                     at = self.anal_type(ut, nested=nested, allow_unpack=False)
++                    if isinstance(at, Parameters):
++                        self.fail(
++                            "Concatenate is only valid as the first argument to Callable",
++                            ut,
++                            code=codes.VALID_TYPE,
++                        )
++                        at = AnyType(TypeOfAny.from_error)
+                 arg_types.append(at)
+ 
+             if nested and arg_types:
+diff --git a/test-data/unit/check-parameter-specification.test b/test-data/unit/check-parameter-specification.test
+index f5eb4c416cda0506240fe8d972eaf2f1ef049086..16ca00ed08a58914e6d91e6bf67e8c34edd0b10c 100644
+--- a/test-data/unit/check-parameter-specification.test
++++ b/test-data/unit/check-parameter-specification.test
+@@ -1608,6 +1608,18 @@ def bar(f: Callable[Concatenate[str, Q], int]) -> Callable[Concatenate[str, Q],
+     return foo(f)
+ [builtins fixtures/paramspec.pyi]
+ 
++[case testConcatenateEllipsisInCallableArgListNoCrash]
++from typing import Callable
++from typing_extensions import Concatenate, ParamSpec
++
++P = ParamSpec("P")
++
++def accepts(f: Callable[P, object]) -> None: ...
++
++def register(handler: Callable[[Concatenate[int, ...]], None]) -> None:  # E: Concatenate is only valid as the first argument to Callable
++    accepts(handler)
++[builtins fixtures/paramspec.pyi]
++
+ [case testAlreadyExpandedCallableWithParamSpecReplacement]
+ from typing import Callable, Any, overload
+ from typing_extensions import Concatenate, ParamSpec

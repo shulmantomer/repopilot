@@ -1,0 +1,50 @@
+diff --git a/mypy/erasetype.py b/mypy/erasetype.py
+index cb8d66f292dd3157b781ad8aa3cc5ebdf3e3e6d2..6bb7d696e7d13d21870e81b691ce7c675dba0f10 100644
+--- a/mypy/erasetype.py
++++ b/mypy/erasetype.py
+@@ -244,9 +244,15 @@ class LastKnownValueEraser(TypeTranslator):
+     Instance types."""
+ 
+     def visit_instance(self, t: Instance) -> Type:
+-        if not t.last_known_value and not t.args:
++        # Sentinels are singletons, so keeping their identity is always safe.
++        last_known_value = t.last_known_value
++        if last_known_value is not None and not last_known_value.is_sentinel_literal():
++            last_known_value = None
++        if last_known_value is t.last_known_value and not t.args:
+             return t
+-        return t.copy_modified(args=[a.accept(self) for a in t.args], last_known_value=None)
++        return t.copy_modified(
++            args=[a.accept(self) for a in t.args], last_known_value=last_known_value
++        )
+ 
+     def visit_type_alias_type(self, t: TypeAliasType) -> Type:
+         # Type aliases can't contain literal values, because they are
+diff --git a/mypy/expandtype.py b/mypy/expandtype.py
+index fd507216a6be95145585a2b4e1b3207d9b085ec3..37698e29d717567ccdc8b29c7d00e43ec9cc303f 100644
+--- a/mypy/expandtype.py
++++ b/mypy/expandtype.py
+@@ -246,6 +246,8 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+         if isinstance(repl, ProperType) and isinstance(repl, Instance):
+             # TODO: do we really need to do this?
+             # If I try to remove this special-casing ~40 tests fail on reveal_type().
++            if repl.last_known_value is not None and repl.last_known_value.is_sentinel_literal():
++                return repl
+             return repl.copy_modified(last_known_value=None)
+         return repl
+ 
+diff --git a/mypy/types.py b/mypy/types.py
+index 7a1470964d25145f24a079cac53805f818c1cc71..2bffe7c1e4a573b5a0f81972872c06c8ceb5c121 100644
+--- a/mypy/types.py
++++ b/mypy/types.py
+@@ -3888,7 +3888,9 @@ class TypeStrVisitor(SyntheticTypeVisitor[str]):
+         fullname = t.type.fullname
+         if not self.options.reveal_verbose_types and fullname.startswith("builtins."):
+             fullname = t.type.name
+-        if t.last_known_value and not t.args:
++        if t.last_known_value and t.last_known_value.is_sentinel_literal() and not t.args:
++            s = t.last_known_value.value_repr()
++        elif t.last_known_value and not t.args:
+             # Instances with a literal fallback should never be generic. If they are,
+             # something went wrong so we fall back to showing the full Instance repr.
+             s = f"{t.last_known_value.accept(self)}?"

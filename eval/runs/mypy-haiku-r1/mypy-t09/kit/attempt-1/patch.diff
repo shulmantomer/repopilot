@@ -1,0 +1,45 @@
+diff --git a/mypy/typeanal.py b/mypy/typeanal.py
+index 8d500c54364ae8f902b5e3da4dbbbe51d674ecf9..58359b4bb579233087b7a7bcf5c3f6cece72330d 100644
+--- a/mypy/typeanal.py
++++ b/mypy/typeanal.py
+@@ -2018,6 +2018,18 @@ class TypeAnalyser(SyntheticTypeVisitor[Type], TypeAnalyzerPluginInterface):
+                     code=codes.VALID_TYPE,
+                 )
+                 analyzed = AnyType(TypeOfAny.from_error)
++        elif (
++            not allow_param_spec
++            and isinstance(analyzed, Parameters)
++            and isinstance(t, UnboundType)
++            and self.refers_to_full_names(t, CONCATENATE_TYPE_NAMES)
++        ):
++            self.fail(
++                "Concatenate is only valid as the first argument to Callable",
++                t,
++                code=codes.VALID_TYPE,
++            )
++            analyzed = AnyType(TypeOfAny.from_error)
+         return analyzed
+ 
+     def anal_var_def(self, var_def: TypeVarLikeType) -> TypeVarLikeType:
+diff --git a/test-data/unit/check-parameter-specification.test b/test-data/unit/check-parameter-specification.test
+index f5eb4c416cda0506240fe8d972eaf2f1ef049086..fc18fb748f24596e931d8625a4aa880c90d61505 100644
+--- a/test-data/unit/check-parameter-specification.test
++++ b/test-data/unit/check-parameter-specification.test
+@@ -1477,6 +1477,17 @@ y: C[int, str]
+ reveal_type(y)  # N: Revealed type is "def (builtins.int, builtins.int, builtins.str) -> builtins.int"
+ [builtins fixtures/paramspec.pyi]
+ 
++[case testConcatenateInsideCallableArgListNoCrash]
++from typing import Callable
++from typing_extensions import Concatenate, ParamSpec
++
++P = ParamSpec("P")
++
++def accepts(f: Callable[P, object]) -> None: ...
++
++def register(handler: Callable[[Concatenate[int, ...]], None]) -> None:  # E: Concatenate is only valid as the first argument to Callable
++    accepts(handler)
++
+ [case testParamSpecInTypeAliasIllegalBare]
+ from typing import ParamSpec
+ from typing_extensions import Concatenate, TypeAlias

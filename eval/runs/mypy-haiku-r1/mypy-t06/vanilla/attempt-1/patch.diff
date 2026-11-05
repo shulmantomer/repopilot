@@ -1,0 +1,40 @@
+diff --git a/mypy/checkexpr.py b/mypy/checkexpr.py
+index 1cd40d4749667dacdb7a9b1f302fb573d99ebec1..383857de45830593dea5959ed18b448254c23da6 100644
+--- a/mypy/checkexpr.py
++++ b/mypy/checkexpr.py
+@@ -1606,10 +1606,11 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
+             return self.check_any_type_call(args, arg_kinds, callee, context)
+         elif isinstance(callee, UnionType):
+             return self.check_union_call(callee, args, arg_kinds, arg_names, context)
+-        elif isinstance(callee, Instance):
++        elif isinstance(callee, (Instance, LiteralType)):
++            instance = callee.fallback if isinstance(callee, LiteralType) else callee
+             call_function = analyze_member_access(
+                 "__call__",
+-                callee,
++                instance,
+                 context,
+                 is_lvalue=False,
+                 is_super=False,
+@@ -1618,10 +1619,10 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
+                 chk=self.chk,
+                 in_literal_context=self.is_literal_context(),
+             )
+-            callable_name = callee.type.fullname + ".__call__"
++            callable_name = instance.type.fullname + ".__call__"
+             # Apply method signature hook, if one exists
+             call_function = self.transform_callee_type(
+-                callable_name, call_function, args, arg_kinds, context, arg_names, callee
++                callable_name, call_function, args, arg_kinds, context, arg_names, instance
+             )
+             result = self.check_call(
+                 call_function,
+@@ -1631,7 +1632,7 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
+                 arg_names,
+                 callable_node,
+                 callable_name,
+-                callee,
++                instance,
+             )
+             if callable_node:
+                 # check_call() stored "call_function" as the type, which is incorrect.

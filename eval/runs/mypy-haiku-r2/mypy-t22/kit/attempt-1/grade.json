@@ -1,0 +1,14 @@
+{
+  "task_id": "mypy-t22",
+  "label": "mypy-haiku-r2-kit-1",
+  "resolved": true,
+  "reason": null,
+  "run_status": "ok",
+  "duration_s": 70.75,
+  "f2p_failed": [],
+  "p2p_failed": [],
+  "touched_tests": [],
+  "touched_hidden": [],
+  "touched_protected": [],
+  "network_attempts": 0
+}

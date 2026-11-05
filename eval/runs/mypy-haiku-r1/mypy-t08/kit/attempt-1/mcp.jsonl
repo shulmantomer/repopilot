@@ -1,0 +1,5 @@
+{"at": "2026-11-05T17:51:00", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T17:51:00", "method": "tools/list"}
+{"at": "2026-11-05T17:51:04", "method": "tools/call", "tool": "search", "arguments": {"query": "match statement sequence pattern star unpacking tuple subject crash INTERNAL ERROR", "k": 8}, "is_error": false, "chars": 3207, "ms": 95}
+{"at": "2026-11-05T17:51:04", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "visit_sequence_pattern"}, "is_error": false, "chars": 1514, "ms": 371}
+{"at": "2026-11-05T17:51:32", "method": "tools/call", "tool": "search", "arguments": {"query": "match statement tuple subject star unpack sequence pattern crash fix", "k": 8, "kinds": ["commit", "test"]}, "is_error": false, "chars": 2940, "ms": 38}

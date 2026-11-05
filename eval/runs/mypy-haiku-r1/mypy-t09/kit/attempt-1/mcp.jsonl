@@ -1,0 +1,4 @@
+{"at": "2026-11-05T17:54:37", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T17:54:37", "method": "tools/list"}
+{"at": "2026-11-05T17:54:40", "method": "tools/call", "tool": "search", "arguments": {"query": "Concatenate is only valid as the first argument to Callable", "k": 8}, "is_error": false, "chars": 3386, "ms": 62}
+{"at": "2026-11-05T17:54:40", "method": "tools/call", "tool": "search", "arguments": {"query": "Concatenate in Callable argument list crash ParamSpec", "k": 8}, "is_error": false, "chars": 3360, "ms": 29}

@@ -1,0 +1,82 @@
+diff --git a/mypy/checker.py b/mypy/checker.py
+index 9493a1014c3eea511e849cbc20959d3bd2008748..95074b2cfe1f8ac16c72fb752c3e55eca3b2ed30 100644
+--- a/mypy/checker.py
++++ b/mypy/checker.py
+@@ -105,7 +105,7 @@ from mypy.errors import (
+     IterationErrorWatcher,
+     report_internal_error,
+ )
+-from mypy.expandtype import expand_type
++from mypy.expandtype import ExpandTypeVisitor, expand_type, expand_type_keeping_var_args
+ from mypy.literals import Key, extract_var_from_literal_hash, literal, literal_hash
+ from mypy.maptype import map_instance_to_supertype
+ from mypy.meet import is_overlapping_types, meet_types
+@@ -2295,7 +2295,9 @@ class TypeChecker(NodeVisitor[None], TypeCheckerSharedApi, SplittingVisitor):
+             result: list[tuple[FuncItem, CallableType]] = []
+             for substitutions in itertools.product(*subst):
+                 mapping = dict(substitutions)
+-                result.append((expand_func(defn, mapping), expand_type(typ, mapping)))
++                result.append(
++                    (expand_func(defn, mapping), expand_type_keeping_var_args(typ, mapping))
++                )
+             return result
+         else:
+             return [(defn, typ)]
+@@ -9226,7 +9228,7 @@ class TypeTransformVisitor(TransformVisitor):
+         self.map = map
+ 
+     def type(self, type: Type) -> Type:
+-        return expand_type(type, self.map)
++        return type.accept(ExpandTypeVisitor(self.map, normalize_var_args=False))
+ 
+ 
+ def are_argument_counts_overlapping(t: CallableType, s: CallableType) -> bool:
+diff --git a/mypy/expandtype.py b/mypy/expandtype.py
+index fd507216a6be95145585a2b4e1b3207d9b085ec3..79402ac18e7b78a1871f3bbf22676fca5cabcc87 100644
+--- a/mypy/expandtype.py
++++ b/mypy/expandtype.py
+@@ -74,6 +74,19 @@ def expand_type(typ: Type, env: Mapping[TypeVarId, Type]) -> Type:
+ def expand_type_by_instance(typ: CallableType, instance: Instance) -> CallableType: ...
+ 
+ 
++def expand_type_keeping_var_args(
++    typ: CallableType, env: Mapping[TypeVarId, Type]
++) -> CallableType:
++    """Like expand_type(), but keeps a variadic *args unpack instead of normalizing it.
++
++    The result keeps the same arguments as the original signature, so that it can be
++    matched against the function definition's arguments.
++    """
++    expanded = typ.accept(ExpandTypeVisitor(env, normalize_var_args=False))
++    assert isinstance(expanded, CallableType)
++    return expanded
++
++
+ @overload
+ def expand_type_by_instance(typ: ProperType, instance: Instance) -> ProperType: ...
+ 
+@@ -181,10 +194,14 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+     """Visitor that substitutes type variables with values."""
+ 
+     variables: Mapping[TypeVarId, Type]  # TypeVar id -> TypeVar value
++    normalize_var_args: bool
+ 
+-    def __init__(self, variables: Mapping[TypeVarId, Type]) -> None:
++    def __init__(
++        self, variables: Mapping[TypeVarId, Type], normalize_var_args: bool = True
++    ) -> None:
+         super().__init__()
+         self.variables = variables
++        self.normalize_var_args = normalize_var_args
+ 
+     def visit_unbound_type(self, t: UnboundType) -> Type:
+         return t
+@@ -497,7 +514,7 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+             type_is=t.type_is.accept(self) if t.type_is is not None else None,
+             instance_type=instance_type,
+         )
+-        if needs_normalization:
++        if needs_normalization and self.normalize_var_args:
+             return expanded.with_normalized_var_args()
+         return expanded
+ 

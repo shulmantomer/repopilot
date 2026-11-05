@@ -1,0 +1,50 @@
+{
+  "end_state": "completed",
+  "end_reason": null,
+  "exit_code": 0,
+  "turns": 16,
+  "api_requests": 13,
+  "subagent_requests": 0,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "tokens": {
+    "input": 26,
+    "output": 7052,
+    "cache_read": 359543,
+    "cache_write_5m": 0,
+    "cache_write_1h": 20738
+  },
+  "inexact_output_requests": 0,
+  "cost_usd": 0.011272,
+  "unpriced_requests": 0,
+  "prices_read_on": "2026-10-10",
+  "claude_code_estimate_usd": 0.37895660000000003,
+  "claude_code_cost_basis": {
+    "claude-haiku-5-5": "unknown"
+  },
+  "claude_code_tokens": {
+    "claude-haiku-5-5": {
+      "input": 26,
+      "output": 7052,
+      "cache_read": 359543,
+      "cache_write": 20738
+    }
+  },
+  "wall_time_s": 42.8,
+  "tool_calls": {
+    "Grep": 5,
+    "Read": 8,
+    "Bash": 1,
+    "Edit": 1
+  },
+  "files_read_before_first_edit": 1,
+  "first_edit": "mypy/typeanal.py",
+  "first_edit_in_fix_files": true,
+  "kit": {
+    "mcp_calls": {},
+    "skills": {},
+    "reviewer_calls": 0,
+    "session_context": false
+  }
+}

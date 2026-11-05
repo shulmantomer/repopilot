@@ -1,0 +1,14 @@
+diff --git a/mypy/semanal.py b/mypy/semanal.py
+index b5c8696c39ec17c9e5a09059404519abb957138c..8eb33c09f47015d73fddf04d678f8c06746fc0d2 100644
+--- a/mypy/semanal.py
++++ b/mypy/semanal.py
+@@ -8492,6 +8492,9 @@ def names_modified_by_assignment(s: AssignmentStmt) -> list[NameExpr]:
+     """Return all unqualified (short) names assigned to in an assignment statement."""
+     result: list[NameExpr] = []
+     for lvalue in s.lvalues:
++        if isinstance(lvalue, StarExpr):
++            # A bare starred target is invalid and never binds its name.
++            continue
+         result += names_modified_in_lvalue(lvalue)
+     return result
+ 

@@ -1,0 +1,23 @@
+diff --git a/mypy/checkexpr.py b/mypy/checkexpr.py
+index 1cd40d4749667dacdb7a9b1f302fb573d99ebec1..614b143aaa004175284dc57d97e97c8fb20ecbdf 100644
+--- a/mypy/checkexpr.py
++++ b/mypy/checkexpr.py
+@@ -1645,6 +1645,18 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
+         elif isinstance(callee, TypeType):
+             item = self.analyze_type_type_callee(callee.item, context)
+             return self.check_call(item, args, arg_kinds, context, arg_names, callable_node)
++        elif isinstance(callee, LiteralType):
++            return self.check_call(
++                callee.fallback,
++                args,
++                arg_kinds,
++                context,
++                arg_names,
++                callable_node,
++                callable_name,
++                object_type,
++                original_type=callee,
++            )
+         elif isinstance(callee, TupleType):
+             return self.check_call(
+                 tuple_fallback(callee),

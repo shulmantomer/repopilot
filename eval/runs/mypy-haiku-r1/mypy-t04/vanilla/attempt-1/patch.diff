@@ -1,0 +1,58 @@
+diff --git a/mypy/erasetype.py b/mypy/erasetype.py
+index cb8d66f292dd3157b781ad8aa3cc5ebdf3e3e6d2..be85b28842c7fb09f1a70cf134c0b10ae353b4d9 100644
+--- a/mypy/erasetype.py
++++ b/mypy/erasetype.py
+@@ -246,7 +246,15 @@ class LastKnownValueEraser(TypeTranslator):
+     def visit_instance(self, t: Instance) -> Type:
+         if not t.last_known_value and not t.args:
+             return t
+-        return t.copy_modified(args=[a.accept(self) for a in t.args], last_known_value=None)
++        # Sentinel values keep their identity when their literal type is erased.
++        last_known_value = (
++            t.last_known_value
++            if t.last_known_value is not None and t.last_known_value.is_sentinel_literal()
++            else None
++        )
++        return t.copy_modified(
++            args=[a.accept(self) for a in t.args], last_known_value=last_known_value
++        )
+ 
+     def visit_type_alias_type(self, t: TypeAliasType) -> Type:
+         # Type aliases can't contain literal values, because they are
+diff --git a/mypy/expandtype.py b/mypy/expandtype.py
+index fd507216a6be95145585a2b4e1b3207d9b085ec3..37698e29d717567ccdc8b29c7d00e43ec9cc303f 100644
+--- a/mypy/expandtype.py
++++ b/mypy/expandtype.py
+@@ -246,6 +246,8 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+         if isinstance(repl, ProperType) and isinstance(repl, Instance):
+             # TODO: do we really need to do this?
+             # If I try to remove this special-casing ~40 tests fail on reveal_type().
++            if repl.last_known_value is not None and repl.last_known_value.is_sentinel_literal():
++                return repl
+             return repl.copy_modified(last_known_value=None)
+         return repl
+ 
+diff --git a/mypy/messages.py b/mypy/messages.py
+index b58c9e7ac4b6cf9aaf7dae8ecb35ac00bedaa00c..295668f6677e95f7ccc24ca173d0dbdbc296887b 100644
+--- a/mypy/messages.py
++++ b/mypy/messages.py
+@@ -2710,6 +2710,9 @@ def format_type_inner(
+     # TODO: always mention type alias names in errors.
+     typ = get_proper_type(typ)
+ 
++    if isinstance(typ, Instance) and typ.last_known_value is not None:
++        if typ.last_known_value.is_sentinel_literal():
++            return format_literal_value(typ.last_known_value)
+     if isinstance(typ, Instance):
+         itype = typ
+         # Get the short name of the type.
+@@ -3525,6 +3528,9 @@ def ignore_last_known_values(t: UnionType) -> Type:
+     seen_instances = set()
+     for item in t.items:
+         if isinstance(item, ProperType) and isinstance(item, Instance):
++            if item.last_known_value is not None and item.last_known_value.is_sentinel_literal():
++                union_items.append(item)
++                continue
+             erased = item.copy_modified(last_known_value=None)
+             if erased in seen_instances:
+                 continue

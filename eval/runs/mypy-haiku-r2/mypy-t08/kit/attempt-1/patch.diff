@@ -1,0 +1,42 @@
+diff --git a/mypy/checkpattern.py b/mypy/checkpattern.py
+index 9d02262a1530d2ca6804d8aeea1b3a087cc600bf..587ac7060aca2fe8c4e390ed7ddccc80f0abbdd8 100644
+--- a/mypy/checkpattern.py
++++ b/mypy/checkpattern.py
+@@ -53,6 +53,7 @@ from mypy.types import (
+     UnpackType,
+     callable_with_ellipsis,
+     find_unpack_in_list,
++    flatten_nested_tuples,
+     get_proper_type,
+     split_with_prefix_and_suffix,
+ )
+@@ -293,6 +294,9 @@ class PatternChecker(PatternVisitor[PatternType]):
+         #
+         unpack_index = None
+         if isinstance(current_type, TupleType):
++            current_type = current_type.copy_modified(
++                items=flatten_nested_tuples(current_type.items)
++            )
+             inner_types: list[Type] = current_type.items
+             unpack_index = find_unpack_in_list(inner_types)
+             if unpack_index is None:
+diff --git a/test-data/unit/check-python310.test b/test-data/unit/check-python310.test
+index 01e490d0da5076cbc253a59b01c73f29ced6db58..4c563159654dedb72077f7ca0ed82db7e2ea4f14 100644
+--- a/test-data/unit/check-python310.test
++++ b/test-data/unit/check-python310.test
+@@ -282,6 +282,15 @@ match m:
+         reveal_type(m)  # N: Revealed type is "tuple[builtins.int, builtins.str, builtins.bool]"
+ [builtins fixtures/list.pyi]
+ 
++[case testMatchSequencePatternStarredTupleSubjectNoCrash]
++first: int = 1
++rest: tuple[int, int] = (2, 3)
++
++match first, *rest:
++    case a, b, c:
++        reveal_type(a)  # N: Revealed type is "builtins.int"
++[builtins fixtures/tuple.pyi]
++
+ [case testMatchSequencePatternTupleTooLong]
+ # flags: --strict-equality --warn-unreachable
+ from typing import Tuple

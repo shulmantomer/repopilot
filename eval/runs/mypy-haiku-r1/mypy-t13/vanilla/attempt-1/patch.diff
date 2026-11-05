@@ -1,0 +1,23 @@
+diff --git a/mypy/checker.py b/mypy/checker.py
+index 9493a1014c3eea511e849cbc20959d3bd2008748..2b65803f5a2a0edf69471a9a5e2065708b625fd4 100644
+--- a/mypy/checker.py
++++ b/mypy/checker.py
+@@ -2295,7 +2295,17 @@ class TypeChecker(NodeVisitor[None], TypeCheckerSharedApi, SplittingVisitor):
+             result: list[tuple[FuncItem, CallableType]] = []
+             for substitutions in itertools.product(*subst):
+                 mapping = dict(substitutions)
+-                result.append((expand_func(defn, mapping), expand_type(typ, mapping)))
++                expanded_typ = expand_type(typ, mapping)
++                assert isinstance(expanded_typ, CallableType)
++                var_arg = typ.var_arg()
++                if var_arg is not None and isinstance(var_arg.typ, UnpackType):
++                    # Keep *args unnormalized so argument indices still line up with defn.arguments.
++                    expanded_typ = expanded_typ.copy_modified(
++                        arg_types=[expand_type(t, mapping) for t in typ.arg_types],
++                        arg_kinds=typ.arg_kinds,
++                        arg_names=typ.arg_names,
++                    )
++                result.append((expand_func(defn, mapping), expanded_typ))
+             return result
+         else:
+             return [(defn, typ)]

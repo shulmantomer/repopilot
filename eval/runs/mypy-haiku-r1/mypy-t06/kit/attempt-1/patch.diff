@@ -1,0 +1,52 @@
+diff --git a/mypy/checkexpr.py b/mypy/checkexpr.py
+index 1cd40d4749667dacdb7a9b1f302fb573d99ebec1..3940704f4ff1764632efd4370011c5f1e83d0e75 100644
+--- a/mypy/checkexpr.py
++++ b/mypy/checkexpr.py
+@@ -1657,6 +1657,18 @@ class ExpressionChecker(ExpressionVisitor[Type], ExpressionCheckerSharedApi):
+                 object_type,
+                 original_type=callee,
+             )
++        elif isinstance(callee, LiteralType):
++            return self.check_call(
++                callee.fallback,
++                args,
++                arg_kinds,
++                context,
++                arg_names,
++                callable_node,
++                callable_name,
++                object_type,
++                original_type=callee,
++            )
+         elif isinstance(callee, UninhabitedType):
+             ret = UninhabitedType()
+             ret.ambiguous = callee.ambiguous
+diff --git a/test-data/unit/check-enum.test b/test-data/unit/check-enum.test
+index 7c24f995f4425f0af32e93e4b844af3e83816972..f2564afd0f27781a00d09f9f2201e89b8ab0a06a 100644
+--- a/test-data/unit/check-enum.test
++++ b/test-data/unit/check-enum.test
+@@ -2777,6 +2777,24 @@ def f1():
+         1 + ''
+ [builtins fixtures/primitives.pyi]
+ 
++[case testCallEnumLiteralUsesEnumDunderCall]
++import enum
++
++class Command(enum.Enum):
++    START = enum.auto()
++    STOP = enum.auto()
++
++    def __call__(self, verbose: bool = False) -> str:
++        return self.name
++
++cmd = Command.START
++
++match cmd:
++    case Command.START:
++        cmd()
++    case _:
++        cmd()
++
+ [case testStrEnumEqualityNarrowing]
+ # flags: --strict-equality --warn-unreachable
+ 

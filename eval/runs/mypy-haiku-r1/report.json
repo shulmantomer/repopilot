@@ -1,0 +1,473 @@
+{
+  "run_set": "mypy-haiku-r1",
+  "split": "test",
+  "model": "claude-haiku-5-5",
+  "claude_code_version": "2.1.283 (Claude Code)",
+  "kit_commit": "8aa6b979715c71b54b2abc23a195615a82d010b2",
+  "seed": 20261104,
+  "tasks": [
+    "mypy-t04",
+    "mypy-t06",
+    "mypy-t08",
+    "mypy-t09",
+    "mypy-t13",
+    "mypy-t22"
+  ],
+  "rows": [
+    {
+      "task": "mypy-t04",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": false,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 2,
+          "find_symbol": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 17,
+      "api_requests": 9,
+      "total_tokens": 319422,
+      "cost_usd": 0.012007,
+      "wall_time_s": 45.8,
+      "files_read_before_first_edit": 4
+    },
+    {
+      "task": "mypy-t04",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 29,
+      "api_requests": 21,
+      "total_tokens": 954994,
+      "cost_usd": 0.029148,
+      "wall_time_s": 87.0,
+      "files_read_before_first_edit": 9
+    },
+    {
+      "task": "mypy-t06",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 1,
+          "get_conventions": 1,
+          "related_tests": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 15,
+      "api_requests": 10,
+      "total_tokens": 308191,
+      "cost_usd": 0.009108,
+      "wall_time_s": 51.2,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "mypy-t06",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 9,
+      "api_requests": 9,
+      "total_tokens": 260410,
+      "cost_usd": 0.008476,
+      "wall_time_s": 35.5,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "mypy-t08",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": false,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": null,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 2,
+          "find_symbol": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 14,
+      "api_requests": 12,
+      "total_tokens": 378666,
+      "cost_usd": 0.011122,
+      "wall_time_s": 44.8,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "mypy-t08",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 12,
+      "api_requests": 11,
+      "total_tokens": 336987,
+      "cost_usd": 0.010315,
+      "wall_time_s": 53.0,
+      "files_read_before_first_edit": 3
+    },
+    {
+      "task": "mypy-t09",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 2
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 26,
+      "api_requests": 20,
+      "total_tokens": 761006,
+      "cost_usd": 0.019403,
+      "wall_time_s": 67.6,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "mypy-t09",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 18,
+      "api_requests": 16,
+      "total_tokens": 478875,
+      "cost_usd": 0.012638,
+      "wall_time_s": 45.5,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "mypy-t13",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": false,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": null,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 2
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 15,
+      "api_requests": 10,
+      "total_tokens": 292219,
+      "cost_usd": 0.00821,
+      "wall_time_s": 36.8,
+      "files_read_before_first_edit": 2
+    },
+    {
+      "task": "mypy-t13",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 23,
+      "api_requests": 18,
+      "total_tokens": 706776,
+      "cost_usd": 0.021229,
+      "wall_time_s": 82.2,
+      "files_read_before_first_edit": 3
+    },
+    {
+      "task": "mypy-t22",
+      "arm": "kit",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {
+          "search": 2,
+          "related_tests": 1
+        },
+        "skills": {
+          "repopilot:fix-issue": 1
+        },
+        "reviewer_calls": 0,
+        "session_context": true
+      },
+      "turns": 23,
+      "api_requests": 18,
+      "total_tokens": 709012,
+      "cost_usd": 0.018344,
+      "wall_time_s": 68.2,
+      "files_read_before_first_edit": 1
+    },
+    {
+      "task": "mypy-t22",
+      "arm": "vanilla",
+      "attempt": 1,
+      "resolved": true,
+      "audit_ok": true,
+      "end_state": "completed",
+      "first_edit_in_fix_files": true,
+      "inexact_output_requests": 0,
+      "kit": {
+        "mcp_calls": {},
+        "skills": {},
+        "reviewer_calls": 0,
+        "session_context": false
+      },
+      "turns": 26,
+      "api_requests": 22,
+      "total_tokens": 779943,
+      "cost_usd": 0.019175,
+      "wall_time_s": 99.7,
+      "files_read_before_first_edit": 1
+    }
+  ],
+  "resolved": {
+    "kit": 3,
+    "vanilla": 6
+  },
+  "paired": {
+    "both": [
+      "mypy-t06",
+      "mypy-t09",
+      "mypy-t22"
+    ],
+    "kit_only": [],
+    "vanilla_only": [
+      "mypy-t04",
+      "mypy-t08",
+      "mypy-t13"
+    ],
+    "neither": []
+  },
+  "medians": {
+    "kit": {
+      "turns": 16.0,
+      "api_requests": 11.0,
+      "total_tokens": 349044.0,
+      "cost_usd": 0.011565,
+      "wall_time_s": 48.5,
+      "files_read_before_first_edit": 1.5
+    },
+    "vanilla": {
+      "turns": 20.5,
+      "api_requests": 17.0,
+      "total_tokens": 592825.5,
+      "cost_usd": 0.015907,
+      "wall_time_s": 67.6,
+      "files_read_before_first_edit": 2.5
+    }
+  },
+  "differences": {
+    "turns": {
+      "per_task": {
+        "mypy-t04": -12,
+        "mypy-t06": 6,
+        "mypy-t08": 2,
+        "mypy-t09": 8,
+        "mypy-t13": -8,
+        "mypy-t22": -3
+      },
+      "median": -0.5
+    },
+    "api_requests": {
+      "per_task": {
+        "mypy-t04": -12,
+        "mypy-t06": 1,
+        "mypy-t08": 1,
+        "mypy-t09": 4,
+        "mypy-t13": -8,
+        "mypy-t22": -4
+      },
+      "median": -1.5
+    },
+    "total_tokens": {
+      "per_task": {
+        "mypy-t04": -635572,
+        "mypy-t06": 47781,
+        "mypy-t08": 41679,
+        "mypy-t09": 282131,
+        "mypy-t13": -414557,
+        "mypy-t22": -70931
+      },
+      "median": -14626.0
+    },
+    "cost_usd": {
+      "per_task": {
+        "mypy-t04": -0.017141,
+        "mypy-t06": 0.000632,
+        "mypy-t08": 0.000807,
+        "mypy-t09": 0.006765,
+        "mypy-t13": -0.013019,
+        "mypy-t22": -0.000831
+      },
+      "median": -0.0001
+    },
+    "wall_time_s": {
+      "per_task": {
+        "mypy-t04": -41.2,
+        "mypy-t06": 15.7,
+        "mypy-t08": -8.2,
+        "mypy-t09": 22.1,
+        "mypy-t13": -45.4,
+        "mypy-t22": -31.5
+      },
+      "median": -19.85
+    },
+    "files_read_before_first_edit": {
+      "per_task": {
+        "mypy-t04": -5,
+        "mypy-t06": -1,
+        "mypy-t08": -1,
+        "mypy-t09": 0,
+        "mypy-t13": -1,
+        "mypy-t22": 0
+      },
+      "median": -1.0
+    }
+  },
+  "both_resolved": {
+    "tasks": [
+      "mypy-t06",
+      "mypy-t09",
+      "mypy-t22"
+    ],
+    "differences": {
+      "turns": {
+        "per_task": {
+          "mypy-t06": 6,
+          "mypy-t09": 8,
+          "mypy-t22": -3
+        },
+        "median": 6
+      },
+      "api_requests": {
+        "per_task": {
+          "mypy-t06": 1,
+          "mypy-t09": 4,
+          "mypy-t22": -4
+        },
+        "median": 1
+      },
+      "total_tokens": {
+        "per_task": {
+          "mypy-t06": 47781,
+          "mypy-t09": 282131,
+          "mypy-t22": -70931
+        },
+        "median": 47781
+      },
+      "cost_usd": {
+        "per_task": {
+          "mypy-t06": 0.000632,
+          "mypy-t09": 0.006765,
+          "mypy-t22": -0.000831
+        },
+        "median": 0.000632
+      },
+      "wall_time_s": {
+        "per_task": {
+          "mypy-t06": 15.7,
+          "mypy-t09": 22.1,
+          "mypy-t22": -31.5
+        },
+        "median": 15.7
+      },
+      "files_read_before_first_edit": {
+        "per_task": {
+          "mypy-t06": -1,
+          "mypy-t09": 0,
+          "mypy-t22": 0
+        },
+        "median": 0
+      }
+    }
+  },
+  "missing": []
+}

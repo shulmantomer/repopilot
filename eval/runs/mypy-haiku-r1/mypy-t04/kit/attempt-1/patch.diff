@@ -1,0 +1,21 @@
+diff --git a/mypy/erasetype.py b/mypy/erasetype.py
+index cb8d66f292dd3157b781ad8aa3cc5ebdf3e3e6d2..4808b695e58bf6af2f1304d37ea04ef2c5771ed1 100644
+--- a/mypy/erasetype.py
++++ b/mypy/erasetype.py
+@@ -244,9 +244,14 @@ class LastKnownValueEraser(TypeTranslator):
+     Instance types."""
+ 
+     def visit_instance(self, t: Instance) -> Type:
+-        if not t.last_known_value and not t.args:
++        # Sentinels are singletons, so their identity survives erasure.
++        keep_sentinel = t.last_known_value is not None and t.last_known_value.is_sentinel_literal()
++        if not t.args and (t.last_known_value is None or keep_sentinel):
+             return t
+-        return t.copy_modified(args=[a.accept(self) for a in t.args], last_known_value=None)
++        return t.copy_modified(
++            args=[a.accept(self) for a in t.args],
++            last_known_value=t.last_known_value if keep_sentinel else None,
++        )
+ 
+     def visit_type_alias_type(self, t: TypeAliasType) -> Type:
+         # Type aliases can't contain literal values, because they are

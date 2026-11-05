@@ -1,0 +1,37 @@
+diff --git a/mypy/semanal.py b/mypy/semanal.py
+index b5c8696c39ec17c9e5a09059404519abb957138c..742f0d4df76bc7b61f708a9d328888bcd147eb27 100644
+--- a/mypy/semanal.py
++++ b/mypy/semanal.py
+@@ -8492,6 +8492,9 @@ def names_modified_by_assignment(s: AssignmentStmt) -> list[NameExpr]:
+     """Return all unqualified (short) names assigned to in an assignment statement."""
+     result: list[NameExpr] = []
+     for lvalue in s.lvalues:
++        if isinstance(lvalue, StarExpr):
++            # A bare starred target is invalid and never bound, so no placeholder may be left for it.
++            continue
+         result += names_modified_in_lvalue(lvalue)
+     return result
+ 
+diff --git a/test-data/unit/check-incremental.test b/test-data/unit/check-incremental.test
+index 71ec6e97368539405b4648c5c7b842b4fff3ab52..573a8eff2be9363981d59be65ab16bc59e31d584 100644
+--- a/test-data/unit/check-incremental.test
++++ b/test-data/unit/check-incremental.test
+@@ -472,6 +472,18 @@ class CustomType:
+ [out2]
+ tmp/mod1.py:4: error: Argument 1 to "accept_int" has incompatible type "str"; expected "int"
+ 
++[case testIncrementalInvalidStarredAssignmentTargetUndefinedRvalue]
++*items = values
++items
++[out1]
++main:1: error: Starred assignment target must be in a list or tuple
++main:1: error: Name "values" is not defined
++main:2: error: Name "items" is not defined
++[out2]
++main:1: error: Starred assignment target must be in a list or tuple
++main:1: error: Name "values" is not defined
++main:2: error: Name "items" is not defined
++
+ [case testIncrementalRemoteChange]
+ import mod1
+ 

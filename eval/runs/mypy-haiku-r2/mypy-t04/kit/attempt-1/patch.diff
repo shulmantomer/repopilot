@@ -1,0 +1,62 @@
+diff --git a/mypy/erasetype.py b/mypy/erasetype.py
+index cb8d66f292dd3157b781ad8aa3cc5ebdf3e3e6d2..c6609f7595ee9b88b198b2dbce1f99c621f844b0 100644
+--- a/mypy/erasetype.py
++++ b/mypy/erasetype.py
+@@ -34,6 +34,7 @@ from mypy.types import (
+     UnpackType,
+     get_proper_type,
+     get_proper_types,
++    is_sentinel_literal_type,
+ )
+ from mypy.typevartuples import erased_vars
+ 
+@@ -246,7 +247,11 @@ class LastKnownValueEraser(TypeTranslator):
+     def visit_instance(self, t: Instance) -> Type:
+         if not t.last_known_value and not t.args:
+             return t
+-        return t.copy_modified(args=[a.accept(self) for a in t.args], last_known_value=None)
++        # Sentinels are implicitly Final, so their identity survives variable assignment.
++        last_known_value = t.last_known_value if is_sentinel_literal_type(t) else None
++        return t.copy_modified(
++            args=[a.accept(self) for a in t.args], last_known_value=last_known_value
++        )
+ 
+     def visit_type_alias_type(self, t: TypeAliasType) -> Type:
+         # Type aliases can't contain literal values, because they are
+diff --git a/mypy/expandtype.py b/mypy/expandtype.py
+index fd507216a6be95145585a2b4e1b3207d9b085ec3..1a8541b4f2feb3e34aa37fdea6f6eb080a4d932f 100644
+--- a/mypy/expandtype.py
++++ b/mypy/expandtype.py
+@@ -39,6 +39,7 @@ from mypy.types import (
+     UnpackType,
+     flatten_nested_unions,
+     get_proper_type,
++    is_sentinel_literal_type,
+     split_with_prefix_and_suffix,
+ )
+ from mypy.typevartuples import split_with_instance
+@@ -246,7 +247,8 @@ class ExpandTypeVisitor(TrivialSyntheticTypeTranslator):
+         if isinstance(repl, ProperType) and isinstance(repl, Instance):
+             # TODO: do we really need to do this?
+             # If I try to remove this special-casing ~40 tests fail on reveal_type().
+-            return repl.copy_modified(last_known_value=None)
++            last_known_value = repl.last_known_value if is_sentinel_literal_type(repl) else None
++            return repl.copy_modified(last_known_value=last_known_value)
+         return repl
+ 
+     def visit_param_spec(self, t: ParamSpecType) -> Type:
+diff --git a/mypy/types.py b/mypy/types.py
+index 7a1470964d25145f24a079cac53805f818c1cc71..8935a84bde312428feb6106f7492dc5cb40b24be 100644
+--- a/mypy/types.py
++++ b/mypy/types.py
+@@ -4382,6 +4382,10 @@ def flatten_nested_tuples(types: Iterable[Type], handle_recursive: bool = True)
+     return res
+ 
+ 
++def is_sentinel_literal_type(typ: Instance) -> bool:
++    return typ.last_known_value is not None and typ.last_known_value.is_sentinel_literal()
++
++
+ def is_literal_type(typ: ProperType, fallback_fullname: str, value: LiteralValue) -> bool:
+     """Check if this type is a LiteralType with the given fallback type and value."""
+     if isinstance(typ, Instance) and typ.last_known_value:

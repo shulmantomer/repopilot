@@ -1,0 +1,4 @@
+{"at": "2026-11-05T18:11:23", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T18:11:23", "method": "tools/list"}
+{"at": "2026-11-05T18:11:28", "method": "tools/call", "tool": "search", "arguments": {"query": "sentinel typing_extensions PEP 661 sentinel type identity", "k": 10}, "is_error": false, "chars": 3503, "ms": 187}
+{"at": "2026-11-05T18:11:29", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "sentinel"}, "is_error": false, "chars": 67, "ms": 450}

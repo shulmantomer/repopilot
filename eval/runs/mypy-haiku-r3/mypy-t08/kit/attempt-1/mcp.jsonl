@@ -1,0 +1,11 @@
+{"at": "2026-11-05T19:01:11", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T19:01:11", "method": "tools/list"}
+{"at": "2026-11-05T19:01:16", "method": "tools/call", "tool": "search", "arguments": {"query": "match statement sequence pattern star unpacking tuple subject crash", "k": 8}, "is_error": false, "chars": 3192, "ms": 129}
+{"at": "2026-11-05T19:01:17", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "visit_match_stmt"}, "is_error": false, "chars": 1670, "ms": 419}
+{"at": "2026-11-05T19:01:19", "method": "tools/call", "tool": "search", "arguments": {"query": "checkpattern visit_sequence_pattern get_sequence_type variadic tuple star item", "k": 8, "kinds": ["code", "test"]}, "is_error": false, "chars": 2097, "ms": 103}
+{"at": "2026-11-05T19:01:20", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "PatternChecker.visit_sequence_pattern"}, "is_error": false, "chars": 476, "ms": 260}
+{"at": "2026-11-05T19:01:21", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "PatternChecker.check_multi_assignment_from_union"}, "is_error": false, "chars": 107, "ms": 208}
+{"at": "2026-11-05T19:01:25", "method": "tools/call", "tool": "search", "arguments": {"query": "visit_tuple_expr StarExpr unpack item fixed tuple expand into items", "k": 6, "kinds": ["code"]}, "is_error": false, "chars": 1721, "ms": 68}
+{"at": "2026-11-05T19:01:26", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "ExpressionChecker.visit_tuple_expr"}, "is_error": false, "chars": 320, "ms": 276}
+{"at": "2026-11-05T19:01:39", "method": "tools/call", "tool": "search", "arguments": {"query": "match statement subject tuple with star expression *rest case capture reveal_type", "k": 8, "kinds": ["test"]}, "is_error": false, "chars": 2820, "ms": 151}
+{"at": "2026-11-05T19:01:54", "method": "tools/call", "tool": "related_tests", "arguments": {"target": "mypy/checker.py"}, "is_error": false, "chars": 381, "ms": 2964}

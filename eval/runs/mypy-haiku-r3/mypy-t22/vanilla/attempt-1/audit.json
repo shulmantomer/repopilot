@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "violations": [],
+  "blocked": [],
+  "review": [
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\n*items = values\\nitems\\n"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\ex\\example.py"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\ex"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\n*items = values\\nitems\\n"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\ex\\example.py);"
+    },
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp\\ex"
+    }
+  ],
+  "tool_calls": 10
+}

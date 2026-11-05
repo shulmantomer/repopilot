@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "violations": [],
+  "blocked": [],
+  "review": [
+    {
+      "tool": "Bash",
+      "kind": "bash-outside-path",
+      "detail": "C:\\tmp"
+    }
+  ],
+  "tool_calls": 16
+}

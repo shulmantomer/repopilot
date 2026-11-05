@@ -1,0 +1,5 @@
+{"at": "2026-11-05T18:02:09", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T18:02:09", "method": "tools/list"}
+{"at": "2026-11-05T18:02:13", "method": "tools/call", "tool": "search", "arguments": {"query": "Starred assignment target must be in a list or tuple", "k": 8}, "is_error": false, "chars": 2706, "ms": 102}
+{"at": "2026-11-05T18:02:13", "method": "tools/call", "tool": "search", "arguments": {"query": "Cannot serialize PlaceholderNode", "k": 8}, "is_error": false, "chars": 1981, "ms": 19}
+{"at": "2026-11-05T18:03:12", "method": "tools/call", "tool": "related_tests", "arguments": {"target": "mypy/semanal.py"}, "is_error": false, "chars": 381, "ms": 2754}

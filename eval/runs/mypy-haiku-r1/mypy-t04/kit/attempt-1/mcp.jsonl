@@ -1,0 +1,5 @@
+{"at": "2026-11-05T17:41:14", "method": "initialize", "requested": "2025-11-25", "answered": "2025-11-25", "client": {"name": "claude-code", "title": "Claude Code", "version": "2.1.283", "description": "Anthropic's agentic coding tool", "websiteUrl": "https://claude.com/claude-code"}}
+{"at": "2026-11-05T17:41:14", "method": "tools/list"}
+{"at": "2026-11-05T17:41:17", "method": "tools/call", "tool": "search", "arguments": {"query": "sentinel PEP 661 typing_extensions.sentinel special form", "k": 10}, "is_error": false, "chars": 3603, "ms": 137}
+{"at": "2026-11-05T17:41:20", "method": "tools/call", "tool": "search", "arguments": {"query": "SentinelType sentinel type construction typeanal semanal sentinel call", "k": 10, "kinds": ["code"]}, "is_error": false, "chars": 3374, "ms": 64}
+{"at": "2026-11-05T17:41:20", "method": "tools/call", "tool": "find_symbol", "arguments": {"name": "SentinelType"}, "is_error": false, "chars": 71, "ms": 255}
