@@ -26,8 +26,8 @@
   },
   {
     "check": "Kit smoke runs that passed (both MCP routes)",
-    "passed": 3,
-    "total": 3
+    "passed": 4,
+    "total": 4
   },
   {
     "check": "claude plugin eval smoke runs that completed",

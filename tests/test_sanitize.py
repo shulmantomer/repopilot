@@ -11,7 +11,7 @@ def test_path_variants_cover_windows_spellings():
 
 def test_path_variants_skip_trivial_paths():
     assert path_variants("/") == []
-    assert path_variants("/home/runner") == ["/home/runner"]
+    assert path_variants("/home/someone") == ["/home/someone"]
 
 
 def test_the_most_specific_path_is_replaced_first_ignoring_case():

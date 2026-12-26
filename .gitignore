@@ -33,3 +33,6 @@ Thumbs.db
 
 # Office lock files (~$name.docx): written while a document is open, and they hold a user name
 ~$*
+
+# Word temp files (~WRL0003.tmp etc.)
+~WRL*.tmp

@@ -130,6 +130,24 @@ def test_git_layout_finds_git_bash_next_to_git(tmp_path):
         git_layout(root / "cmd" / f"git{exe}")
 
 
+@pytest.mark.parametrize("env", ["mingw64", "ucrt64"])
+def test_git_layout_maps_the_msys_copy_of_git_to_the_cmd_wrapper(tmp_path, env):
+    root = tmp_path / "Git"
+    for folder in ("cmd", "bin", f"{env}/bin"):
+        (root / folder).mkdir(parents=True)
+    exe = ".exe" if os.name == "nt" else ""
+    for file in (f"cmd/git{exe}", f"bin/bash{exe}", f"{env}/bin/git{exe}"):
+        (root / file).write_bytes(b"")
+
+    layout = git_layout(root / env / "bin" / f"git{exe}")
+
+    assert (layout.git, layout.cmd_dir, layout.bash) == (
+        root / "cmd" / f"git{exe}",
+        root / "cmd",
+        root / "bin" / f"bash{exe}",
+    )
+
+
 def test_pinned_version_reads_an_exact_pin(tmp_path):
     requirements = tmp_path / "req.txt"
     requirements.write_text(

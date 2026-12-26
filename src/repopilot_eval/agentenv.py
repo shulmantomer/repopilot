@@ -147,9 +147,20 @@ class GitLayout:
     bash: Path
 
 
+MSYS_ENVS = {"mingw64", "mingw32", "ucrt64", "clang64", "clangarm64"}
+
+
 def git_layout(git_exe: Path) -> GitLayout:
-    """Git for Windows keeps ``git.exe`` in ``<root>/cmd`` and Git Bash in ``<root>/bin``."""
+    """Git for Windows keeps ``git.exe`` in ``<root>/cmd`` and Git Bash in ``<root>/bin``.
+
+    Inside Git Bash, or on CI runners, ``git`` resolves to ``<root>/<mingw64|ucrt64|...>/bin``
+    instead; that copy is mapped back to ``<root>/cmd``, so the agent's PATH is the same either way.
+    """
     git_exe = Path(git_exe)
+    if git_exe.parent.name.lower() == "bin" and git_exe.parent.parent.name.lower() in MSYS_ENVS:
+        wrapper = git_exe.parent.parent.parent / "cmd" / git_exe.name
+        if wrapper.exists():
+            git_exe = wrapper
     bash = git_exe.parent.parent / "bin" / ("bash.exe" if os.name == "nt" else "bash")
     if not bash.exists():
         raise FileNotFoundError(f"Git Bash not found next to {git_exe}: expected {bash}")

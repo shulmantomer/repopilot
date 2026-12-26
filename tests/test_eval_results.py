@@ -2,6 +2,7 @@
 
 import gzip
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,12 @@ def _restore(value, root: str):
     return value
 
 
+def _task_dir(task: str) -> Path:
+    """netaddr's tasks are in eval/tasks; eval v2's (``astroid-t04``) in eval/tasks-astroid."""
+    rung = REPO_ROOT / "eval" / f"tasks-{task.split('-')[0]}"
+    return rung / task if "-" in task and rung.is_dir() else REPO_ROOT / "eval" / "tasks" / task
+
+
 def _lines(saved: Path, root: Path) -> list[str]:
     text = gzip.decompress((saved / "transcript.jsonl.gz").read_bytes()).decode("utf-8")
     lines = []
@@ -36,6 +43,9 @@ def _lines(saved: Path, root: Path) -> list[str]:
 
 
 @pytest.mark.skipif(not RUNS, reason="no saved runs yet")
+@pytest.mark.skipif(
+    os.name != "nt", reason="the runs were recorded on Windows; their paths resolve only there"
+)
 @pytest.mark.parametrize("saved", RUNS, ids=lambda path: "/".join(path.parts[-4:]))
 def test_saved_metrics_recompute_from_the_saved_transcript(saved, tmp_path):
     runset, task, arm, attempt = saved.parts[-4:]
@@ -46,7 +56,7 @@ def test_saved_metrics_recompute_from_the_saved_transcript(saved, tmp_path):
     recomputed = run_metrics(
         _lines(saved, root),
         ws=root / ".work" / "eval" / runset / task / arm / attempt / "ws",
-        source_files=load_task(REPO_ROOT / "eval" / "tasks" / task).source_files,
+        source_files=load_task(_task_dir(task)).source_files,
         timed_out=run["timed_out"],
         exit_code=run["exit_code"],
         duration_s=run["duration_s"],

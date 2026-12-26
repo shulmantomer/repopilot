@@ -4,6 +4,7 @@ No agent runs: claude plugin eval is never started here.
 """
 
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -96,6 +97,9 @@ def test_the_filled_in_scaffold_checks_out_the_commit_without_a_remote(tmp_path)
     assert checked["head"] == head and checked["remotes"] == "" and checked["exit_code"] == 0
 
 
+@pytest.mark.skipif(
+    os.name != "nt", reason="the eval environment is a Windows one (';' PATH, SystemRoot)"
+)
 def test_the_eval_environment_puts_git_bash_first_and_locks_updates(tmp_path):
     git = GitLayout(
         tmp_path / "Git/cmd/git.exe", tmp_path / "Git/cmd", tmp_path / "Git/bin/bash.exe"
